@@ -827,6 +827,49 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None):
     return fig
 
 
+def chip_features_figure(d, Pbar, label, n=3, lib=None):
+    """chi_p of the n most probable members (box P) of each feature (user, 2026-11-30; SM Fig. chip events), one row per
+    feature in mass order, panels as chip_members_figure: PE (black), population-reweighted (feature colour), prior given
+    the event's PE (chi_eff, q) (grey), the chi_p of a 2G primary of spin CHI_F at the PE medians (dotted), and
+    Spinformation's KL_eff - KL_p where published."""
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    from paper_figs import LEG, TWO_COL, feature_masses
+    fx = feature_masses()
+    lib = lib or chip_library()
+    order = sorted(FEATURES, key=lambda f: FEATURES[f][0][0])
+    fig, axes = plt.subplots(len(order), n, figsize=(TWO_COL, 1.25 * len(order) + 0.45), sharex=True)
+    for row, f in zip(axes, order):
+        k = list(FEATURES).index(f)
+        c = FEATURE_COLOURS[f]
+        for ax, i in zip(row, np.argsort(-Pbar[:, k])[:n]):
+            o = event_chip(d, lib, i)
+            ax.hist(o['pe_prior'], CHIP_BINS, density=True, color='0.85', lw=0)
+            ax.hist(o['pe'], CHIP_BINS, density=True, histtype='step', color='k', lw=1.0)
+            ax.hist(o['rw'], CHIP_BINS, density=True, histtype='step', color=c, lw=1.3)
+            ce = weighted_quantiles(d['chi_eff'][i:i + 1], d['W_pe'][i:i + 1], [0.5])[0, 0]
+            qq = weighted_quantiles(d['mass_ratio'][i:i + 1], d['W_pe'][i:i + 1], [0.5])[0, 0]
+            x2 = CHI_F ** 2 - ((1 + qq) * ce) ** 2
+            if x2 > 0:
+                ax.axvline(np.sqrt(x2), color='k', ls=':', lw=0.8)
+            kl = next((f', {v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '')
+            ax.text(0.97, 0.95, short_name(d['names'][i]) + '\n'
+                    + rf'${fx[f]}\,\textrm{{M}}_\odot$, $P = {Pbar[i, k]:.2f}$' + kl + '\n'
+                    + rf'$\chi_\mathrm{{eff}} = {ce:.2f}$, $q = {qq:.2f}$', transform=ax.transAxes, ha='right',
+                    va='top', fontsize=5.3, bbox=dict(fc='w', ec='none', alpha=0.8, pad=1), zorder=10)
+            ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, ax.get_ylim()[1] * 1.5)
+            ax.set_xticks([0.25, 0.5, 0.75])
+    for ax in axes[-1]:
+        ax.set_xlabel(r'$\chi_\mathrm{p}$')
+    h = [Patch(color='0.85'), Line2D([], [], color='k'), Line2D([], [], color='0.4', lw=1.3),
+         Line2D([], [], color='k', ls=':')]
+    fig.legend(h, [r'prior given $(\chi_\mathrm{eff}, q)$', 'PE', f'reweighted ({label}; feature colour)',
+                   rf'2G primary, $\chi_1 = {CHI_F:g}$'], loc='upper center', ncol=4, **LEG)
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight())); fig.subplots_adjust(hspace=0.1, wspace=0.05)
+    return fig
+
+
 def chip_members_2d_figure(d, Pbar, label, feature='20', n=10):
     """(chi_eff, chi_p) of the member_picks events (user, 2026-11-24): 50% and 90% contours of the PE (black) and the
     population-reweighted posterior (feature colour), and the arc a 2G primary of spin CHI_F with a nonspinning
@@ -886,6 +929,7 @@ def chip(runs):
         plot_style.save(chip_figure(d, Pbar, MODEL_LABELS[run], lib), f'reweighted_chip_informative{sfx}')
         plot_style.save(chip_members_figure(d, Pbar, MODEL_LABELS[run], lib=lib), f'reweighted_chip_members20{sfx}')
         plot_style.save(chip_members_2d_figure(d, Pbar, MODEL_LABELS[run]), f'reweighted_spin_members20{sfx}')
+        plot_style.save(chip_features_figure(d, Pbar, MODEL_LABELS[run], lib=lib), f'reweighted_chip_features{sfx}')
 
 
 def arc(runs):
