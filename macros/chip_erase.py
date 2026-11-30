@@ -12,10 +12,11 @@ Variants (EVENTS: '3' the three whose PE chi_p clearly sits below the (chi_eff, 
 milder ones (reweighted_chip_members20.pdf); 'all' every 21 Msun member with P > 0.3; '241011' the 2G-like member;
 shifts only for '3' and '5'):
   erase<set>: chi_p information beyond chi_eff erased. Each sample keeps (m1, q, z, chi_eff) and redraws chi_p from the
-    PE prior conditioned on (chi_eff, q) (isotropic spins, uniform magnitudes on [0, 1], gwpopulation_pipe's analytic
-    prior_chieff_chip_isotropic, as the collected prior): grid sampling on CHIP_GRID cells (uniform within a cell), the
-    stored prior multiplied by g(chi_p') / pi(chi_p | chi_eff, q), g the cell-sampling density, so p_pop / prior is an
-    unbiased Z estimate of the likelihood L(m1, q, z, chi_eff) with chi_p marginalised.
+    PE prior conditioned on (chi_eff, q) (isotropic spins, uniform magnitudes on [0, 1], as the collected prior; drawn
+    from a Monte Carlo spin library, erase_row), the stored prior multiplied by pi(chi_eff, chi_p' | q) /
+    pi(chi_eff, chi_p | q) (gwpopulation_pipe's analytic prior_chieff_chip_isotropic), so p_pop / prior estimates the
+    likelihood L(m1, q, z, chi_eff) with chi_p marginalised (exact up to the library's q-bin and chi_eff-window
+    approximation of the conditional).
   shift<set>: every chi_p sample + SHIFT (the likelihood translated; prior unchanged; samples pushed above 1 dropped:
     zero likelihood there, which changes ln L only by a draw-independent constant).
 Dropped / unusable samples change an event's ln L by a constant (data.subsample), which cancels in the weights.
@@ -47,7 +48,6 @@ EVENTS['241011'] = ('GW241011_233834',)          # the 2G-like member alone: how
 VARIANTS = {f'{op}{s}': (op, ev) for op in ('erase', 'shift') for s, ev in EVENTS.items()
             if op == 'erase' or s in ('3', '5')}
 SHIFT = 0.1
-CHIP_GRID = 400
 OUT = os.path.join(REPO, 'results', 'post_processing', 'chip_erase')
 ERASE_CACHE = os.path.join(OUT, 'erased_samples.npz')
 
@@ -70,27 +70,41 @@ def prior_chip(ce, cp, q):
     out = np.empty(ce.shape, float)
     flat = [x.ravel() for x in (ce, cp, q)]
     o = out.ravel()
-    step = 1 << 20
+    step = 1 << 16                                        # every call padded to this length: one compilation
     for a in range(0, len(o), step):
-        o[a:a + step] = np.asarray(prior_chieff_chip_isotropic(*(jnp.asarray(x[a:a + step]) for x in flat)))
+        m = min(step, len(o) - a)
+        args = [jnp.asarray(np.pad(x[a:a + m], (0, step - m), constant_values=x[a])) for x in flat]
+        o[a:a + m] = np.asarray(prior_chieff_chip_isotropic(*args))[:m]
     return out
 
 
-def erase_row(ce, cp, q, rng):
-    """(chi_p', prior factor): chi_p' ~ g, g piecewise constant on CHIP_GRID cells of [0, 1] (prop. to pi(chi_eff,
-    chi_p | q) at the cell centres), factor g(chi_p') / pi(chi_p | chi_eff, q) with pi(chi_p | .) = pi(chi_eff, chi_p |
-    q) / (sum over cells, the same normalisation as g). nan where the original density is not positive."""
-    edges = np.linspace(0., 1., CHIP_GRID + 1)
-    c = 0.5 * (edges[1:] + edges[:-1]); dx = 1. / CHIP_GRID
-    f = np.nan_to_num(prior_chip(ce[:, None], c[None], q[:, None]), nan=0.).clip(0.)     # (n, cells)
-    norm = f.sum(1) * dx
-    cdf = np.cumsum(f, 1); cdf /= cdf[:, -1:]
-    k = (cdf < rng.uniform(size=(len(ce), 1))).sum(1).clip(0, CHIP_GRID - 1)
-    new = edges[k] + dx * rng.uniform(size=len(ce))
-    g = f[np.arange(len(ce)), k] / norm
-    f0 = prior_chip(ce, cp, q) / norm
-    fac = np.where((f0 > 0) & np.isfinite(f0) & (norm > 0), g / np.where(f0 > 0, f0, 1.), np.nan)
-    return new, fac
+LIB_Q_EDGES = np.linspace(0.02, 1., 99)       # erase_row's spin library: q bins of 0.01
+LIB_N = 200000                                # spin draws per q bin
+LIB_WIDTH = 0.01                              # chi_eff half-window
+
+
+def erase_row(ce, cp, q, rng, lib=None):
+    """(chi_p', prior factor): chi_p' drawn from pi(chi_p | chi_eff, q) by the spin library (reweight.chip_library,
+    a_max = 1 as the collected prior; nearest q bin of LIB_Q_EDGES, chi_eff within +-LIB_WIDTH), factor
+    pi(chi_eff, chi_p' | q) / pi(chi_eff, chi_p | q) from the analytic prior (two evaluations per sample; a grid
+    sampler needing ~400 per sample was far too slow). The stored prior times the factor is the
+    collected prior at chi_p'. nan (sample dropped) where the library window is empty or a density is not positive."""
+    from reweight import chip_library
+    lib = lib or chip_library(amax=1., q_edges=LIB_Q_EDGES, n=LIB_N)
+    k = np.clip(np.searchsorted(LIB_Q_EDGES, q) - 1, 0, len(lib) - 1)
+    new = np.full(len(ce), np.nan)
+    for kk in np.unique(k):
+        sel = np.flatnonzero(k == kk)
+        e, p = lib[kk]
+        lo, hi = np.searchsorted(e, ce[sel] - LIB_WIDTH), np.searchsorted(e, ce[sel] + LIB_WIDTH)
+        ok = hi > lo
+        j = lo + np.floor(rng.uniform(size=len(sel)) * (hi - lo)).astype(int)
+        new[sel[ok]] = p[j[ok]]
+    f1 = prior_chip(ce, np.nan_to_num(new, nan=0.5), q)
+    f0 = prior_chip(ce, cp, q)
+    good = np.isfinite(new) & (f0 > 0) & np.isfinite(f0) & (f1 > 0) & np.isfinite(f1)
+    fac = np.where(good, f1 / np.where(good, f0, 1.), np.nan)
+    return np.nan_to_num(new, nan=0.), fac
 
 
 def modify(loaded, names, op, events):
@@ -125,13 +139,15 @@ def prep():
         L = pickle.load(f)
     names = [str(n) for n in L['event_names']]
     post, counts = L['posteriors'], np.asarray(L['event_counts'])
+    from reweight import chip_library
+    lib = chip_library(amax=1., q_edges=LIB_Q_EDGES, n=LIB_N)
     out = {}
     for j, e in enumerate(sorted(set(sum(EVENTS.values(), ())))):
         t0 = time.time()
         i, = [k for k, n in enumerate(names) if e in n]
         n = counts[i]
         ce, cp, q = (np.asarray(post[k][i, :n], float) for k in ('chi_eff', 'chi_p', 'mass_ratio'))
-        new, fac = erase_row(ce, cp, q, np.random.default_rng([0, j]))
+        new, fac = erase_row(ce, cp, q, np.random.default_rng([0, j]), lib)
         out.update({f'{e}_chi_p': new, f'{e}_factor': fac, f'{e}_n': n})
         print(f'  {e}: {n} samples, chi_p mean {cp.mean():.3f} -> {new.mean():.3f}, {np.mean(~np.isfinite(fac)):.2%} '
               f'dropped, prior factor 1/50/99%: {np.nanpercentile(fac, [1, 50, 99]).round(3)}, {time.time() - t0:.0f} s',

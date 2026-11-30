@@ -569,14 +569,14 @@ COND_N = 400000                                    # library spin draws per q bi
 CHIP_BINS = np.linspace(0., 1., 41)
 
 
-def chip_library(seed=0):
-    """Per q bin of COND_Q_EDGES: (chi_eff, chi_p) of COND_N isotropic, uniform-magnitude spin draws at the bin centre,
-    sorted by chi_eff, so p(chi_p | chi_eff, q) under the PE prior is a window in chi_eff."""
+def chip_library(seed=0, amax=A_MAX, q_edges=COND_Q_EDGES, n=COND_N):
+    """Per q bin of q_edges: (chi_eff, chi_p) of n isotropic, uniform-magnitude (on [0, amax]) spin draws at the bin
+    centre, sorted by chi_eff, so p(chi_p | chi_eff, q) under the PE prior is a window in chi_eff."""
     rng = np.random.default_rng(seed)
     lib = []
-    for q in 0.5 * (COND_Q_EDGES[1:] + COND_Q_EDGES[:-1]):
-        a1, a2 = rng.uniform(0, A_MAX, (2, COND_N))
-        c1, c2 = rng.uniform(-1, 1, (2, COND_N))
+    for q in 0.5 * (q_edges[1:] + q_edges[:-1]):
+        a1, a2 = rng.uniform(0, amax, (2, n))
+        c1, c2 = rng.uniform(-1, 1, (2, n))
         ce = (a1 * c1 + q * a2 * c2) / (1 + q)
         cp = np.maximum(a1 * np.sqrt(1 - c1 ** 2), (3 + 4 * q) / (4 + 3 * q) * q * a2 * np.sqrt(1 - c2 ** 2))
         o = np.argsort(ce)
