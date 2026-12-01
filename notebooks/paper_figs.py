@@ -962,6 +962,93 @@ def chi_figure(D, stats, core, asinh, spin='chi_eff', prior=None):
     return fig
 
 
+def q_ratio_data(r, core=True):
+    """Per draw and m1 bin: the explicit mass-ratio dependence of the chi_eff width at fixed m1 (user, 2026-12-01),
+    sigma_within(0.3 < q < 0.65) / sigma_within(0.8 < q < 1), sigma_within = sqrt(E_q[sd(m1, q)^2]) over p(q | m1) in
+    each band (analysis.q_averaged_moments 'within': the width at fixed (m1, q), not the spread of per-q means)."""
+    lo, hi = (A.q_averaged_moments(r, qr, names=('chi_eff',), core=core)['chi_eff']['within']
+              for qr in A.SUMMARY_Q_RANGES)
+    return lo / hi
+
+
+def q_ratio_figure(R, core=True, prior=True):
+    """The chi_eff width at low q over that at q ~ 1, at fixed m1 (q_ratio_data), against m1: one panel per spin model,
+    median and 90% band; dashed, the empirical-Bayes spin prior's 90% (macros/spin_prior.py, each draw with its
+    posterior draw's mass field). Ratio 1: no explicit q dependence."""
+    from types import SimpleNamespace
+    fig, axes = plt.subplots(len(R), 1, figsize=(ONE_COL, 1.55 * len(R) + 0.45), sharex=True, squeeze=False)
+    for ax, (run, r) in zip(axes[:, 0], R.items()):
+        x = q_ratio_data(r, core)
+        lo, md, hi = ext(q5(x))
+        ax.fill_between(mx, lo, hi, color='C2', alpha=0.3, lw=0)
+        ax.plot(mx, md, color='C2', lw=1.0)
+        if prior:
+            d = np.load(os.path.join(A.REPO, 'results', 'post_processing', f'{run}_spin_prior.npz'))
+            rp = SimpleNamespace(p_mass=r.p_mass[d['draws']], MOM=d['MOM'], MOM_CORE=d['MOM_CORE'])
+            xp = q_ratio_data(rp, core)
+            for f in (5, 95):
+                ax.plot(mx, ext(np.nanpercentile(xp, f, 0)), color='0.45', lw=0.7, ls='--')
+        ax.axhline(1., color='k', lw=0.6, ls=':')
+        for i, mm in enumerate((12, 20, 30, 40, 60)):
+            k = int(np.argmin(abs(A.m_c - mm)))
+            print(f'{RUNS[run]} m1 {mm}: ratio {np.median(x[:, k]):.2f} [{np.nanpercentile(x[:, k], 5):.2f}, '
+                  f'{np.nanpercentile(x[:, k], 95):.2f}], P(> 1) {np.mean(x[:, k] > 1):.3f}'
+                  + (f', prior P(> 1) {np.mean(xp[:, k] > 1):.2f}' if prior else ''))
+        ax.set_yscale('log'); ax.set_ylim(0.2, 12)
+        ticks = (0.25, 0.5, 1, 2, 4, 8)
+        ax.set_yticks(ticks, [f'${t:g}$' for t in ticks]); ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        m1_axis(ax, ax is axes[-1, 0])
+        ax.set_ylabel(r'$\sigma_{\chi_\mathrm{eff}}(q_\mathrm{lo}) / \sigma_{\chi_\mathrm{eff}}(q_\mathrm{hi})$')
+        ax.text(0.03, 0.93, RUNS[run], transform=ax.transAxes, va='top', ha='left',
+                bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+    (a, b), (c, d) = A.SUMMARY_Q_RANGES
+    handles = [(Patch(color='C2', alpha=0.3, lw=0), Line2D([], [], color='C2', lw=1.0))]
+    names = [rf'${a:g} < q_\mathrm{{lo}} < {b:g}$ vs ${c:g} < q_\mathrm{{hi}} < {d:g}$ (90\%)']
+    if prior:
+        handles.append(Line2D([], [], color='0.45', lw=0.7, ls='--')); names.append(r'prior (90\%)')
+    fig.legend(handles, names, loc='upper center', ncol=len(names), bbox_to_anchor=(0.5, 1.0), **LEG)
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.17 / fig.get_figheight())); fig.subplots_adjust(hspace=0.06)
+    return fig
+
+
+def sd_map_figure(R, core=True):
+    """The chi_eff width as a 2D function of (m1, q) (user, 2026-12-01): per-cell median over draws of sd(chi_eff |
+    m1, q) (core |chi_eff| < CHI_CORE: MOM_CORE), one panel per spin model, with <q> | m1 as in Fig. 1 (90% white
+    lines; away from them, e.g. low q at m1 < 10 Msun, the width is the field's extrapolation, not data).
+    Grey: m2 < MIN_M."""
+    from matplotlib.colors import LogNorm
+    fig, axes = plt.subplots(len(R), 1, figsize=(ONE_COL, 1.75 * len(R) + 0.35), sharex=True, squeeze=False)
+    ok = A.q_edges[None, 1:] * m_edges[1:, None] >= A.MIN_M
+    norm = LogNorm(0.03, 0.5)
+    m = np.geomspace(m_edges[0], m_edges[-1], 2000)
+    for ax, (run, r) in zip(axes[:, 0], R.items()):
+        S = r.MOM_CORE[..., 1] if core else r.MOM[..., 1]
+        img = np.where(ok, np.median(S, 0), np.nan)
+        pc = ax.pcolormesh(m_edges, A.q_edges, img.T, cmap='magma', norm=norm, shading='flat', rasterized=True)
+        ax.fill_between(m, 0., np.minimum(A.MIN_M / m, 1.), color=EXCLUDED_GREY, lw=0, zorder=1.5)
+        pq = r.p_mass / r.p_mass.sum(2, keepdims=True)
+        mq = (pq * A.q_c).sum(2); del pq
+        for f in (5, 95):
+            ax.plot(mx, ext(np.percentile(mq, f, 0)), color='w', lw=0.8)
+        ax.set_ylim(0, 1); ax.set_ylabel(r'$q$')
+        ax.tick_params(which='both', direction='out')
+        m1_axis(ax, ax is axes[-1, 0])
+        ax.text(0.03, 0.93, RUNS[run], transform=ax.transAxes, va='top', ha='left',
+                bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+    for ax in axes[:-1, 0]:
+        ax.tick_params(labelbottom=False)
+    cut = rf', $|\chi_\mathrm{{eff}}| < {A.CHI_CORE:g}$' if core else ''
+    cb = fig.colorbar(pc, ax=axes[:, 0], pad=0.02, fraction=0.05)
+    cb.set_label(r'median $\sigma_{\chi_\mathrm{eff}}(m_1, q)$' + cut)
+    ticks = (0.03, 0.05, 0.1, 0.2, 0.5)
+    cb.set_ticks(ticks, labels=[f'${t:g}$' for t in ticks]); cb.ax.minorticks_off(); cb.ax.tick_params(direction='out')
+    dark = lambda ls, c='k': Line2D([], [], color=c, lw=0.8, ls=ls)
+    fig.legend([dark('-')], [r'$\langle q \rangle \mid m_1$, 90\%'], loc='upper center', ncol=1,
+               bbox_to_anchor=(0.45, 1.0), **LEG)
+    fig.subplots_adjust(left=0.15, right=0.83, top=1 - 0.3 / fig.get_figheight(), bottom=0.12, hspace=0.06)
+    return fig
+
+
 Q_MIN = 0.1                                      # the q axis of the moments-against-q figures
 
 
@@ -1196,13 +1283,13 @@ def corr_map_figure(R, core):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', nargs='?', default='all', choices=('mass', 'chi', 'chip', 'chiq', 'chiqm', 'corr', 'm2', 'm2fix', 'm1m2', 'm2q', 'spin', 'book', 'remnant', 'talk', 'all'))
+    ap.add_argument('what', nargs='?', default='all', choices=('mass', 'chi', 'chip', 'chiq', 'chiqm', 'corr', 'm2', 'm2fix', 'm1m2', 'm2q', 'spin', 'book', 'remnant', 'talk', 'qratio', 'all'))
     ap.add_argument('--core', action='store_true')
     ap.add_argument('--prior', action='store_true', help='chi / chip: overlay the spin prior (macros/spin_prior.py)')
     ap.add_argument('--lvk', action='store_true', help='chiq: overlay the GWTC-5 chi_eff | q models (lvk_chi_q)')
     ap.add_argument('--mean-asinh', type=float, default=0.03)
     args = ap.parse_args()
-    need = {'mass': list(RUNS), 'chi': list(RUNS), 'chip': list(RUNS), 'chiq': list(RUNS), 'chiqm': list(RUNS), 'corr': list(RUNS), 'm2': list(RUNS), 'm2fix': list(RUNS), 'm1m2': list(RUNS), 'm2q': list(RUNS), 'remnant': list(RUNS), 'talk': list(RUNS)[:1],
+    need = {'mass': list(RUNS), 'chi': list(RUNS), 'chip': list(RUNS), 'chiq': list(RUNS), 'chiqm': list(RUNS), 'corr': list(RUNS), 'm2': list(RUNS), 'm2fix': list(RUNS), 'm1m2': list(RUNS), 'm2q': list(RUNS), 'remnant': list(RUNS), 'qratio': list(RUNS), 'talk': list(RUNS)[:1],
             'all': list(RUNS)}.get(args.what, [])
     R = {run: A.load_light(run) for run in need}
     import pixelpop  # noqa: F401  (its import resets matplotlib's rcParams; import it before the style)
@@ -1223,6 +1310,9 @@ def main():
         plt.rcParams.update(SMALL_RC)
     if args.what in ('book', 'all'):
         plot_style.save(bookkeeping_figure(), 'peak_bookkeeping')
+    if args.what in ('qratio', 'all'):
+        plot_style.save(q_ratio_figure(R), 'chi_eff_sd_q_ratio_m1_core')
+        plot_style.save(sd_map_figure(R), 'chi_eff_sd_map_m1_q_core')
     if args.what in ('remnant', 'all'):
         plot_style.save(remnant_figure(R), 'remnant_vs_low_q_primaries')
     if args.what in ('chip', 'all'):
