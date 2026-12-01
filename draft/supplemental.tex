@@ -71,7 +71,7 @@
 
 \newcommand{\LSE}{\operatorname{LSE}}
 % Main-text float numbers are hard-coded below (letter.tex order): Fig. 1 mass, 2 spin peaks, 3 bookkeeping,
-% 4 sigma(q), 5 sigma(m1), 6 additive model; Table I peaks, II spins. Update them if the letter changes.
+% 4 sigma(q), 5 sigma(m1); Table I peaks, II spins. Update them if the letter changes.
 
 \begin{document}
 
@@ -367,25 +367,6 @@ The location, mass ratio and spins of this feature are what one qualitatively ex
 
 A peak near \featThirtyFive $\Msun$ has been reported since the earliest population analyses~\cite{Talbot:2018cva, LIGOScientific:2018jsj, LIGOScientific:2020kqk, KAGRA:2021duu, Farah:2023vsc}, and more recent analyses find that the binaries in this peak prefer near-equal masses~\cite{Roy:2025ktr, Sridhar:2025kvi}. The shape of the mass spectrum at the \featThirtyFive $\Msun$ feature has previously been uncertain: \citet{LIGOScientific:2025pvj} found that the marginal primary mass distribution was consistent with either a peak \textit{or} a steepening, but could not distinguish which. Using the latest \ac{GWTC-5} dataset, \citet{LIGOScientific:2026ctl} indicated that the behavior across the \featThirtyFive $\Msun$ feature was more consistent with a steepening power law slope. 
 
-While we observe this same ambiguity in the \textit{marginal} primary mass distribution, we emphasize that the mass spectrum for $q\in [0.8, 1]$ actually appears to prefer a \textit{peaked} \featThirtyFive $\Msun$ feature rather than the steepening of an already decreasing power law continuum: see Tab.~\ref{tab: peak odds}. \red{We compare the merger rate in $m_1 \in [30, 35]\,\Msun$ with the rates in $[20, 25]$ and $[40, 45]\,\Msun$, leaving $5\,\Msun$ on either side so that the comparison windows lie outside the feature. The marginal rate in $[30, 35]\,\Msun$ is lower than that in $[20, 25]\,\Msun$ and higher than that in $[40, 45]\,\Msun$ (Table~\ref{tab: peak odds}).} For $q \in [0.8, 1]$, however, the merger rate rises into the $30$--$35\Msun$ window as well as falling after the window, with posterior-to-prior odds $\mathcal{O}_{\rm peak} = \peakOddsGapHiBFFlex$. Marginalized over all mass ratios, the odds for a localized peak drops to $\mathcal{O}_{\rm peak} = \peakOddsGapAllBFFlex$. The difference comes from the low-mass side of the feature: the \featTwenty $\Msun$ feature populates the region between $\featTen$ and \featThirtyFive $\Msun$ at unequal mass ratios, filling in the rise toward \featThirtyFive $\Msun$ in the marginal distribution. We argue this clarifies the degeneracy identified by \citet{LIGOScientific:2025pvj}: the steepening seen in the marginal distribution is what a near-equal-mass peak looks like once the unequal-mass binaries from the \featTwenty $\Msun$ feature are averaged in.
-
-\begin{table}
-    \renewcommand{\arraystretch}{1.3}
-    \caption{Is the \featThirtyFive $\Msun$ feature a peak? We compute the odds of a rise-then-fall shape for the primary mass distribution integrated over all $q$, and the primary mass distribution restricted to $q\in[0.8,1]$. \red{$P_{\rm peak}$ is the posterior probability that the merger rate in $m_1 \in [30, 35]\,\Msun$, $R[30\text{--}35]$, exceeds both $R[20\text{--}25]$ and $R[40\text{--}45]$;} $P_{\rm peak}^{\rm prior}$: the same under the prior; $\mathcal{O}_{\rm peak}$ is the implied odds ratio. The last two columns show posterior medians and 90\% intervals of ratios on merger rates in neighboring windows. Note the prior probability of $\sim \peakOddsGapAllPPriorFlex\%$ is smaller than the $1/3$ chance one would expect for an uncorrelated field; the Mat\'ern field prior favors monotonic behavior which \textit{a-priori} disfavors a peak in the central window. The odds for a peak are much higher in the near-equal mass ratio window, indicating a peak is statistically insignificant in the \textit{marginal} primary mass distribution, but moderately \textit{significant} for near-equal mass ratios.
-}
-    \label{tab: peak odds}
-    \begin{ruledtabular}
-    \begin{tabular}{llccccc}
-        $q$ & Model & $P_{\rm peak}$ & $P_{\rm peak}^{\rm prior}$ & $\mathcal{O}_{\rm peak}$ & $\dfrac{R[{30\text{--}35}]}{R[{20\text{--}25}]}$ & $\dfrac{R[{30\text{--}35}]}{R[{40\text{--}45}]}$ \vspace{1mm} \\
-        \hline
-        all $q$ & \flexiblespins & $\peakOddsGapAllPFlex\%$ & $\peakOddsGapAllPPriorFlex\%$ & $\peakOddsGapAllBFFlex$ & $\peakOddsGapAllRatioLoFlex$ & $\peakOddsGapAllRatioHiFlex$ \\
-         & \gaussianspins & $\peakOddsGapAllPGauss\%$ & $\peakOddsGapAllPPriorGauss\%$ & $\peakOddsGapAllBFGauss$ & $\peakOddsGapAllRatioLoGauss$ & $\peakOddsGapAllRatioHiGauss$ \\
-        $[0.8, 1]$ & \flexiblespins & $\peakOddsGapHiPFlex\%$ & $\peakOddsGapHiPPriorFlex\%$ & $\peakOddsGapHiBFFlex$ & $\peakOddsGapHiRatioLoFlex$ & $\peakOddsGapHiRatioHiFlex$ \\
-         & \gaussianspins & $\peakOddsGapHiPGauss\%$ & $\peakOddsGapHiPPriorGauss\%$ & $\peakOddsGapHiBFGauss$ & $\peakOddsGapHiRatioLoGauss$ & $\peakOddsGapHiRatioHiGauss$ \\
-    \end{tabular}
-    \end{ruledtabular}
-\end{table}
-
 \subsection{The \featSixty $\Msun$ feature}
 
 The second unequal-mass feature is at $m_1 = \peakSixtyMuFlex\,\Msun$, with width $\sigma = \peakSixtySigmaFlex\,\Msun$ (Table~I of the main text). Like the \featTwenty $\Msun$ feature, it appears in the $q \in [0.3, 0.65]$ slice of Fig.~1 of the main text but not in the near-equal-mass slice, and the mean mass ratio in $m_1 \in [50, 70]\,\Msun$ is $\langle q \rangle = \qWindowSixtyFlex$. It is the least well measured of the four features. A joint fit to $p(m_1, q)$ with no mass ratio range imposed finds a peak in a fraction $\jointSixtyPeakFracFlex\%$ of posterior draws, at $\jointSixtyMuFlex\,\Msun$ with mean mass ratio $\jointSixtyQMeanFlex$ (SM), and within $q \in [0.3, 0.65]$ the merger rate at the peak exceeds a local power law across $m_1 \in [40, 100]\,\Msun$ with posterior probability $\peakSixtyExcessPLocFlex\%$ (c.f. $\peakSixtyExcessPLocPriorFlex\%$ prior).
@@ -554,11 +535,16 @@ The off-diagonal mass ratio ranges in Fig.~\ref{fig: excess grid}, where $P_{\rm
 
 \textit{Core threshold.} \todo{$\sigma_{\chieff}(q)$ for $|\chieff| < 0.6$, 0.7, 0.9 and without restriction}
 
-\textit{Single-variable spin models.} Figure~\ref{fig: single} compares the \gaussianspins model with a joint field $F(\ln m_1, q)$ against the additive $F_{\ln m_1} + F_q$ model of the End Matter and the two single-variable models, $F_q$ only and $F_{\ln m_1}$ only.
+\textit{Single-variable spin models.} Figure~\ref{fig: single} compares the \gaussianspins model with a joint field $F(\ln m_1, q)$ against \red{an additive model in which each parameter of the spin distribution is
+\begin{equation}
+    \theta(m_1, q, z) = \theta_0 + F_{\ln m_1}(\ln m_1) + F_q(q) + F_z(z),
+    \label{eq: sm additive}
+\end{equation}
+for $\theta \in \{\mu_{\chieff}, \mu_{\chip}, \ln\sigma_{\chieff}, \ln\sigma_{\chip}, \tanh^{-1}\rho\}$, with $F_{\ln m_1}$, $F_q$ and $F_z$ independent one-dimensional Mat\'ern fields (Fig.~\ref{fig: additive}),} and the two single-variable models, $F_q$ only and $F_{\ln m_1}$ only. \red{With all three terms, the model places the explicit dependence on mass ratio: at fixed $m_1$ and $z$ the width is larger by a factor $\sim 3$ at $q \lesssim 0.6$ than at $q \approx 1$, while the explicit dependence on primary mass is consistent with none, and the marginal $\sigma_{\chieff}(m_1)$ still shows the narrow--broad--narrow--broad structure. The additive model cannot represent interactions, such as a primary mass dependence only at unequal masses, so it does not rule them out.}
 
 \textit{Mass ratio dependence of} $\chip$\textit{.} The dependence of $\chip$ on mass ratio is less robust than that of $\chieff$. In the \flexiblespins model, the mean and width of $\chip$ both decrease toward $q = 1$, with the width falling from $\sim 0.2$ at $q \lesssim 0.5$ to $\sim 0.1$ near $q = 1$, mirroring the narrowing of $\chieff$ (Fig.~4 of the main text); in the \gaussianspins model, both are nearly independent of $q$. We therefore do not claim a mass ratio dependence of $\chip$. Finally, as for the \featTen $\Msun$ feature, we do not interpret the nonzero lower bounds on the mean of $\chip$ as evidence for misaligned spins, since $\chip$ is positive by construction and poorly measured for individual events~\cite{Vitale:2022dpa, Miller:2024sui}. \todo{add \texttt{chi\_p\_mean\_sd\_m1\_prior.pdf} and \texttt{chi\_p\_mean\_sd\_q\_prior.pdf} to the SM}
 
-\textit{Redshift and selection.} A similar argument applies to redshift. At fixed $m_1$ and $q$, the width is constant in redshift (Fig.~6 of the main text, top right), and within each band of mass ratio it stays at $\sim 0.07$ for $q \in [0.8, 1]$ and $\sim 0.2$ for $q \in [0.3, 0.65]$ out to $z \approx 1.9$. The broadening with redshift found in earlier work~\cite{Biscoveanu:2022qac} can arise from selection effects. Heavier binaries are detectable farther away, so the mean detected primary mass grows from $\sim 13\,\Msun$ at $z \approx 0.05$ to $\sim 40\,\Msun$ by $z \approx 1$. As a result, the $\chieff$ width of the detectable binaries in our population increases by a factor $\sim 1.6$ over that range, even though the population width does not \red{(Fig.~\ref{fig: sigma obs})}. A spin model that depends on redshift alone, fit with a selection correction that does not depend on spin, would recover approximately this detected width.
+\textit{Redshift and selection.} A similar argument applies to redshift. At fixed $m_1$ and $q$, the width is constant in redshift (Fig.~\ref{fig: additive}, top right), and within each band of mass ratio it stays at $\sim 0.07$ for $q \in [0.8, 1]$ and $\sim 0.2$ for $q \in [0.3, 0.65]$ out to $z \approx 1.9$. The broadening with redshift found in earlier work~\cite{Biscoveanu:2022qac} can arise from selection effects. Heavier binaries are detectable farther away, so the mean detected primary mass grows from $\sim 13\,\Msun$ at $z \approx 0.05$ to $\sim 40\,\Msun$ by $z \approx 1$. As a result, the $\chieff$ width of the detectable binaries in our population increases by a factor $\sim 1.6$ over that range, even though the population width does not \red{(Fig.~\ref{fig: sigma obs})}. A spin model that depends on redshift alone, fit with a selection correction that does not depend on spin, would recover approximately this detected width.
 
 \begin{figure}
     \centering
@@ -569,8 +555,15 @@ The off-diagonal mass ratio ranges in Fig.~\ref{fig: excess grid}, where $P_{\rm
 
 \begin{figure*}
     \centering
+    \includegraphics[width=\linewidth]{draft/plots/chi_eff_sd_conditional_marginal_additive.pdf}
+    \caption{\red{Draft caption. The width of the $\chieff$ distribution in the additive \gaussianspins model, Eq.~\eqref{eq: sm additive}. Top: the conditional dependence on each of $m_1$, $q$ and $z$ at fixed values of the other two, $\exp[F - \langle F \rangle]$ for $\ln \sigma_{\chieff}$, relative to the population average (the overall scale is not identified). Bottom: the population marginals $\sigma_{\chieff}$ given $m_1$, $q$ and $z$ alone. Median and 90\%. The mass ratio dependence alone reproduces the narrow--broad--narrow--broad marginal $\sigma_{\chieff}(m_1)$; the conditional dependence on $m_1$ and $z$ is consistent with none.}}
+    \label{fig: additive}
+\end{figure*}
+
+\begin{figure*}
+    \centering
     \includegraphics[width=0.75\linewidth]{draft/plots/chi_eff_sd_conditional_marginal_single.pdf}
-    \caption{\red{Draft caption. As Fig.~6 of the main text, without redshift dependence, for the \gaussianspins model with a joint field $F(\ln m_1, q)$ (red) and three additive ones: $F_{\ln m_1} + F_q$ (black), $F_q$ only (blue) and $F_{\ln m_1}$ only (green). Top: the conditional width at fixed $q$ (left) and at fixed $m_1$ (right), relative to the population average; a model without that dependence is not shown. For the joint model, which is not separable, this is the partial dependence: $\ln \sigma$ averaged over the population $p(q)$ at each $m_1$ (left) and over $p(m_1)$ at each $q$ (right), which for an additive model is $F_{\ln m_1}$ ($F_q$) up to a constant. Bottom: the marginals $\sigma_{\chieff}$ given $m_1$ and given $q$. Median and 90\%. Either variable alone reproduces much of the marginal structure in the other: the $F_q$-only model recovers the narrow--broad--narrow--broad $\sigma_{\chieff}(m_1)$, and the $F_{\ln m_1}$-only model, which needs explicit structure in $m_1$ to do so, gives a broadening of $\sigma_{\chieff}(q)$ toward low $q$ that is more gradual than the sharp drop near $q \approx 0.7$ of the other two. When both are allowed, the dependence is placed on $q$.}}
+    \caption{\red{Draft caption. As Fig.~\ref{fig: additive}, without redshift dependence, for the \gaussianspins model with a joint field $F(\ln m_1, q)$ (red) and three additive ones: $F_{\ln m_1} + F_q$ (black), $F_q$ only (blue) and $F_{\ln m_1}$ only (green). Top: the conditional width at fixed $q$ (left) and at fixed $m_1$ (right), relative to the population average; a model without that dependence is not shown. For the joint model, which is not separable, this is the partial dependence: $\ln \sigma$ averaged over the population $p(q)$ at each $m_1$ (left) and over $p(m_1)$ at each $q$ (right), which for an additive model is $F_{\ln m_1}$ ($F_q$) up to a constant. Bottom: the marginals $\sigma_{\chieff}$ given $m_1$ and given $q$. Median and 90\%. Either variable alone reproduces much of the marginal structure in the other: the $F_q$-only model recovers the narrow--broad--narrow--broad $\sigma_{\chieff}(m_1)$, and the $F_{\ln m_1}$-only model, which needs explicit structure in $m_1$ to do so, gives a broadening of $\sigma_{\chieff}(q)$ toward low $q$ that is more gradual than the sharp drop near $q \approx 0.7$ of the other two. When both are allowed, the dependence is placed on $q$.}}
     \label{fig: single}
 \end{figure*}
 
