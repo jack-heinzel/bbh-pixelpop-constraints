@@ -1,7 +1,7 @@
 """Mass bookkeeping between the near-equal-mass peaks and the q ~ 0.5 peaks, per posterior draw, from the joint fits.
 
     python macros/peak_pairs.py [--modes]
-    python macros/peak_pairs.py --hier   (only the 2G+1G hierarchy figures: plots/<NAME>_hierarchy{,_q}{,_gaussian}.pdf)
+    python macros/peak_pairs.py --hier   (only the 2G+1G hierarchy figures of the peaks' means: plots/<NAME>_hierarchy{,_m2}{,_gaussian}.pdf)
         -> macros/peak_pairs.tex, plots/compare_gwtc5_field_vs_gauss_k100_peak_pairs.pdf,
            plots/compare_gwtc5_field_vs_gauss_k100_peak_pairs_q{,_ratio}.pdf (the mass-ratio test, mc_mass_ratio)
            (--modes: first recompute the fit-free modes, results/post_processing/<run>_peak_modes.npz; a few minutes)
@@ -272,46 +272,49 @@ def sample_peak(row, n, rng):
     return m1, m1 * (mq + sq * ndtri(qa + (qb - qa) * rng.random(n)))
 
 
-def hierarchy_samples(run, lo, hi, n=100, seed=3):
-    """Posterior-predictive binaries, n per draw with both peaks (user, 2026-11-30): the lower peak's fit (m1, m2);
-    the 2G+1G prediction for the higher peak, primary RETAINED (m1 + m2) of one lower-peak binary and secondary a
-    component of another, drawn from (p(m1) + p(m2)) / 2 of the lower peak (labels swapped where the secondary is the
-    heavier); and the higher peak's own fit."""
+def hierarchy_means(run, lo, hi, n=2000, seed=3):
+    """Per posterior draw with both peaks (user, 2026-11-30), the means over n binaries of: the lower peak's fit,
+    (<m1>, <m2>, <q>); the 2G+1G prediction for the higher peak, primary RETAINED (m1 + m2) of one lower-peak binary
+    and secondary a component of another, drawn from (p(m1) + p(m2)) / 2 of the lower peak (labels swapped where the
+    secondary is the heavier); and the higher peak's fit. Returns {key: (draws, 3)} and the number of draws."""
     d = np.load(npz_path(run))
     A, B = d[lo], d[hi]
     ok = np.all(np.isfinite(A), 1) & np.all(np.isfinite(B), 1)
     rng = np.random.default_rng(seed)
     out = {k: [] for k in ('lo', 'pred', 'hi')}
+    stat = lambda m1, m2: (m1.mean(), m2.mean(), np.mean(m2 / m1))
     for a, b in zip(A[ok], B[ok]):
         m1, m2 = sample_peak(a, n, rng)
-        out['lo'].append(np.stack([m1, m2]))
+        out['lo'].append(stat(m1, m2))
         n1, n2 = sample_peak(a, n, rng)
         sec = np.where(rng.random(n) < 0.5, n1, n2)
         rem = RETAINED * (m1 + m2)
-        out['pred'].append(np.stack([np.maximum(rem, sec), np.minimum(rem, sec)]))
-        out['hi'].append(np.stack(sample_peak(b, n, rng)))
-    return {k: np.concatenate(v, 1) for k, v in out.items()}, int(ok.sum())
+        out['pred'].append(stat(np.maximum(rem, sec), np.minimum(rem, sec)))
+        out['hi'].append(stat(*sample_peak(b, n, rng)))
+    return {k: np.array(v) for k, v in out.items()}, int(ok.sum())
 
 
-def hpd_contour(ax, x, y, ex, ey, levels=(0.5, 0.9), smooth=1.5, **kw):
-    """HPD contours of the points (x, y) on the bins (ex, ey), smoothed by ``smooth`` bins."""
+def hpd_contour(ax, x, y, ex, ey, levels=(0.5, 0.9), smooth=1.5, filled=False, alpha=0.3, **kw):
+    """HPD contours of the points (x, y) on the bins (ex, ey), smoothed by ``smooth`` bins; ``filled`` shades the
+    90% region at alpha / 2 and the 50% at alpha."""
     from scipy.ndimage import gaussian_filter
     H = gaussian_filter(np.histogram2d(x, y, [ex, ey])[0], smooth)
     h = np.sort(H.ravel())[::-1]
     c = np.cumsum(h) / h.sum()
     lv = sorted(h[min(np.searchsorted(c, l), len(h) - 1)] for l in levels)
-    ax.contour(0.5 * (ex[1:] + ex[:-1]), 0.5 * (ey[1:] + ey[:-1]), H.T, levels=lv, **kw)
-
-
-HIER_LIMITS = {('10', '20'): ((5., 15.), (3., 13.), (8., 32.), (3., 22.)),
-               ('35', '60'): ((20., 50.), (10., 45.), (30., 100.), (10., 65.))}
+    xc, yc = 0.5 * (ex[1:] + ex[:-1]), 0.5 * (ey[1:] + ey[:-1])
+    if filled:
+        ax.contourf(xc, yc, H.T, levels=[lv[0], lv[1], H.max() * 1.01], colors=kw['colors'] * 2,
+                    alpha=alpha, antialiased=True)
+        ax.contourf(xc, yc, H.T, levels=[lv[1], H.max() * 1.01], colors=kw['colors'], alpha=alpha)
+    ax.contour(xc, yc, H.T, levels=lv, **{k: v for k, v in kw.items() if k != 'filled'})
 
 
 def hierarchy_figures():
-    """2 x 2 per spin model (user, 2026-11-30), rows the pairs (10 -> 21, 33 -> 59 Msun): left, the lower peak's fitted
-    binaries; right, the 2G+1G prediction from them (dashed, lower peak's colour) against the higher peak's fit (solid,
-    its colour); 50% and 90% posterior-predictive contours. In (m1, m2) and in (m1, q):
-    plots/<NAME>_hierarchy{,_q}{,_gaussian}.pdf."""
+    """2 x 2 per spin model (user, 2026-11-30): the peaks' means, not their spreads. Rows the pairs (10 -> 21,
+    33 -> 59 Msun); left, the lower peak's (<m1>, <q>) (or <m2>); right, the 2G+1G prediction from it (dashed, lower
+    peak's colour) against the higher peak's (solid, its colour); 50% and 90% credible regions over posterior draws
+    (hierarchy_means). plots/<NAME>_hierarchy{,_m2}{,_gaussian}.pdf."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -323,36 +326,37 @@ def hierarchy_figures():
     fx = feature_masses()
     for run in RUN_NAMES:
         sfx = '' if run == 'ppc_gwtc5_k10' else '_gaussian'
-        S = {p: hierarchy_samples(run, *p) for p in PAIRS}
-        for space in ('m2', 'q'):
-            fig, axes = plt.subplots(2, 2, figsize=(TWO_COL, 0.8 * TWO_COL))
+        S = {p: hierarchy_means(run, *p) for p in PAIRS}
+        for space in ('q', 'm2'):
+            j = 2 if space == 'q' else 1
+            fig, axes = plt.subplots(2, 2, figsize=(TWO_COL, 0.75 * TWO_COL))
             for row, (lo, hi) in zip(axes, PAIRS):
-                (smp, nd), lim = S[(lo, hi)], HIER_LIMITS[(lo, hi)]
+                M, nd = S[(lo, hi)]
                 cl, ch = FEATURE_COLOURS[lo], FEATURE_COLOURS[hi]
-                y = (lambda m: m[1]) if space == 'm2' else (lambda m: m[1] / m[0])
-                for ax, (xl, yl), sets in ((row[0], lim[:2], (('lo', cl, '-'),)),
-                                           (row[1], lim[2:], (('pred', cl, '--'), ('hi', ch, '-')))):
-                    ylim = yl if space == 'm2' else (0., 1.)
-                    ex, ey = np.linspace(*xl, 121), np.linspace(*ylim, 101)
+                for ax, sets in ((row[0], (('lo', cl, '-'),)), (row[1], (('pred', cl, '--'), ('hi', ch, '-')))):
+                    pts = np.concatenate([M[k] for k, _, _ in sets])
+                    pad = lambda v: (lambda l, h: (l - 0.15 * (h - l), h + 0.15 * (h - l)))(*np.percentile(v, [1., 99.]))
+                    xl, yl = pad(pts[:, 0]), pad(pts[:, j])
+                    if space == 'q':
+                        yl = (yl[0], min(yl[1], 1.))
+                    ex, ey = np.linspace(*xl, 81), np.linspace(*yl, 81)
                     for key, c, ls in sets:
-                        m = smp[key]
-                        hpd_contour(ax, m[0], y(m), ex, ey, colors=[c], linestyles=ls, linewidths=(0.8, 1.3))
-                    if space == 'm2':
-                        ax.plot(xl, xl, color='0.6', lw=0.6, ls=':')
-                    ax.set_xlim(xl); ax.set_ylim(ylim)
-                    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
-                    ax.set_ylabel(r'$m_2\,[\textrm{M}_\odot]$' if space == 'm2' else r'$q$')
-                at = (0.04, 0.95, 'top') if space == 'm2' else (0.04, 0.05, 'bottom')
-                row[0].text(at[0], at[1], rf'${fx[lo]}\,\textrm{{M}}_\odot$ peak', transform=row[0].transAxes,
-                            va=at[2], color=cl)
-                row[1].text(at[0], at[1], rf'${fx[lo]} \to {fx[hi]}\,\textrm{{M}}_\odot$' + '\n' + rf'({nd} draws)',
-                            transform=row[1].transAxes, va=at[2])
+                        hpd_contour(ax, M[key][:, 0], M[key][:, j], ex, ey, filled=True, colors=[c], linestyles=ls,
+                                    linewidths=(0.7, 1.1))
+                        ax.plot(np.median(M[key][:, 0]), np.median(M[key][:, j]), 'o', color=c, ms=2.5)
+                    ax.set_xlim(xl); ax.set_ylim(yl)
+                    ax.set_xlabel(r'$\langle m_1 \rangle\,[\textrm{M}_\odot]$')
+                    ax.set_ylabel(r'$\langle q \rangle$' if space == 'q' else r'$\langle m_2 \rangle\,[\textrm{M}_\odot]$')
+                row[0].text(0.04, 0.95, rf'${fx[lo]}\,\textrm{{M}}_\odot$ peak', transform=row[0].transAxes,
+                            va='top', color=cl)
+                row[1].text(0.04, 0.95, rf'${fx[lo]} \to {fx[hi]}\,\textrm{{M}}_\odot$' + '\n' + rf'({nd} draws)',
+                            transform=row[1].transAxes, va='top')
             fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--')],
                        ['fitted peak (feature colour)',
                         rf'2G+1G from the lower peak: $m_1 = {RETAINED:g}\,(m_1 + m_2)$, '
                         r'$m_2 \sim \frac{1}{2}[p(m_1) + p(m_2)]$'], loc='upper center', ncol=2, **LEG)
             fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight()))
-            plot_style.save(fig, f'{NAME}_hierarchy{"_q" if space == "q" else ""}{sfx}')
+            plot_style.save(fig, f'{NAME}_hierarchy{"_m2" if space == "m2" else ""}{sfx}')
 
 
 def main(modes=False):

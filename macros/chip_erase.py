@@ -207,14 +207,34 @@ def compute(runs):
         print(f'{run} -> {out_path(run)}', flush=True)
 
 
-def report(runs):
+def mu21(run):
+    """Per draw (latent_draws' order), as macros/chi_p_trends.py: mean chi_p at m1 = 21 Msun averaged over the windowed
+    p(m1, q) for q in [0.3, 0.65], and the per-cell mean at (21 Msun, q = 0.5)."""
+    import h5py
     import analysis as A
-    im = lambda m: int(np.argmin(abs(A.m_c - m)))
+    qc = 0.5 * (A.q_edges[1:] + A.q_edges[:-1])
+    im, iq = int(np.argmin(abs(A.m_c - 21.))), int(np.argmin(abs(qc - 0.5)))
+    wq = ((qc >= 0.3) & (qc <= 0.65)).astype(float)
+    win = A.mass_window()
+    files = sorted(glob.glob(os.path.join(REPO, 'results', run, 'chain_*_samples.h5')))
+    n = min(len(h5py.File(f, 'r')['log_likelihood']) for f in files)
+    mu, cell = [], []
+    for f in files:
+        with h5py.File(f, 'r') as h:
+            g = None if 'spin_moments' in h else h5py.File(A.post_path(run, f), 'r')
+            for i in range(n):
+                M = np.asarray(h['spin_moments'][i, ..., 2] if g is None else g['MOM'][i, ..., 2], float)
+                lp = h['log_p_mass'][i].astype(float) + win
+                p = np.exp(lp - lp.max())[im] * wq
+                mu.append((p * M[im]).sum() / p.sum()); cell.append(M[im, iq])
+    return np.array(mu), np.array(cell)
+
+
+def report(runs):
     s = lambda x, w: '{:.2f} [{:.2f}, {:.2f}]'.format(*wq(x, w, (0.5, 0.05, 0.95)))
     for run in runs:
         L = dict(np.load(out_path(run)))
-        T = np.load(os.path.join(REPO, 'results', 'post_processing', 'chi_p_trends', f'{run}.npz'))
-        mu, cell = T['vm_lo'][:, im(21)], T['cell']
+        mu, cell = mu21(run)
         assert len(mu) == len(L['base']), (len(mu), len(L['base']))
         print(f'\n== {run}: mean chi_p at 21 Msun (q 0.3-0.65) | cell (21, 0.5); median [90%], P(>= 0.54), ESS')
         one = np.ones(len(mu))
