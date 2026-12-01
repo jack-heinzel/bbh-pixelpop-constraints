@@ -374,9 +374,8 @@ def hierarchy_figures():
                             transform=row[1].transAxes, va='top')
             diag = [Line2D([], [], color='0.4', lw=0.7, ls=':')] if space == 'm2' else []
             fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--')] + diag,
-                       ['fitted peak (feature colour)',
-                        r'2G+1G from the lower peak: $m_1 = M_\mathrm{f}(m_1, m_2)$ (NR fit, non-spinning), '
-                        r'$m_2 \sim \frac{1}{2}[p(m_1) + p(m_2)]$'] + [r'$m_1 = m_2$'] * len(diag), loc='upper center',
+                       ['fitted feature', '2G+1G prediction']
+                       + [r'$m_1 = m_2$'] * len(diag), loc='upper center',
                        ncol=2 + len(diag), **LEG)
             fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight()))
             plot_style.save(fig, f'{NAME}_hierarchy{"_m2" if space == "m2" else ""}{sfx}')
