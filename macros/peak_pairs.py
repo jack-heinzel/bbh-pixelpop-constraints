@@ -341,7 +341,7 @@ def hierarchy_figures():
                         yl = (yl[0], min(yl[1], 1.))
                     ex, ey = np.linspace(*xl, 81), np.linspace(*yl, 81)
                     for key, c, ls in sets:
-                        hpd_contour(ax, M[key][:, 0], M[key][:, j], ex, ey, filled=True, colors=[c], linestyles=ls,
+                        hpd_contour(ax, M[key][:, 0], M[key][:, j], ex, ey, smooth=3., filled=True, colors=[c], linestyles=ls,
                                     linewidths=(0.7, 1.1))
                         ax.plot(np.median(M[key][:, 0]), np.median(M[key][:, j]), 'o', color=c, ms=2.5)
                     ax.set_xlim(xl); ax.set_ylim(yl)
