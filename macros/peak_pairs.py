@@ -339,7 +339,7 @@ def hierarchy_figures():
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     import plot_style
-    from paper_figs import LEG, SMALL_RC, TWO_COL, feature_masses
+    from paper_figs import EXCLUDED_GREY, LEG, SMALL_RC, TWO_COL, feature_masses
     from reweight import FEATURE_COLOURS
     plot_style.apply(); plt.rcParams.update(SMALL_RC)
     fx = feature_masses()
@@ -349,6 +349,7 @@ def hierarchy_figures():
         for space in ('q', 'm2'):
             j = 2 if space == 'q' else 1
             fig, axes = plt.subplots(2, 2, figsize=(TWO_COL, 0.75 * TWO_COL))
+            box = dict(facecolor='w', alpha=0.85, edgecolor='none', pad=1.5)   # labels over the grey m2 > m1
             for row, (lo, hi) in zip(axes, PAIRS):
                 M, _ = S[(lo, hi)]
                 cl, ch = FEATURE_COLOURS[lo], FEATURE_COLOURS[hi]
@@ -364,19 +365,17 @@ def hierarchy_figures():
                                     linewidths=(0.7, 1.1))
                         ax.plot(np.median(M[key][:, 0]), np.median(M[key][:, j]), 'o', color=c, ms=2.5)
                     ax.set_xlim(xl); ax.set_ylim(yl)
-                    if space == 'm2':                         # m1 = m2
-                        ax.axline((xl[0], xl[0]), slope=1., color='0.4', lw=0.7, ls=':', clip_on=True)
+                    if space == 'm2':                         # m2 > m1: unphysical, grey as Fig. 1's m2 < 3 Msun
+                        ax.fill_between(xl, xl, max(yl[1], xl[1]), color=EXCLUDED_GREY, lw=0, zorder=0)
                     ax.set_xlabel(r'$\langle m_1 \rangle\,[\textrm{M}_\odot]$')
                     ax.set_ylabel(r'$\langle q \rangle$' if space == 'q' else r'$\langle m_2 \rangle\,[\textrm{M}_\odot]$')
                 row[0].text(0.04, 0.95, rf'${fx[lo]}\,\textrm{{M}}_\odot$ peak', transform=row[0].transAxes,
-                            va='top', color=cl)
+                            va='top', color=cl, bbox=box)
                 row[1].text(0.04, 0.95, rf'${fx[lo]} \to {fx[hi]}\,\textrm{{M}}_\odot$',
-                            transform=row[1].transAxes, va='top')
-            diag = [Line2D([], [], color='0.4', lw=0.7, ls=':')] if space == 'm2' else []
-            fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--')] + diag,
+                            transform=row[1].transAxes, va='top', bbox=box)
+            fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--')],
                        ['fitted feature', '2G+1G prediction']
-                       + [r'$m_1 = m_2$'] * len(diag), loc='upper center',
-                       ncol=2 + len(diag), **LEG)
+                       , loc='upper center', ncol=2, **LEG)
             fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight()))
             plot_style.save(fig, f'{NAME}_hierarchy{"_m2" if space == "m2" else ""}{sfx}')
 
