@@ -1114,12 +1114,11 @@ def sd_corner_figure(R, core=True, slices=False):
     pos = ax_m.get_position()
     cax = fig.add_axes([0.925, pos.y0, 0.012, pos.height])
     cb = fig.colorbar(pc, cax=cax)
-    cut = rf', $|\chi_\mathrm{{eff}}| < {A.CHI_CORE:g}$' if core else ''
-    cb.set_label(r'median $\sigma_{\chi_\mathrm{eff}}(m_1, q)$' + cut)
+    cb.set_label(r'$\sigma_{\chi_\mathrm{eff}}(m_1, q)$')
     cb.set_ticks(ticks, labels=tl); cb.ax.minorticks_off(); cb.ax.tick_params(direction='out')
     line = lambda c, ls='-': Line2D([], [], color=c, lw=1.0, ls=ls)
     handles = [(Patch(color='0.5', alpha=0.3, lw=0), line('k')), Line2D([], [], color='0.6', lw=1.0)]  # <q>: white on white
-    names = [r'$\sigma_{\chi_\mathrm{eff}}(m_1)$ (top), $\sigma_{\chi_\mathrm{eff}}(q)$ (right): median, 90\%',
+    names = [r'$\sigma_{\chi_\mathrm{eff}}(m_1)$ (top), $\sigma_{\chi_\mathrm{eff}}(q)$ (right), 90\%',
              r'$\langle q \rangle \mid m_1$ (90\%)']
     if slices:
         handles += [line(c) for c in COLS] + [line(c) for _, c in SD_M1_WINDOWS]
