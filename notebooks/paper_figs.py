@@ -1049,6 +1049,82 @@ def sd_map_figure(R, core=True):
     return fig
 
 
+SD_M1_WINDOWS = (((8., 12.), 'C9'), ((15., 30.), 'C2'), ((30., 40.), 'C4'), ((45., 75.), 'C5'))   # feature windows (colours apart from Fig. 1's q ranges)
+
+
+def sd_corner_figure(R, core=True):
+    """The chi_eff width map in (m1, q) with its 1D views (user, 2026-12-01), one block per spin model, side by side
+    (as Fig. 2's blocks): centre, the per-cell median sd(chi_eff | m1, q) with <q> | m1 (90%, white); top, sd against
+    m1, marginal over q (grey band, black median: p(chi_eff | m1)) and conditional on each q range of Fig. 1 (medians,
+    p(chi_eff | m1, q in range)); right, sd against q, marginal over m1 (p(chi_eff | q)) and conditional on the
+    feature windows in m1 (SD_M1_WINDOWS; medians). Core |chi_eff| < CHI_CORE."""
+    from matplotlib.colors import LogNorm
+    fig = plt.figure(figsize=(TWO_COL, 3.5))
+    outer = fig.add_gridspec(1, len(R), wspace=0.16, left=0.065, right=0.905, top=0.86, bottom=0.12)
+    ok = A.q_edges[None, 1:] * m_edges[1:, None] >= A.MIN_M
+    norm = LogNorm(0.03, 0.5)
+    sd_lim = (0.03, 0.6)
+    ticks = (0.03, 0.05, 0.1, 0.2, 0.5)
+    tl = [f'${t:g}$' for t in ticks]
+    mm = np.geomspace(m_edges[0], m_edges[-1], 2000)
+    qx = np.repeat(A.q_edges, 2)[1:-1]
+    for j, (run, r) in enumerate(R.items()):
+        sub = outer[j].subgridspec(2, 2, width_ratios=(3, 1.1), height_ratios=(1.1, 3), hspace=0.05, wspace=0.05)
+        ax_m, ax_t, ax_r = fig.add_subplot(sub[1, 0]), fig.add_subplot(sub[0, 0]), fig.add_subplot(sub[1, 1])
+        S = r.MOM_CORE[..., 1] if core else r.MOM[..., 1]
+        pc = ax_m.pcolormesh(m_edges, A.q_edges, np.where(ok, np.median(S, 0), np.nan).T, cmap='magma', norm=norm,
+                             shading='flat', rasterized=True)
+        ax_m.fill_between(mm, 0., np.minimum(A.MIN_M / mm, 1.), color=EXCLUDED_GREY, lw=0, zorder=1.5)
+        pq = r.p_mass / r.p_mass.sum(2, keepdims=True)
+        mq = (pq * A.q_c).sum(2); del pq
+        for f in (5, 95):
+            ax_m.plot(mx, ext(np.percentile(mq, f, 0)), color='w', lw=0.8)
+        ax_m.set_ylim(0, 1)
+        # top: sd against m1
+        sdm = lambda qr=None: A.q_averaged_moments(r, qr, names=('chi_eff',), core=core)['chi_eff']['sd']
+        lo, md, hi = ext(q5(sdm()))
+        ax_t.fill_between(mx, lo, hi, color='0.5', alpha=0.3, lw=0); ax_t.plot(mx, md, color='k', lw=0.9)
+        for qr, col in zip(A.SUMMARY_Q_RANGES, COLS):
+            ax_t.plot(mx, ext(np.nanmedian(sdm(qr), 0)), color=col, lw=1.0)
+        # right: sd against q
+        sdq = lambda w=None: m1_averaged_moments(r, core, m1_range=w)['sd']
+        lo, md, hi = q5(sdq())
+        st = lambda y: np.repeat(y, 2)
+        ax_r.fill_betweenx(qx, st(lo), st(hi), color='0.5', alpha=0.3, lw=0); ax_r.plot(st(md), qx, color='k', lw=0.9)
+        for w, col in SD_M1_WINDOWS:
+            y = np.nanmedian(sdq(w), 0)
+            y = np.where(np.any(ok[(A.m_c >= w[0]) & (A.m_c <= w[1])], 0), y, np.nan)
+            ax_r.plot(st(y), qx, color=col, lw=1.0)
+        for ax in (ax_m, ax_t):
+            m1_axis(ax, ax is ax_m)
+        ax_t.set_yscale('log'); ax_t.set_ylim(*sd_lim); ax_t.set_yticks(ticks[1:], tl[1:]); ax_t.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax_r.set_xscale('log'); ax_r.set_xlim(*sd_lim); ax_r.set_xticks((0.05, 0.2), ['$0.05$', '$0.2$'])
+        ax_r.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); ax_r.set_ylim(0, 1)
+        ax_t.tick_params(labelbottom=False, which='both', direction='out')
+        ax_r.tick_params(labelleft=False, which='both', direction='out', labelsize=6)
+        ax_m.tick_params(which='both', direction='out')
+        for ax in (ax_t, ax_r):
+            ax.grid(True, which='major', axis='y' if ax is ax_t else 'x', **GRID)
+        ax_m.set_ylabel(r'$q$')
+        ax_t.set_ylabel(r'$\sigma_{\chi_\mathrm{eff}}$')
+        ax_r.set_xlabel(r'$\sigma_{\chi_\mathrm{eff}}$')
+        ax_m.text(0.03, 0.95, RUNS[run], transform=ax_m.transAxes, va='top', ha='left',
+                  bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+    cax = fig.add_axes([0.925, 0.12, 0.012, 0.553])
+    cb = fig.colorbar(pc, cax=cax)
+    cut = rf', $|\chi_\mathrm{{eff}}| < {A.CHI_CORE:g}$' if core else ''
+    cb.set_label(r'median $\sigma_{\chi_\mathrm{eff}}(m_1, q)$' + cut)
+    cb.set_ticks(ticks, labels=tl); cb.ax.minorticks_off(); cb.ax.tick_params(direction='out')
+    line = lambda c, ls='-': Line2D([], [], color=c, lw=1.0, ls=ls)
+    handles = ([(Patch(color='0.5', alpha=0.3, lw=0), line('k')), line('w')]
+               + [line(c) for c in COLS] + [line(c) for _, c in SD_M1_WINDOWS])
+    names = ([r'marginal (90\%)', r'$\langle q \rangle \mid m_1$ (90\%)'] + [n + ' (top)' for n in Q_NAMES]
+             + [rf'${a:g}$--${b:g}\,\textrm{{M}}_\odot$ (right)' for (a, b), _ in SD_M1_WINDOWS])
+    handles[1] = Line2D([], [], color='0.6', lw=1.0)        # white on white: show <q> in grey in the legend
+    fig.legend(handles, names, loc='upper center', ncol=4, bbox_to_anchor=(0.48, 1.0), **LEG)
+    return fig
+
+
 Q_MIN = 0.1                                      # the q axis of the moments-against-q figures
 
 
@@ -1313,6 +1389,7 @@ def main():
     if args.what in ('qratio', 'all'):
         plot_style.save(q_ratio_figure(R), 'chi_eff_sd_q_ratio_m1_core')
         plot_style.save(sd_map_figure(R), 'chi_eff_sd_map_m1_q_core')
+        plot_style.save(sd_corner_figure(R), 'chi_eff_sd_map_corner_core')
     if args.what in ('remnant', 'all'):
         plot_style.save(remnant_figure(R), 'remnant_vs_low_q_primaries')
     if args.what in ('chip', 'all'):
