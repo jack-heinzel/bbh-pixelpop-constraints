@@ -340,30 +340,35 @@ def hierarchy_figures():
             j = 2 if space == 'q' else 1
             fig, axes = plt.subplots(2, 2, figsize=(TWO_COL, 0.75 * TWO_COL))
             for row, (lo, hi) in zip(axes, PAIRS):
-                M, nd = S[(lo, hi)]
+                M, _ = S[(lo, hi)]
                 cl, ch = FEATURE_COLOURS[lo], FEATURE_COLOURS[hi]
                 for ax, sets in ((row[0], (('lo', cl, '-'),)), (row[1], (('pred', cl, '--'), ('hi', ch, '-')))):
                     pts = np.concatenate([M[k] for k, _, _ in sets])
                     pad = lambda v: (lambda l, h: (l - 0.15 * (h - l), h + 0.15 * (h - l)))(*np.percentile(v, [1., 99.]))
                     xl, yl = pad(pts[:, 0]), pad(pts[:, j])
                     if space == 'q':
-                        yl = (yl[0], min(yl[1], 1.))
+                        yl = (yl[0], 1.06 if yl[1] >= 0.95 else yl[1])
                     ex, ey = np.linspace(*xl, 81), np.linspace(*yl, 81)
                     for key, c, ls in sets:
                         hpd_contour(ax, M[key][:, 0], M[key][:, j], ex, ey, smooth=3., filled=True, colors=[c], linestyles=ls,
                                     linewidths=(0.7, 1.1))
                         ax.plot(np.median(M[key][:, 0]), np.median(M[key][:, j]), 'o', color=c, ms=2.5)
                     ax.set_xlim(xl); ax.set_ylim(yl)
+                    if space == 'q':                          # m1 = m2
+                        ax.axhline(1., color='0.4', lw=0.7, ls=':')
+                    else:
+                        ax.axline((xl[0], xl[0]), slope=1., color='0.4', lw=0.7, ls=':', clip_on=True)
                     ax.set_xlabel(r'$\langle m_1 \rangle\,[\textrm{M}_\odot]$')
                     ax.set_ylabel(r'$\langle q \rangle$' if space == 'q' else r'$\langle m_2 \rangle\,[\textrm{M}_\odot]$')
                 row[0].text(0.04, 0.95, rf'${fx[lo]}\,\textrm{{M}}_\odot$ peak', transform=row[0].transAxes,
                             va='top', color=cl)
-                row[1].text(0.04, 0.95, rf'${fx[lo]} \to {fx[hi]}\,\textrm{{M}}_\odot$' + '\n' + rf'({nd} draws)',
+                row[1].text(0.04, 0.95, rf'${fx[lo]} \to {fx[hi]}\,\textrm{{M}}_\odot$',
                             transform=row[1].transAxes, va='top')
-            fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--')],
+            fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--'),
+                        Line2D([], [], color='0.4', lw=0.7, ls=':')],
                        ['fitted peak (feature colour)',
                         r'2G+1G from the lower peak: $m_1 = M_\mathrm{f}(m_1, m_2)$ (NR fit, non-spinning), '
-                        r'$m_2 \sim \frac{1}{2}[p(m_1) + p(m_2)]$'], loc='upper center', ncol=2, **LEG)
+                        r'$m_2 \sim \frac{1}{2}[p(m_1) + p(m_2)]$', r'$m_1 = m_2$'], loc='upper center', ncol=3, **LEG)
             fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight()))
             plot_style.save(fig, f'{NAME}_hierarchy{"_m2" if space == "m2" else ""}{sfx}')
 
