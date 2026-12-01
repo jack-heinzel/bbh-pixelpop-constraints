@@ -24,7 +24,7 @@ MAX_SAMPLES = 20000
 
 def make_parser():
     ap = argparse.ArgumentParser()
-    ap.add_argument('catalog', choices=['gwtc5', 'nrsur', 'physical', 'mixed'])
+    ap.add_argument('catalog', choices=['gwtc5', 'gwtc5_erase1225', 'nrsur', 'physical', 'mixed'])
     ap.add_argument('--spin-mass-modes', type=int, default=10,
                     help='mass modes per axis (ln m1, q) of the spin field; 0: spins independent of mass')
     ap.add_argument('--spin-model', choices=['field', 'split', 'gauss'], default='field',

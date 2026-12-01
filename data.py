@@ -29,6 +29,8 @@ REPO = os.path.dirname(os.path.abspath(__file__))
 DATA_ROOT = os.environ.get('PPC_DATA_ROOT', '/home/jack.heinzel/public_html/mass-gap-investigation/data')
 CATALOGS = {
     'gwtc5': os.environ.get('PPC_DATA_DIR', os.path.join(REPO, 'data', 'gwtc5_ifar1_chieffchip', 'data')),
+    # gwtc5 with chi_p beyond chi_eff erased for the PE samples at 12 < m1 < 25 Msun (macros/erase_catalog.py)
+    'gwtc5_erase1225': os.path.join(REPO, 'data', 'gwtc5_erase1225_ifar1_chieffchip', 'data'),
     **{c: os.path.join(DATA_ROOT, f'{c}_o1o4b_chieffchip', 'data') for c in ('nrsur', 'physical', 'mixed')},
 }
 MIN_M, MAX_M, MAX_Z = 3., 200., 1.9
