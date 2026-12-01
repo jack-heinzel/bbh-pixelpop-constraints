@@ -617,12 +617,14 @@ def slice_legend_handles():
                                                                                A.REGION_CHI_EFF_SLICES)])
 
 
-def spin_peaks_figure(slices=False, marginals=False):
+def spin_peaks_figure(slices=False, marginals=False, grid=False):
     """Fig. 2: one panel per peak region: the flexible model's median p(chi_eff, chi_p | region) (log colour scale,
     shared) and the Gaussian model's 50% / 90% regions (contours). ``slices``: each panel with slice panels (median
     and 90% over draws) above and to the right, as analysis.spin_region_figure. ``marginals``: the side panels show
     the 1D marginals p(chi_eff | region), p(chi_p | region) of both models instead (median and 90% band; user,
-    2026-10-30), the legend above the panels."""
+    2026-10-30), the legend above the panels. ``grid`` (with ``marginals``; user, 2026-12-01): 2 x 2, m1 increasing left to
+    right and q increasing bottom to top (top row the q ~ 1 peaks at ~10 and ~35 Msun, bottom row the q ~ 0.5 features
+    at ~20 and ~60 Msun), one column wide."""
     from matplotlib.colors import LogNorm
     Df = region_draws('ppc_gwtc5_k10', SPIN_PEAK_REGIONS)
     if marginals:
@@ -634,6 +636,30 @@ def spin_peaks_figure(slices=False, marginals=False):
     norm = LogNorm(vmin=A.REGION_DENSITY_MIN, vmax=np.nanmax(Mf))
     handles = [Line2D([], [], color='c', lw=1.0), Line2D([], [], color='c', lw=0.7, ls='--')]
     names = ['Gaussian, 50\\%', 'Gaussian, 90\\%']
+    if marginals and grid:
+        fig = plt.figure(figsize=(ONE_COL, 3.75))
+        gs = fig.add_gridspec(2, 2, left=0.13, right=0.86, bottom=0.09, top=0.93, wspace=0.1, hspace=0.12)
+        hi_q = [k for k, (_, qr) in enumerate(SPIN_PEAK_REGIONS) if qr[0] >= 0.8]
+        lo_q = [k for k in range(len(SPIN_PEAK_REGIONS)) if k not in hi_q]
+        for row, ks in enumerate((hi_q, lo_q)):
+            for col, k in enumerate(sorted(ks, key=lambda k: SPIN_PEAK_REGIONS[k][0][0])):
+                mr, qr = SPIN_PEAK_REGIONS[k]
+                ax, pcm = marginal_block(fig, gs[row, col], Df[:, k], Dg[:, k], mr, qr, norm, ylabel=col == 0,
+                                         xlabel=row == 1, fontsize=5.5)
+                if row == 1 and col == 0:
+                    ref_lo = ax
+                if row == 0 and col == 0:
+                    ref_hi = ax
+        from matplotlib.patches import Patch
+        fig.legend([(Patch(color=FLEX_COLOUR, alpha=0.3, lw=0), Line2D([], [], color=FLEX_COLOUR, lw=0.8)),
+                    Line2D([], [], color=GAUSS_COLOUR, lw=0.8)],
+                   ['Flexible, median and 90\\%', 'Gaussian, 90\\%'], loc='upper center', ncol=2,
+                   bbox_to_anchor=(0.5, 1.0), **LEG)
+        y0, y1 = ref_lo.get_position().y0, ref_hi.get_position().y1
+        cax = fig.add_axes([0.88, y0, 0.02, y1 - y0])
+        cb = fig.colorbar(pcm, cax=cax); cb.set_label(r'$p(\chi_\mathrm{eff}, \chi_p \mid m_1, q)$', fontsize=7)
+        cb.ax.tick_params(direction='out')
+        return fig
     if marginals:
         fig = plt.figure(figsize=(TWO_COL, 2.45))
         gs = fig.add_gridspec(1, len(SPIN_PEAK_REGIONS), left=0.065, right=0.915, bottom=0.17, top=0.88, wspace=0.12)
@@ -1383,6 +1409,7 @@ def main():
         plot_style.save(spin_peaks_figure(), 'spin_peak_regions')
         plot_style.save(spin_peaks_figure(slices=True), 'spin_peak_regions_slices')
         plot_style.save(spin_peaks_figure(marginals=True), 'spin_peak_regions_marginals')
+        plot_style.save(spin_peaks_figure(marginals=True, grid=True), 'spin_peak_regions_marginals_grid')
     if args.what in ('talk', 'all'):
         for sfx, fig in talk_figures(R['ppc_gwtc5_k10']).items():
             plot_style.save(fig, f'mass_spin_zoom_talk{sfx}')
