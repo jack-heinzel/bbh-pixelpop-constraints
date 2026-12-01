@@ -272,9 +272,18 @@ def sample_peak(row, n, rng):
     return m1, m1 * (mq + sq * ndtri(qa + (qb - qa) * rng.random(n)))
 
 
+def remnant_mass(m1, m2):
+    """Remnant mass of non-spinning binaries (user, 2026-12-01): the UIB2016 NR fit (Jimenez-Forteza+ 2017,
+    lalinference.imrtgr.nrutils), M_f / M = 0.952 at q = 1, 0.961 at q = 0.5. Zero spins: the 1G members' small
+    aligned spins (|chi_eff| <~ 0.1) change M_f / M by <~ 0.002; in-plane spins barely change the radiated energy."""
+    from lalinference.imrtgr.nrutils import bbh_final_mass_non_precessing_UIB2016
+    z = np.zeros_like(m1)
+    return bbh_final_mass_non_precessing_UIB2016(m1, m2, z, z)
+
+
 def hierarchy_means(run, lo, hi, n=2000, seed=3):
     """Per posterior draw with both peaks (user, 2026-11-30), the means over n binaries of: the lower peak's fit,
-    (<m1>, <m2>, <q>); the 2G+1G prediction for the higher peak, primary RETAINED (m1 + m2) of one lower-peak binary
+    (<m1>, <m2>, <q>); the 2G+1G prediction for the higher peak, primary the remnant mass (remnant_mass) of one lower-peak binary
     and secondary a component of another, drawn from (p(m1) + p(m2)) / 2 of the lower peak (labels swapped where the
     secondary is the heavier); and the higher peak's fit. Returns {key: (draws, 3)} and the number of draws."""
     d = np.load(npz_path(run))
@@ -288,7 +297,7 @@ def hierarchy_means(run, lo, hi, n=2000, seed=3):
         out['lo'].append(stat(m1, m2))
         n1, n2 = sample_peak(a, n, rng)
         sec = np.where(rng.random(n) < 0.5, n1, n2)
-        rem = RETAINED * (m1 + m2)
+        rem = remnant_mass(m1, m2)
         out['pred'].append(stat(np.maximum(rem, sec), np.minimum(rem, sec)))
         out['hi'].append(stat(*sample_peak(b, n, rng)))
     return {k: np.array(v) for k, v in out.items()}, int(ok.sum())
@@ -353,7 +362,7 @@ def hierarchy_figures():
                             transform=row[1].transAxes, va='top')
             fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--')],
                        ['fitted peak (feature colour)',
-                        rf'2G+1G from the lower peak: $m_1 = {RETAINED:g}\,(m_1 + m_2)$, '
+                        r'2G+1G from the lower peak: $m_1 = M_\mathrm{f}(m_1, m_2)$ (NR fit, non-spinning), '
                         r'$m_2 \sim \frac{1}{2}[p(m_1) + p(m_2)]$'], loc='upper center', ncol=2, **LEG)
             fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight()))
             plot_style.save(fig, f'{NAME}_hierarchy{"_m2" if space == "m2" else ""}{sfx}')
