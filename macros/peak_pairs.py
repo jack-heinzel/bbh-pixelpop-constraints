@@ -32,7 +32,7 @@ from peak_fits import MASS_DEC, PEAKS, RUN_NAMES, fmt, pct
 from joint_fits import npz_path, q_moments
 
 PAIRS = (('10', '20'), ('35', '60'))
-RETAINED = 0.95
+RETAINED = 0.95             # the old fixed retained fraction; the tests now use the NR fit per draw (retained_nr)
 RUN_LABELS = {'ppc_gwtc5_k10': ('Flexible', 'C0'), 'ppc_gwtc5_k100_gauss': ('Gaussian', 'C3')}
 NAME = 'compare_gwtc5_field_vs_gauss_k100_peak_pairs'
 # mode search windows [Msun]: the lower peak's total mass, the higher peak's m1
@@ -89,14 +89,15 @@ def compute_modes(run):
     print('saved', modes_path(run))
 
 
-def mc_total_mass(F, n=20000, seed=0, window=None):
+def mc_total_mass(F, n=20000, seed=0, window=None, remnant=False):
     """Mean total mass M = m1 (1 + q) of each draw's fitted peak (joint_fits rows F), from n binaries drawn
     explicitly: m1 ~ N(mu, sigma) (kept > 3 Msun, or inside ``window``), then q ~ N(mu_q, sigma_q) truncated to
     [3 Msun / m1, 1] at that m1, by the inverse CDF. Unlike mu (1 + mean q), this carries the widths: the m1
-    truncation and the m1 dependence of q's lower bound."""
+    truncation and the m1 dependence of q's lower bound. ``remnant``: also the mean remnant mass of the same binaries
+    (remnant_mass, the non-spinning NR fit; user, 2026-12-01), returned as (M_tot, M_rem)."""
     from scipy.special import ndtr, ndtri
     rng = np.random.default_rng(seed)
-    out = np.empty(len(F))
+    out = np.empty(len(F)); rem = np.empty(len(F))
     lo_m, hi_m = window if window is not None else (3., np.inf)
     for i, (_, mu, sig, mq, sq, *_) in enumerate(F):
         a, b = ndtr((lo_m - mu) / sig), ndtr((hi_m - mu) / sig)          # m1: truncated Gaussian
@@ -104,7 +105,9 @@ def mc_total_mass(F, n=20000, seed=0, window=None):
         qa, qb = ndtr((3. / m1 - mq) / sq), ndtr((1. - mq) / sq)
         q = mq + sq * ndtri(qa + (qb - qa) * rng.random(n))
         out[i] = np.mean(m1 * (1 + q))
-    return out
+        if remnant:
+            rem[i] = np.mean(remnant_mass(m1, m1 * q))
+    return (out, rem) if remnant else out
 
 
 def mc_mass_ratio(A, B, n=20000, seed=1):
@@ -132,8 +135,8 @@ def pair_stats(run, lo, hi):
     qmean = q_moments(A)[0]
     M, M_muq = A[:, 1] * (1 + qmean), A[:, 1] * (1 + A[:, 3])
     out = {'retained': B[:, 1] / M, 'retained_muq': B[:, 1] / M_muq, 'R': M / B[:, 1], 'loc': B[:, 1] / A[:, 1]}
-    Mt = mc_total_mass(A)                                  # <M_lo> from binaries drawn from the fitted peak
-    out.update(Mtot_mean=Mt, retained_mean=B[:, 1] / Mt)
+    Mt, Mr = mc_total_mass(A, remnant=True)                # <M_lo>, <M_rem> from binaries drawn from the fitted peak
+    out.update(Mtot_mean=Mt, retained_mean=B[:, 1] / Mt, Mrem_mean=Mr, retained_nr=Mr / Mt)
     q_pred, q_hi = mc_mass_ratio(A, B), q_moments(B)[0]                 # predicted against measured q of the hi peak
     out.update(q_pred=q_pred, q_hi=q_hi, q_ratio=q_hi / q_pred)
     if os.path.exists(modes_path(run)):
@@ -141,13 +144,14 @@ def pair_stats(run, lo, hi):
         Mt, mh = m[f'Mtot_{lo}'], m[f'm1_{hi}']
         good = np.isfinite(Mt) & np.isfinite(mh)
         out.update(Mtot_mode=Mt[good], hi_mode=mh[good], retained_mode=mh[good] / Mt[good])
+    out['nr'] = float(np.median(out['retained_nr']))      # the NR retained fraction, for tests without aligned draws
     return out
 
 
 def write_tex(S):
     lines = ['% Mass bookkeeping between peak pairs, per posterior draw of the joint (m1, q) fits; median and 90%'
              ' (macros/peak_pairs.py). Retained = mu_hi / [mu_lo (1 + q_lo)], q_lo the lower peak\'s mean q (MuQ: its'
-             ' mu_q); Ratio = its inverse; LocRatio = mu_hi / mu_lo; QuantileRetained = P(retained < 0.95); Mode: the'
+             ' mu_q); Ratio = its inverse; LocRatio = mu_hi / mu_lo; QuantileRetained = P(retained < the NR retained fraction ~0.952 per draw; was 0.95); Mode: the'
              ' fit-free version from the modes of p(M | q band) and p(m1 | q band)']
     for run, suffix in RUN_NAMES.items():
         lines.append(f'% {run}')
@@ -157,12 +161,18 @@ def write_tex(S):
             for par, key in (('Retained', 'retained'), ('RetainedMuQ', 'retained_muq'), ('Ratio', 'R'),
                              ('LocRatio', 'loc')):
                 lines.append(rf'\newcommand{{\pair{tex}{par}{suffix}}}{{{fmt(s[key])}}}')
-            lines.append(rf'\newcommand{{\pair{tex}QuantileRetained{suffix}}}{{{pct(np.mean(s["retained"] < RETAINED))}}}')
+            lines.append(rf'\newcommand{{\pair{tex}QuantileRetained{suffix}}}{{{pct(np.mean(s["retained"] < s["retained_nr"]))}}}')
             lines.append(f'% mean version (Fig. 3b): mu_hi / <m1 (1 + q)>_lo, binaries drawn from the fitted lower peak')
             lines.append(rf'\newcommand{{\pair{tex}MTotMean{suffix}}}{{{fmt(s["Mtot_mean"], MASS_DEC)}}}')
             lines.append(rf'\newcommand{{\pair{tex}RetainedMean{suffix}}}{{{fmt(s["retained_mean"])}}}')
             lines.append(rf'\newcommand{{\pair{tex}QuantileRetainedMean{suffix}}}'
-                         rf'{{{pct(np.mean(s["retained_mean"] < RETAINED))}}}')
+                         rf'{{{pct(np.mean(s["retained_mean"] < s["retained_nr"]))}}}')
+            lines.append(f'% NR remnant (user, 2026-12-01): MRemMean = <M_f> of the lower peak\'s binaries (non-spinning NR fit),'
+                         f' RetainedNR = <M_f> / <M_tot>, HiAboveRemnant = P(mu_hi > <M_f>_lo) [%]')
+            lines.append(rf'\newcommand{{\pair{tex}MRemMean{suffix}}}{{{fmt(s["Mrem_mean"], MASS_DEC)}}}')
+            lines.append(rf'\newcommand{{\pair{tex}RetainedNR{suffix}}}{{{fmt(s["retained_nr"], 3)}}}')
+            lines.append(rf'\newcommand{{\pair{tex}HiAboveRemnant{suffix}}}'
+                         rf'{{{pct(np.mean(s["retained_mean"] > s["retained_nr"]))}}}')
             lines.append(f'% mass ratio (user, 2026-11-24): QPred = <m_lo / m_hi> from the two fitted peaks (Monte Carlo),'
                          f' QHi = the higher peak\'s measured mean q, QRatio = QHi / QPred, QRatioAbove = P(QRatio > 1) [%]')
             for par, key in (('QPred', 'q_pred'), ('QHi', 'q_hi'), ('QRatio', 'q_ratio')):
@@ -174,7 +184,7 @@ def write_tex(S):
                     dec = MASS_DEC if par in ('MTotMode', 'HiMode') else None     # masses to 0.1 Msun
                     lines.append(rf'\newcommand{{\pair{tex}{par}{suffix}}}{{{fmt(s[key], dec)}}}')
                 lines.append(rf'\newcommand{{\pair{tex}QuantileRetainedMode{suffix}}}'
-                             rf'{{{pct(np.mean(s["retained_mode"] < RETAINED))}}}')
+                             rf'{{{pct(np.mean(s["retained_mode"] < s["nr"]))}}}')
     path = os.path.join(HERE, 'peak_pairs.tex')
     with open(path, 'w') as f:
         f.write('\n'.join(lines) + '\n')
@@ -197,7 +207,7 @@ def figure(S):
             ax.hist(s['retained_muq'], bins=bins, density=True, histtype='step', color=col, lw=1, ls='--')
             if 'retained_mode' in s:
                 ax.hist(s['retained_mode'], bins=bins, density=True, histtype='step', color=col, lw=1, ls=':')
-        ax.axvline(RETAINED, color='k', lw=1, ls='-.')
+        ax.axvline(S[next(iter(RUN_NAMES))][(lo, hi)]['nr'], color='k', lw=1, ls='-.')
         ax.axvspan(1., bins[-1], color='0.92', zorder=0, lw=0)          # > 1: more mass than the progenitor binary
         ax.set_xlim(bins[0], bins[-1]); ax.set_yticks([])
         ax.set_xlabel(rf'$\mu_{{{hi}}} / [\mu_{{{lo}}}(1 + q_{{{lo}}})]$')
@@ -207,7 +217,7 @@ def figure(S):
                [Line2D([], [], color='0.3', lw=1.5), Line2D([], [], color='0.3', lw=1, ls='--'),
                 Line2D([], [], color='0.3', lw=1, ls=':'), Line2D([], [], color='k', lw=1, ls='-.')])
     labels = ([l for l, _ in RUN_LABELS.values()] + [r'mean $q$', r'$\mu_q$', 'modes (fit-free)',
-                                                    rf'{RETAINED:g} retained'])
+                                                    'NR retained fraction'])
     axes[-1].legend(handles, labels, loc='upper right', **plot_style.LEG_KW)
     fig.tight_layout()
     plot_style.save(fig, NAME)
@@ -381,11 +391,12 @@ def main(modes=False):
         for p in PAIRS:
             s = S[run][p]
             print(f'{run} {p[0]} -> {p[1]}: retained {fmt(s["retained"])} (mu_q: {fmt(s["retained_muq"])}), '
-                  f'R {fmt(s["R"])}, mu_hi / mu_lo {fmt(s["loc"])}, P(retained < {RETAINED}) '
-                  f'{np.mean(s["retained"] < RETAINED):.2f}')
+                  f'R {fmt(s["R"])}, mu_hi / mu_lo {fmt(s["loc"])}, P(retained < NR {s["nr"]:.3f}) '
+                  f'{np.mean(s["retained"] < s["retained_nr"]):.2f}, P(mu_hi > <M_rem>) '
+                  f'{np.mean(s["retained_mean"] > s["retained_nr"]):.3f}')
             if 'retained_mode' in s:
                 print(f'    fit-free: M_tot mode {fmt(s["Mtot_mode"])}, m1 mode {fmt(s["hi_mode"])}, retained '
-                      f'{fmt(s["retained_mode"])}, P(< {RETAINED}) {np.mean(s["retained_mode"] < RETAINED):.2f}')
+                      f'{fmt(s["retained_mode"])}, P(< NR) {np.mean(s["retained_mode"] < s["nr"]):.2f}')
             print(f'    mass ratio: <m_lo / m_hi> {fmt(s["q_pred"])}, measured <q>_hi {fmt(s["q_hi"])}, ratio '
                   f'{fmt(s["q_ratio"])}, P(ratio > 1) {np.mean(s["q_ratio"] > 1):.2f}')
     write_tex(S)

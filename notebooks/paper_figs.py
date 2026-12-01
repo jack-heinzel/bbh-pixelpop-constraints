@@ -777,7 +777,7 @@ def bookkeeping_figure():
             st = PP.pair_stats(run, *pair)
             a2.hist(st['retained_mean'], bins=bins, density=True, histtype='step', color=col, lw=1.0,
                     ls='-' if label == 'Flexible' else '--')
-    a2.axvline(PP.RETAINED, color='k', lw=0.8, ls=':')
+    a2.axvline(PP.pair_stats(next(iter(PP.RUN_LABELS)), *PP.PAIRS[0])['nr'], color='k', lw=0.8, ls=':')   # NR M_f / M (~0.952)
     a2.axvspan(1., bins[-1], color='0.92', zorder=0, lw=0)
     a2.set_xlim(bins[0], bins[-1]); a2.set_yticks([])
     a2.set_xlabel(r"$\langle m_1 \rangle[\textrm{feature B}] \,/\, \langle M_\mathrm{tot} \rangle[\textrm{feature A}]$"); a2.set_ylabel('density')
