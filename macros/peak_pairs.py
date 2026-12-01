@@ -1,6 +1,7 @@
 """Mass bookkeeping between the near-equal-mass peaks and the q ~ 0.5 peaks, per posterior draw, from the joint fits.
 
     python macros/peak_pairs.py [--modes]
+    python macros/peak_pairs.py --hier   (only the 2G+1G hierarchy figures: plots/<NAME>_hierarchy{,_q}{,_gaussian}.pdf)
         -> macros/peak_pairs.tex, plots/compare_gwtc5_field_vs_gauss_k100_peak_pairs.pdf,
            plots/compare_gwtc5_field_vs_gauss_k100_peak_pairs_q{,_ratio}.pdf (the mass-ratio test, mc_mass_ratio)
            (--modes: first recompute the fit-free modes, results/post_processing/<run>_peak_modes.npz; a few minutes)
@@ -260,6 +261,100 @@ def q_figures(S):
     plot_style.save(fig, NAME + '_q_ratio')
 
 
+def sample_peak(row, n, rng):
+    """n binaries (m1, m2) from one draw's fitted peak (joint_fits row): m1 ~ N(mu, sigma) kept > 3 Msun, then
+    q ~ N(mu_q, sigma_q) truncated to [3 Msun / m1, 1] (as mc_total_mass)."""
+    from scipy.special import ndtr, ndtri
+    _, mu, sig, mq, sq = row[:5]
+    a = ndtr((3. - mu) / sig)
+    m1 = mu + sig * ndtri(a + (1 - a) * rng.random(n))
+    qa, qb = ndtr((3. / m1 - mq) / sq), ndtr((1. - mq) / sq)
+    return m1, m1 * (mq + sq * ndtri(qa + (qb - qa) * rng.random(n)))
+
+
+def hierarchy_samples(run, lo, hi, n=100, seed=3):
+    """Posterior-predictive binaries, n per draw with both peaks (user, 2026-11-30): the lower peak's fit (m1, m2);
+    the 2G+1G prediction for the higher peak, primary RETAINED (m1 + m2) of one lower-peak binary and secondary a
+    component of another, drawn from (p(m1) + p(m2)) / 2 of the lower peak (labels swapped where the secondary is the
+    heavier); and the higher peak's own fit."""
+    d = np.load(npz_path(run))
+    A, B = d[lo], d[hi]
+    ok = np.all(np.isfinite(A), 1) & np.all(np.isfinite(B), 1)
+    rng = np.random.default_rng(seed)
+    out = {k: [] for k in ('lo', 'pred', 'hi')}
+    for a, b in zip(A[ok], B[ok]):
+        m1, m2 = sample_peak(a, n, rng)
+        out['lo'].append(np.stack([m1, m2]))
+        n1, n2 = sample_peak(a, n, rng)
+        sec = np.where(rng.random(n) < 0.5, n1, n2)
+        rem = RETAINED * (m1 + m2)
+        out['pred'].append(np.stack([np.maximum(rem, sec), np.minimum(rem, sec)]))
+        out['hi'].append(np.stack(sample_peak(b, n, rng)))
+    return {k: np.concatenate(v, 1) for k, v in out.items()}, int(ok.sum())
+
+
+def hpd_contour(ax, x, y, ex, ey, levels=(0.5, 0.9), smooth=1.5, **kw):
+    """HPD contours of the points (x, y) on the bins (ex, ey), smoothed by ``smooth`` bins."""
+    from scipy.ndimage import gaussian_filter
+    H = gaussian_filter(np.histogram2d(x, y, [ex, ey])[0], smooth)
+    h = np.sort(H.ravel())[::-1]
+    c = np.cumsum(h) / h.sum()
+    lv = sorted(h[min(np.searchsorted(c, l), len(h) - 1)] for l in levels)
+    ax.contour(0.5 * (ex[1:] + ex[:-1]), 0.5 * (ey[1:] + ey[:-1]), H.T, levels=lv, **kw)
+
+
+HIER_LIMITS = {('10', '20'): ((5., 15.), (3., 13.), (8., 32.), (3., 22.)),
+               ('35', '60'): ((20., 50.), (10., 45.), (30., 100.), (10., 65.))}
+
+
+def hierarchy_figures():
+    """2 x 2 per spin model (user, 2026-11-30), rows the pairs (10 -> 21, 33 -> 59 Msun): left, the lower peak's fitted
+    binaries; right, the 2G+1G prediction from them (dashed, lower peak's colour) against the higher peak's fit (solid,
+    its colour); 50% and 90% posterior-predictive contours. In (m1, m2) and in (m1, q):
+    plots/<NAME>_hierarchy{,_q}{,_gaussian}.pdf."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    import plot_style
+    from paper_figs import LEG, SMALL_RC, TWO_COL, feature_masses
+    from reweight import FEATURE_COLOURS
+    plot_style.apply(); plt.rcParams.update(SMALL_RC)
+    fx = feature_masses()
+    for run in RUN_NAMES:
+        sfx = '' if run == 'ppc_gwtc5_k10' else '_gaussian'
+        S = {p: hierarchy_samples(run, *p) for p in PAIRS}
+        for space in ('m2', 'q'):
+            fig, axes = plt.subplots(2, 2, figsize=(TWO_COL, 0.8 * TWO_COL))
+            for row, (lo, hi) in zip(axes, PAIRS):
+                (smp, nd), lim = S[(lo, hi)], HIER_LIMITS[(lo, hi)]
+                cl, ch = FEATURE_COLOURS[lo], FEATURE_COLOURS[hi]
+                y = (lambda m: m[1]) if space == 'm2' else (lambda m: m[1] / m[0])
+                for ax, (xl, yl), sets in ((row[0], lim[:2], (('lo', cl, '-'),)),
+                                           (row[1], lim[2:], (('pred', cl, '--'), ('hi', ch, '-')))):
+                    ylim = yl if space == 'm2' else (0., 1.)
+                    ex, ey = np.linspace(*xl, 121), np.linspace(*ylim, 101)
+                    for key, c, ls in sets:
+                        m = smp[key]
+                        hpd_contour(ax, m[0], y(m), ex, ey, colors=[c], linestyles=ls, linewidths=(0.8, 1.3))
+                    if space == 'm2':
+                        ax.plot(xl, xl, color='0.6', lw=0.6, ls=':')
+                    ax.set_xlim(xl); ax.set_ylim(ylim)
+                    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+                    ax.set_ylabel(r'$m_2\,[\textrm{M}_\odot]$' if space == 'm2' else r'$q$')
+                at = (0.04, 0.95, 'top') if space == 'm2' else (0.04, 0.05, 'bottom')
+                row[0].text(at[0], at[1], rf'${fx[lo]}\,\textrm{{M}}_\odot$ peak', transform=row[0].transAxes,
+                            va=at[2], color=cl)
+                row[1].text(at[0], at[1], rf'${fx[lo]} \to {fx[hi]}\,\textrm{{M}}_\odot$' + '\n' + rf'({nd} draws)',
+                            transform=row[1].transAxes, va=at[2])
+            fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--')],
+                       ['fitted peak (feature colour)',
+                        rf'2G+1G from the lower peak: $m_1 = {RETAINED:g}\,(m_1 + m_2)$, '
+                        r'$m_2 \sim \frac{1}{2}[p(m_1) + p(m_2)]$'], loc='upper center', ncol=2, **LEG)
+            fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight()))
+            plot_style.save(fig, f'{NAME}_hierarchy{"_q" if space == "q" else ""}{sfx}')
+
+
 def main(modes=False):
     if modes:
         for run in RUN_NAMES:
@@ -282,4 +377,7 @@ def main(modes=False):
 
 
 if __name__ == '__main__':
-    main('--modes' in sys.argv[1:])
+    if '--hier' in sys.argv[1:]:
+        hierarchy_figures()
+    else:
+        main('--modes' in sys.argv[1:])
