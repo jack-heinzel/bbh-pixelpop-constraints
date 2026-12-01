@@ -1052,15 +1052,16 @@ def sd_map_figure(R, core=True):
 SD_M1_WINDOWS = (((8., 12.), 'C9'), ((15., 30.), 'C2'), ((30., 40.), 'C4'), ((45., 75.), 'C5'))   # feature windows (colours apart from Fig. 1's q ranges)
 
 
-def sd_corner_figure(R, core=True):
+def sd_corner_figure(R, core=True, slices=False):
     """The chi_eff width map in (m1, q) with its 1D views (user, 2026-12-01), one block per spin model, side by side
     (as Fig. 2's blocks): centre, the per-cell median sd(chi_eff | m1, q) with <q> | m1 (90%, white); top, sd against
     m1, marginal over q (grey band, black median: p(chi_eff | m1)) and conditional on each q range of Fig. 1 (medians,
     p(chi_eff | m1, q in range)); right, sd against q, marginal over m1 (p(chi_eff | q)) and conditional on the
-    feature windows in m1 (SD_M1_WINDOWS; medians). Core |chi_eff| < CHI_CORE."""
+    feature windows in m1 (SD_M1_WINDOWS; medians). The conditional slices only with ``slices`` (user, 2026-12-01: too
+    busy; the map shows them). Core |chi_eff| < CHI_CORE."""
     from matplotlib.colors import LogNorm
     fig = plt.figure(figsize=(TWO_COL, 3.5))
-    outer = fig.add_gridspec(1, len(R), wspace=0.16, left=0.065, right=0.905, top=0.86, bottom=0.12)
+    outer = fig.add_gridspec(1, len(R), wspace=0.16, left=0.065, right=0.905, top=0.86 if slices else 0.91, bottom=0.12)
     ok = A.q_edges[None, 1:] * m_edges[1:, None] >= A.MIN_M
     norm = LogNorm(0.03, 0.5)
     sd_lim = (0.03, 0.6)
@@ -1084,14 +1085,14 @@ def sd_corner_figure(R, core=True):
         sdm = lambda qr=None: A.q_averaged_moments(r, qr, names=('chi_eff',), core=core)['chi_eff']['sd']
         lo, md, hi = ext(q5(sdm()))
         ax_t.fill_between(mx, lo, hi, color='0.5', alpha=0.3, lw=0); ax_t.plot(mx, md, color='k', lw=0.9)
-        for qr, col in zip(A.SUMMARY_Q_RANGES, COLS):
+        for qr, col in zip(A.SUMMARY_Q_RANGES, COLS) if slices else ():
             ax_t.plot(mx, ext(np.nanmedian(sdm(qr), 0)), color=col, lw=1.0)
         # right: sd against q
         sdq = lambda w=None: m1_averaged_moments(r, core, m1_range=w)['sd']
         lo, md, hi = q5(sdq())
         st = lambda y: np.repeat(y, 2)
         ax_r.fill_betweenx(qx, st(lo), st(hi), color='0.5', alpha=0.3, lw=0); ax_r.plot(st(md), qx, color='k', lw=0.9)
-        for w, col in SD_M1_WINDOWS:
+        for w, col in SD_M1_WINDOWS if slices else ():
             y = np.nanmedian(sdq(w), 0)
             y = np.where(np.any(ok[(A.m_c >= w[0]) & (A.m_c <= w[1])], 0), y, np.nan)
             ax_r.plot(st(y), qx, color=col, lw=1.0)
@@ -1110,18 +1111,21 @@ def sd_corner_figure(R, core=True):
         ax_r.set_xlabel(r'$\sigma_{\chi_\mathrm{eff}}$')
         ax_m.text(0.03, 0.95, RUNS[run], transform=ax_m.transAxes, va='top', ha='left',
                   bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
-    cax = fig.add_axes([0.925, 0.12, 0.012, 0.553])
+    pos = ax_m.get_position()
+    cax = fig.add_axes([0.925, pos.y0, 0.012, pos.height])
     cb = fig.colorbar(pc, cax=cax)
     cut = rf', $|\chi_\mathrm{{eff}}| < {A.CHI_CORE:g}$' if core else ''
     cb.set_label(r'median $\sigma_{\chi_\mathrm{eff}}(m_1, q)$' + cut)
     cb.set_ticks(ticks, labels=tl); cb.ax.minorticks_off(); cb.ax.tick_params(direction='out')
     line = lambda c, ls='-': Line2D([], [], color=c, lw=1.0, ls=ls)
-    handles = ([(Patch(color='0.5', alpha=0.3, lw=0), line('k')), line('w')]
-               + [line(c) for c in COLS] + [line(c) for _, c in SD_M1_WINDOWS])
-    names = ([r'marginal (90\%)', r'$\langle q \rangle \mid m_1$ (90\%)'] + [n + ' (top)' for n in Q_NAMES]
-             + [rf'${a:g}$--${b:g}\,\textrm{{M}}_\odot$ (right)' for (a, b), _ in SD_M1_WINDOWS])
-    handles[1] = Line2D([], [], color='0.6', lw=1.0)        # white on white: show <q> in grey in the legend
-    fig.legend(handles, names, loc='upper center', ncol=4, bbox_to_anchor=(0.48, 1.0), **LEG)
+    handles = [(Patch(color='0.5', alpha=0.3, lw=0), line('k')), Line2D([], [], color='0.6', lw=1.0)]  # <q>: white on white
+    names = [r'$\sigma_{\chi_\mathrm{eff}}(m_1)$ (top), $\sigma_{\chi_\mathrm{eff}}(q)$ (right): median, 90\%',
+             r'$\langle q \rangle \mid m_1$ (90\%)']
+    if slices:
+        handles += [line(c) for c in COLS] + [line(c) for _, c in SD_M1_WINDOWS]
+        names += ([n + ' (top)' for n in Q_NAMES]
+                  + [rf'${a:g}$--${b:g}\,\textrm{{M}}_\odot$ (right)' for (a, b), _ in SD_M1_WINDOWS])
+    fig.legend(handles, names, loc='upper center', ncol=4 if slices else 2, bbox_to_anchor=(0.48, 1.0), **LEG)
     return fig
 
 
@@ -1390,6 +1394,7 @@ def main():
         plot_style.save(q_ratio_figure(R), 'chi_eff_sd_q_ratio_m1_core')
         plot_style.save(sd_map_figure(R), 'chi_eff_sd_map_m1_q_core')
         plot_style.save(sd_corner_figure(R), 'chi_eff_sd_map_corner_core')
+        plot_style.save(sd_corner_figure(R, slices=True), 'chi_eff_sd_map_corner_slices_core')
     if args.what in ('remnant', 'all'):
         plot_style.save(remnant_figure(R), 'remnant_vs_low_q_primaries')
     if args.what in ('chip', 'all'):
