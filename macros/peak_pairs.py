@@ -339,7 +339,8 @@ def hierarchy_figures():
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     import plot_style
-    from paper_figs import EXCLUDED_GREY, LEG, SMALL_RC, TWO_COL, feature_masses
+    from matplotlib.ticker import MaxNLocator
+    from paper_figs import EXCLUDED_GREY, LEG, ONE_COL, SMALL_RC, feature_masses
     from reweight import FEATURE_COLOURS
     plot_style.apply(); plt.rcParams.update(SMALL_RC)
     fx = feature_masses()
@@ -348,7 +349,7 @@ def hierarchy_figures():
         S = {p: hierarchy_means(run, *p) for p in PAIRS}
         for space in ('q', 'm2'):
             j = 2 if space == 'q' else 1
-            fig, axes = plt.subplots(2, 2, figsize=(TWO_COL, 0.75 * TWO_COL))
+            fig, axes = plt.subplots(2, 2, figsize=(ONE_COL, 3.2))       # one column (Fig. 3): paper-size text
             box = dict(facecolor='w', alpha=0.85, edgecolor='none', pad=1.5)   # labels over the grey m2 > m1
             for row, (lo, hi) in zip(axes, PAIRS):
                 M, _ = S[(lo, hi)]
@@ -365,6 +366,7 @@ def hierarchy_figures():
                                     linewidths=(0.7, 1.1))
                         ax.plot(np.median(M[key][:, 0]), np.median(M[key][:, j]), 'o', color=c, ms=2.5)
                     ax.set_xlim(xl); ax.set_ylim(yl)
+                    ax.xaxis.set_major_locator(MaxNLocator(4)); ax.yaxis.set_major_locator(MaxNLocator(4))
                     if space == 'm2':                         # m2 > m1: unphysical, grey as Fig. 1's m2 < 3 Msun
                         ax.fill_between(xl, xl, max(yl[1], xl[1]), color=EXCLUDED_GREY, lw=0, zorder=0)
                     ax.set_xlabel(r'$\langle m_1 \rangle\,[\textrm{M}_\odot]$')
@@ -376,7 +378,7 @@ def hierarchy_figures():
             fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--')],
                        ['fitted feature', '2G+1G prediction']
                        , loc='upper center', ncol=2, **LEG)
-            fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight()))
+            fig.tight_layout(rect=(0, 0, 1, 1 - 0.18 / fig.get_figheight()), pad=0.3, h_pad=0.4, w_pad=0.3)
             plot_style.save(fig, f'{NAME}_hierarchy{"_m2" if space == "m2" else ""}{sfx}')
 
 
