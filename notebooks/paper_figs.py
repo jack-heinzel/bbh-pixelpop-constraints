@@ -114,22 +114,30 @@ def hpd_membership(pq, frac):
     return out
 
 
-def mass_figure(r, mode=False, hpd=None, joint=False, only90=False):
-    """Fig. 1 (see mass_panels), one column."""
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(ONE_COL, 3.9), sharex=True)
+def mass_figure(r, mode=False, hpd=None, joint=False, only90=False, swap=False):
+    """Fig. 1 (see mass_panels), one column. ``swap`` (user, 2026-12-02): the q-range legend inside the top panel
+    (lower left) instead of above the figure, and in the bottom panel the line legend lower left, colour bar lower
+    right."""
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(ONE_COL, 3.75 if swap else 3.9), sharex=True)
     pc = mass_panels(fig, a1, a2, r, mode, hpd, joint, only90)
-    fig.legend(*band_legend(), loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), **LEG)
-    # colour bar over the excluded m2 < MIN_M corner (lower left) on a rounded white box (user, 2026-12-02)
+    box = dict(LEG, frameon=True, framealpha=0.85, edgecolor='none')
+    if swap:
+        a1.legend(*band_legend(), loc='lower left', **box)
+        a2.get_legend().set_loc('lower left')
+    else:
+        fig.legend(*band_legend(), loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), **LEG)
+    # colour bar on a rounded white box: over the excluded m2 < MIN_M corner (lower left), or lower right (swap)
     from matplotlib.patches import FancyBboxPatch
-    a2.add_patch(FancyBboxPatch((0.035, 0.035), 0.40, 0.25, boxstyle='round,pad=0.008,rounding_size=0.02',
+    x0 = 0.565 if swap else 0.035
+    a2.add_patch(FancyBboxPatch((x0, 0.035), 0.40, 0.25, boxstyle='round,pad=0.008,rounding_size=0.02',
                                 transform=a2.transAxes, facecolor='w', edgecolor='k', lw=0.5, zorder=4.5))
-    cb = fig.colorbar(pc, cax=a2.inset_axes([0.065, 0.07, 0.34, 0.045]), orientation='horizontal')
+    cb = fig.colorbar(pc, cax=a2.inset_axes([x0 + 0.03, 0.07, 0.34, 0.045]), orientation='horizontal')
     if joint:
         cb.set_ticks([1e-4, 1e-3, 1e-2, 1e-1], labels=['$-4$', '$-3$', '$-2$', '$-1$']); cb.ax.minorticks_off()
     cb.ax.tick_params(direction='out', labelsize=6, pad=1, length=2)
     cb.ax.xaxis.set_ticks_position('top'); cb.ax.xaxis.set_label_position('top')
     cb.set_label(r'$\log_{10} p(m_1, q)\,[\textrm{M}_\odot^{-1}]$' if joint else r'$p(q \mid m_1)$', fontsize=6.5, labelpad=4)
-    fig.tight_layout(rect=(0, 0, 1, 0.955)); fig.subplots_adjust(hspace=0.05)
+    fig.tight_layout(rect=(0, 0, 1, 1 if swap else 0.955)); fig.subplots_adjust(hspace=0.05)
     return fig
 
 
@@ -1483,7 +1491,8 @@ def main():
         plot_style.save(mass_figure(R['ppc_gwtc5_k100_gauss'], mode=True), 'mass_ratio_m1_mode_gaussian')
     if args.what in ('massalt', 'all'):
         plot_style.save(mass_figure(R['ppc_gwtc5_k10'], joint=True), 'mass_ratio_m1_joint')
-        plot_style.save(mass_figure(R['ppc_gwtc5_k10'], joint=True, mode=True, only90=True), 'mass_ratio_m1_joint_mode')
+        plot_style.save(mass_figure(R['ppc_gwtc5_k10'], joint=True, mode=True, only90=True, swap=True),
+                        'mass_ratio_m1_joint_mode')
         for kind in ('qmean', 'qfrac'):
             plot_style.save(mass_figure_alt(R['ppc_gwtc5_k10'], kind), f'mass_ratio_m1_{kind}')
     if args.what in ('spin', 'all'):
