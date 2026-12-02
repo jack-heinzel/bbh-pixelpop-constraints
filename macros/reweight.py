@@ -38,7 +38,8 @@ the same sum for the PE posteriors (as peak_excess's NEventsPE; the PE prior the
 Also the effective number of contributing events, Neff_k = (sum_i P_ik)^2 / sum_i P_ik^2 (user, 2026-11-14): N_k
 when N_k events each have P = 1, larger when the count is spread thinly over many events (N_k / P for events of equal
 P), so Neff_k / N_k shows how localized the support is.
-Counts are always sums of probabilities, never the number of events with P > 0.5 (user, 2026-11-14): that can be small
+Counts are sums of probabilities; the number of events with P > 0.5 is given alongside (user, 2026-12-01; 2026-11-14: not
+alone): that can be small
 or zero even when the data say a lot about a region, if single events are broad compared with it. The figures weight
 events by P the same way.
 """
@@ -163,6 +164,7 @@ def counts_table(d):
         out[name] = dict(N=np.percentile(Nk, [5, 50, 95]), N_pe=Ppe[:, k].sum(),
                          neff=np.percentile(neff, [5, 50, 95]), neff_pe=Ppe[:, k].sum() ** 2 / (Ppe[:, k] ** 2).sum(),
                          scatter=np.sqrt((Pbar[:, k] * (1 - Pbar[:, k])).sum()),
+                         half=np.percentile((P[:, :, k] > 0.5).sum(1), [5, 50, 95]), half_pe=int((Ppe[:, k] > 0.5).sum()),
                          top=sorted(zip(Pbar[:, k], Ppe[:, k], d['names']), reverse=True))
     return out, Pbar, Ppe
 
@@ -172,7 +174,8 @@ def write_tex(tables):
     lines = ['% Population-reweighted event counts per feature (macros/reweight.py): m1 window x the feature\'s q range;',
              '% NRw: expected number of events (sum of membership probabilities), median and 90% over draws;',
              '% NPe: the sum of membership probabilities of the PE posteriors (PE prior);',
-             '% NeffRw, NeffPe: effective number of contributing events, (sum_i P_i)^2 / sum_i P_i^2 (per draw: median, 90%)']
+             '% NeffRw, NeffPe: effective number of contributing events, (sum_i P_i)^2 / sum_i P_i^2 (per draw: median, 90%)',
+             '% NHalfRw, NHalfPe: number of events with membership probability P > 0.5 (per draw: median, 90%; user, 2026-12-01)']
     for run, tab in tables.items():
         sfx = RUN_NAMES[run]
         for name, t in tab.items():
@@ -181,9 +184,12 @@ def write_tex(tables):
             nlo, nmed, nhi = t['neff']
             lines += [rf'\newcommand{{\rw{tex}NRw{sfx}}}{{{med:.0f}^{{+{hi - med:.0f}}}_{{-{med - lo:.0f}}}}}',
                       rf'\newcommand{{\rw{tex}NeffRw{sfx}}}{{{nmed:.0f}^{{+{nhi - nmed:.0f}}}_{{-{nmed - nlo:.0f}}}}}']
+            hlo, hmed, hhi = t['half']
+            lines.append(rf'\newcommand{{\rw{tex}NHalfRw{sfx}}}{{{hmed:.0f}^{{+{hhi - hmed:.0f}}}_{{-{hmed - hlo:.0f}}}}}')
             if sfx == 'Flex':
                 lines += [rf'\newcommand{{\rw{tex}NPe}}{{{t["N_pe"]:.0f}}}',
-                          rf'\newcommand{{\rw{tex}NeffPe}}{{{t["neff_pe"]:.0f}}}']
+                          rf'\newcommand{{\rw{tex}NeffPe}}{{{t["neff_pe"]:.0f}}}',
+                          rf'\newcommand{{\rw{tex}NHalfPe}}{{{t["half_pe"]:d}}}']
     text = '\n'.join(lines) + '\n'
     for path in (os.path.join(HERE, 'reweight.tex'), os.path.join(REPO, 'draft', 'macros', 'reweight.tex')):
         with open(path, 'w') as f:

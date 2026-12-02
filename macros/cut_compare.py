@@ -38,6 +38,7 @@ MODELS = {'Flex': ('ppc_gwtc5_k10', 'Flexible'), 'Gauss': ('ppc_gwtc5_k100_gauss
 CUTS = (('Base', '', r'baseline ($N_{\mathrm{eff}, i} \geq 100$, no variance cut)', 'C0'),
         ('VarFour', '_varcut4', r'$\sigma^2_{\ln\mathcal{L}} < 4$', 'C1'),
         ('VarOne', '_varcut1', r'$\sigma^2_{\ln\mathcal{L}} < 1$', 'C3'))
+EXTRA = (('NeffFifty', '_neff50'), ('NeffThirty', '_neff30'))   # per-event N_eff thresholds: numbers only
 Q_LO = (0.3, 0.65)
 QX = np.repeat(A.q_edges, 2)[1:-1]
 
@@ -121,7 +122,9 @@ def cut_tex(S):
     lines = ['% likelihood-cut comparison (macros/cut_compare.py): Var = sigma^2_lnL, LnL = ln L (median, 90%);',
              '% SdQLo, SdQHi: m1-averaged core sd chi_eff at q = 0.35, 0.85; Prob: P(sd(0.85) < sd(0.35)) [%]']
     for sfx in MODELS:
-        for tag, *_ in CUTS:
+        for tag in [c[0] for c in CUTS] + [e[0] for e in EXTRA]:
+            if tag not in S[sfx]:
+                continue
             s = S[sfx][tag]
             vals = dict(Var=fmt(s['var'], 1), LnL=fmt(s['lnl'], 0), SdQLo=fmt(s['sd_lo']), SdQHi=fmt(s['sd_hi']),
                         Prob=f'{100 * np.mean(s["sd_hi"] < s["sd_lo"]):.0f}')
@@ -188,6 +191,13 @@ if __name__ == '__main__':
             S = pickle.load(f)
     else:
         S = {sfx: {tag: summaries(run + rs) for tag, rs, _, _ in CUTS} for sfx, (run, _) in MODELS.items()}
+        with open(cache, 'wb') as f:
+            pickle.dump(S, f)
+    if any(tag not in S[sfx] for sfx in MODELS for tag, _ in EXTRA):
+        for sfx, (run, _) in MODELS.items():
+            for tag, rs in EXTRA:
+                if tag not in S[sfx] and os.path.isdir(os.path.join(REPO, 'results', run + rs)):
+                    S[sfx][tag] = summaries(run + rs)
         with open(cache, 'wb') as f:
             pickle.dump(S, f)
     plot_style.apply(); plt.rcParams.update(SMALL_RC)           # again: the summaries' imports reset rcParams
