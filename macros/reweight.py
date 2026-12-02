@@ -859,8 +859,7 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
             pe = d['chi_p'][i, rng.choice(d['W_pe'].shape[1], 5000, p=d['W_pe'][i] / d['W_pe'][i].sum())]
             rf = d['chi_p'][i, rng.choice(d['W'].shape[1], 5000, p=d['W'][i] / d['W'][i].sum())]
             rg = d_gauss['chi_p'][i, rng.choice(d_gauss['W'].shape[1], 5000, p=d_gauss['W'][i] / d_gauss['W'][i].sum())]
-            ax.plot(xg, pg, color='0.35', ls='--', lw=0.8, zorder=1)
-            ax.axvline(np.pi * CHI_F / 4, color='0.35', ls='--', lw=0.6, zorder=1)
+            ax.axvline(np.pi * CHI_F / 4, color='0.35', ls='--', lw=0.8, zorder=1)     # the 2G+1G mean only (user, 2026-12-02)
             top_y = max(ax.hist(x, CHIP_BINS, density=True, zorder=z, **kw)[0].max() for x, z, kw in (
                 (pe, 0.5, dict(color='0.8', lw=0)), (rf, 3, dict(histtype='step', color=c, lw=1.3)),
                 (rg, 4, dict(histtype='step', color='k', lw=1.0))))
@@ -878,7 +877,7 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
         h = [Patch(color='0.8'), Line2D([], [], color=c, lw=1.3), Line2D([], [], color='k', lw=1.0),
              Line2D([], [], color='0.35', ls='--', lw=0.8)]
         fig.legend(h, ['PE', 'reweighted (Flexible)', 'reweighted (Gaussian)',
-                       rf'2G+1G, isotropic, $\chi_1 = {CHI_F:g}$, and its mean'], loc='upper center', ncol=4, **LEG)
+                       rf'2G+1G mean, isotropic, $\chi_1 = {CHI_F:g}$'], loc='upper center', ncol=4, **LEG)
         fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight())); fig.subplots_adjust(hspace=0.45, wspace=0.05)
         return fig
     for ax, i in zip(axes.ravel(), top):
