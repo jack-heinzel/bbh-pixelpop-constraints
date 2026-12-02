@@ -132,6 +132,7 @@ The spin distribution $p(\chieff, \chip \mid m_1, q)$ is defined on $100 \times 
 where $\LSE$ is the log-sum-exp over spin bins $b$ and $f_b(q)$ is the fraction of bin $b$ inside the physical domain at mass ratio $q$, so that bins cut by the boundary are weighted by their allowed area.
 
 \subsection{The \flexiblespins model}
+\label{sm: flexible}
 
 $F$ is a four-dimensional Mat\'ern field, factorized over the mass plane,
 \begin{equation}
@@ -140,10 +141,12 @@ $F$ is a four-dimensional Mat\'ern field, factorized over the mass plane,
 where $v^{(m)}_k$ and $v^{(q)}_l$ are the Laplacian eigenvectors along the two mass axes. We keep the $K = 10$ lowest modes along each mass axis and all $100 \times 100$ spin modes. The field has a single amplitude and smoothness and four ranges. The spin ranges are bounded below by $0.05$, so that the spin distribution cannot vary on scales finer than individual events resolve. Modes that are constant in $(\chieff, \chip)$ cancel in the normalization and are set to zero, so a field of zero is uniform on the physical domain and the model has no preferred spin distribution. With $K = 10$, the spin distribution varies on scales of about $0.4$ in $\ln m_1$ and $0.1$ in $q$.
 
 \subsection{The \gaussianspins model}
+\label{sm: gaussian}
 
 The spin distribution is a bivariate Gaussian in $(\chieff, \chip)$, truncated to the physical domain and normalized in every $(m_1, q)$ bin as above, with means $\mu_{\chieff}$, $\mu_{\chip}$, widths $\sigma_{\chieff}$, $\sigma_{\chip}$ and correlation $\rho$. Each of the five parameters $\theta_i \in \{\mu_{\chieff}, \mu_{\chip}, \ln\tilde{\sigma}_{\chieff}, \ln\tilde{\sigma}_{\chip}, \operatorname{atanh}\rho\}$ is a constant plus a two-dimensional Mat\'ern field over the full $100 \times 100$ $(\ln m_1, q)$ grid, $\theta_i = c_i + f_i(\ln m_1, q)$, with the constant mode of $f_i$ set to zero. Each $f_i$ has its own amplitude $s_i$ and ranges, and the smoothness is shared. The widths are $\sigma = (\tilde{\sigma}^2 + 0.02^2)^{1/2}$, a soft lower limit at one spin bin. The priors are $c_{\mu_{\chieff}} \sim \mathcal{U}(-0.5, 0.5)$, $c_{\mu_{\chip}} \sim \mathcal{U}(0, 1)$, $c_{\ln\tilde{\sigma}} \sim \mathcal{U}(\ln 0.03, 0)$ for both widths and $c_{\operatorname{atanh}\rho} \sim \mathcal{U}(-2, 2)$, with $\ln s_i \sim \mathcal{N}(\ln 0.1, 1)$ for the two means and $\ln s_i \sim \mathcal{N}(\ln 0.5, 1)$ for the two log-widths and $\operatorname{atanh}\rho$: changes of $\sim 0.1$ in the means and of a factor $\sim e^{0.5}$ in the widths across the mass plane.
 
 \subsection{Spin moments}
+\label{sm: moments}
 
 We summarize the spin distribution by the mean and standard deviation of $\chieff$ and $\chip$ in each $(m_1, q)$ bin. Individual events rarely measure $|\chieff| > 0.8$, so the tails of $p(\chieff \mid m_1, q)$ there are set mostly by the prior and can dominate a standard deviation without being constrained; we therefore report the moments of $\chieff$ restricted to $|\chieff| < 0.8$. Moments as a function of $m_1$ alone average the conditional over the windowed $p(q \mid m_1)$, and as a function of $q$ over $p(m_1 \mid q)$; the variance then includes both the width at fixed $(m_1, q)$ and the spread of the means. To ask whether a moment is informed by the data, we compare it with an empirical-Bayes prior: for each posterior sample we keep the hyperparameters and the mass field and redraw the spin field's white-noise coefficients (and, for the \gaussianspins model, the constants $c_i$) from their priors.
 
@@ -151,6 +154,7 @@ We summarize the spin distribution by the mean and standard deviation of $\chief
 \label{sm: peaks}
 
 \subsection{Peak fits}
+\label{sm: peak fits}
 
 We fit each posterior sample's density in a window around each feature, $m_1 \in [5, 15]$, $[15, 30]$, $[25, 40]$ and $[40, 100]\,\Msun$ for the $\featTen$, $\featTwenty$, $\featThirtyFive$ and $\featSixty\,\Msun$ features, by minimizing the Kullback--Leibler divergence between the inferred density and the fit. On $p(m_1 \mid q \in Q)$, with $Q = [0.8, 1]$ for the $\featTen$ and $\featThirtyFive\,\Msun$ peaks and $[0.3, 0.65]$ for the $\featTwenty$ and $\featSixty\,\Msun$ features, we fit a Gaussian plus a power law, $f(m_1) = A e^{-(m_1 - \mu)^2/2\sigma^2} + B(m_1/m_{\rm ref})^{-\alpha}$ (Table~I of the main text). Figure~\ref{fig: peak fits} compares these fits with the inferred distributions: they describe $p(m_1 \mid q \in Q)$ to within its posterior uncertainty across each window. Widening every window by $\sim 25\%$ on each side (to $[4, 19]$, $[12, 36]$, $[20, 50]$ and $[32, 130]\,\Msun$) moves no location by more than $0.5\,\Msun$: $\mu = \peakWideTenMuFlex$, $\peakWideTwentyMuFlex$, $\peakWideThirtyFiveMuFlex$ and $\peakWideSixtyMuFlex\,\Msun$. The widths grow slightly, most for the $\featThirtyFive\,\Msun$ peak, $\sigma = \peakWideThirtyFiveSigmaFlex\,\Msun$ against $\peakThirtyFiveSigmaFlex\,\Msun$, as the wider window takes in more of its gradual low-mass rise, which a falling power law cannot follow; the widths are therefore defined only up to the choice of window. On the windowed $p(m_1, q)$ over all mass ratios, we fit the joint model
 \begin{equation}
@@ -197,6 +201,7 @@ where $\mathcal{TN}$ is a Gaussian truncated to $[3\,\Msun/m_1, 1]$ and normaliz
 \end{table}
 
 \subsection{Significance}
+\label{sm: significance}
 
 For each posterior sample, we take $p(\ln m_1, q \in Q)$ in each window and draw the chord in $(\ln m_1, \ln p)$ between the centers of the window's first and last bins, a local power law. The excess $d(m_1) = \ln p(\ln m_1, q \in Q) - \mathrm{chord}(\ln m_1)$ does not depend on the normalization of $p$, and is the same for densities in $m_1$ or $\ln m_1$. We report $P_{\rm loc}$, the fraction of samples with $d > 0$ at the bin where the median of $d$ is largest (Table~\ref{tab: excess}), keeping only bins where every $q$ in $Q$ satisfies $m_2 > 3\,\Msun$, so that the cut cannot create a rising edge. Figure~\ref{fig: excess grid} shows $d$ for every window in every mass ratio range: the excess appears in each feature's own range, while the other ranges show what the statistic gives without a feature. The chord excess also responds to curvature: any density whose $\ln p$ bends downward within the window, such as a steepening power law or the low-mass turn-on below the $\featTen\,\Msun$ peak, gives a positive excess. It is therefore a measure of how pronounced each feature is rather than a calibrated significance, which would require mock catalogs drawn from a population without the feature and analyzed with the same model.
 
@@ -272,6 +277,7 @@ Unlike the chord excess, these do not depend on where a window's ends fall and a
 \label{sm: spins}
 
 \subsection{Spins in each feature}
+\label{sm: feature spins}
 
 Figures~\ref{fig: regions flexible} and~\ref{fig: regions gaussian} show the joint $p(\chieff, \chip \mid m_1, q)$ in the feature regions and its one-dimensional slices, for both spin models. The near-equal-mass features have narrow $\chieff$ distributions concentrated at small $\chip$; the unequal-mass features have broad, symmetric $\chieff$ distributions and larger $\chip$.
 
@@ -312,6 +318,7 @@ the expectation in Table~II of the main text. A secondary spin of $0.1$--$0.2$ r
 \end{figure*}
 
 \subsection{Mass ratio dependence and comparison with \ac{GWTC-5}}
+\label{sm: lvk}
 
 Figure~\ref{fig: mean width q} shows the mean and width of $\chieff$ against mass ratio, averaged over primary mass, with the linear and spline $\chieff \mid q$ models of \citet{LIGOScientific:2026ctl}, whose Gaussian widths we take from their released population summaries. Those widths are not restricted to $|\chieff| < 0.8$, so the comparison is approximate where the tails matter. Our width is consistent with both models where the events constrain it, and the mean of $\chieff$ is nearly independent of $q$ while its width grows, which favors isotropic orientations at low $q$. The dependence of $\chip$ on mass ratio is less robust: in the \flexiblespins model the mean and width of $\chip$ both decrease toward $q = 1$, while in the \gaussianspins model both are nearly independent of $q$, so we do not claim a mass ratio dependence of $\chip$.
 
@@ -326,6 +333,7 @@ Figure~\ref{fig: mean width q} shows the mean and width of $\chieff$ against mas
 \label{sm: mc}
 
 \subsection{Sampling and convergence}
+\label{sm: sampling}
 
 The models are written in \textsc{JAX} and \textsc{NumPyro}~\cite{Phan:2019numpyro} and run on a single GPU; the four-dimensional \flexiblespins field is never formed in full, but contracted over its mass modes at each sample and normalized one $\ln m_1$ slab at a time. We sample all latent variables jointly with the No-U-Turn Sampler~\cite{Hoffman:2014nuts} (target acceptance 0.7, maximum tree depth 7), with a diagonal mass matrix for the white-noise coefficients and a dense one within each field's hyperparameters. Each model runs two chains from independent random draws of the prior, each with 4000 warm-up steps and 5000 steps thinned to 1000 samples. Table~\ref{tab: convergence} lists the split $\hat{R}$ and the bulk effective sample size for the hyperparameters of the mass field and for reported quantities. \red{All have $\hat{R} \leq 1.004$ and effective sample sizes above 400 out of 2000 samples; the smallest, for the location of the $\featTen\,\Msun$ peak, is still adequate for its median and 90\% interval.}
 
