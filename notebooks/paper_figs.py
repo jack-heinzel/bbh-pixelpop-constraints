@@ -114,12 +114,13 @@ def hpd_membership(pq, frac):
     return out
 
 
-def mass_figure(r, mode=False, hpd=None):
+def mass_figure(r, mode=False, hpd=None, joint=False):
     """Fig. 1 (see mass_panels), one column."""
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(ONE_COL, 3.9), sharex=True)
-    pc = mass_panels(fig, a1, a2, r, mode, hpd)
+    pc = mass_panels(fig, a1, a2, r, mode, hpd, joint)
     fig.legend(*band_legend(), loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), **LEG)
-    cb = fig.colorbar(pc, cax=a2.inset_axes([1.02, 0, 0.03, 1])); cb.set_label(r'$p(q \mid m_1)$')
+    cb = fig.colorbar(pc, cax=a2.inset_axes([1.02, 0, 0.03, 1]))
+    cb.set_label(r'$p(m_1, q)\,[\textrm{M}_\odot^{-1}]$' if joint else r'$p(q \mid m_1)$')
     cb.ax.tick_params(direction='out')
     fig.tight_layout(rect=(0, 0, 1, 0.955)); fig.subplots_adjust(hspace=0.05)
     return fig
@@ -146,8 +147,8 @@ def mass_figure_alt(r, kind='qmean'):
         a2.plot(mx, ext(p[2]), color='k', lw=1.0)
         for f in (p[0], p[4]):
             a2.plot(mx, ext(f), color='k', lw=0.6, ls=':')
-        for (a, b), col in zip(A.SUMMARY_Q_RANGES, COLS):          # the top panel's q ranges, as ticks on the right
-            a2.axhspan(a, b, xmin=0.985, xmax=1, color=col, alpha=0.6, lw=0)
+        for (a, b), col in zip(A.SUMMARY_Q_RANGES, COLS):          # the top panel's q ranges, shaded across the panel
+            a2.axhspan(a, b, color=col, alpha=0.12, lw=0, zorder=0)
         a2.set_ylim(0.2, 1); a2.set_ylabel(r'$\langle q \rangle$')
         handles = [(Patch(color='0.45', alpha=0.35, lw=0), Line2D([], [], color='k', lw=1.0)),
                    Line2D([], [], color='k', lw=0.6, ls=':')]
@@ -170,13 +171,15 @@ def mass_figure_alt(r, kind='qmean'):
     return fig
 
 
-def mass_panels(fig, a1, a2, r, mode=False, hpd=None):
+def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False):
     """Fig. 1: p(m1) for all q and each q range (top) and p(q | m1) (bottom), one column. ``mode`` (user,
     2026-10-30): the intervals over draws of the mode of p(q | m1) instead of <q>; the mode
     ignores the tails that broaden where the data run out, which pull <q> towards the middle of the window.
     ``hpd`` = f: instead, the per-draw highest-density set of p(q | m1) holding f of it at each m1, shown by the
     fraction of draws containing each (m1, q) cell: contours at 0.5 (solid) and 0.05 (dotted). Unlike <q> it
     reaches the q = 1 edge, and splits where p(q | m1) has two peaks.
+    ``joint`` (user, 2026-12-02): the heatmap is the median joint p(m1, q) per Msun (log colour scale, four decades
+    below the 99.5th percentile) instead of p(q | m1), which is too close to an unreleased collaboration figure.
     The excluded zone m2 < MIN_M is grey below the smooth curve q = MIN_M / m1 (as Fig. 2's chi_p_max): every cell
     with any part above it is coloured (zero density if its centre is below, as the model's window), so no cell left
     blank (NaN) reaches above the curve."""
@@ -184,6 +187,9 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None):
     pq = r.p_mass / r.p_mass.sum(2, keepdims=True)
     mq = A.q_c[np.argmax(pq, 2)] if mode else (pq * A.q_c).sum(2)
     img = np.where(ok, np.median(pq, 0) / A.dq, np.nan)
+    if joint:
+        pj = r.p_mass / (r.p_mass.sum((1, 2), keepdims=True) * A.dlnm * A.dq) / A.m_c[None, :, None]
+        img = np.where(ok, np.median(pj, 0), np.nan); del pj
     if hpd:
         P_in = hpd_membership(pq, hpd).mean(0)
     del pq
@@ -194,8 +200,14 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None):
     hi = max(np.nanmax(np.nanpercentile(y, 95, 0)[vis]) for y in [p_m] + p_mq)
     a1.set_ylim(lo / 3, hi * 3)
     a1.set_ylabel(r'$p(m_1 \mid q \in \textrm{range})\,[\textrm{M}_\odot^{-1}]$')
-    pc = a2.pcolormesh(m_edges, A.q_edges, img.T, cmap='viridis', shading='flat', rasterized=True, vmin=0,
-                       vmax=np.nanpercentile(img[vis], 99.5))
+    if joint:
+        from matplotlib.colors import LogNorm
+        top = np.nanpercentile(img[vis], 99.5)
+        pc = a2.pcolormesh(m_edges, A.q_edges, np.clip(img, top / 1e4, None).T, cmap='viridis', shading='flat',
+                           rasterized=True, norm=LogNorm(top / 1e4, top))
+    else:
+        pc = a2.pcolormesh(m_edges, A.q_edges, img.T, cmap='viridis', shading='flat', rasterized=True, vmin=0,
+                           vmax=np.nanpercentile(img[vis], 99.5))
     m = np.geomspace(m_edges[0], m_edges[-1], 2000)
     a2.fill_between(m, 0., np.minimum(A.MIN_M / m, 1.), color=EXCLUDED_GREY, lw=0, zorder=1.5)
     styles = ('-', ':')                                  # 90% solid, 99% dotted (user, 2026-10-30)
@@ -1463,6 +1475,7 @@ def main():
         plot_style.save(mass_figure(R['ppc_gwtc5_k10'], hpd=0.5), 'mass_ratio_m1_hpd50')
         plot_style.save(mass_figure(R['ppc_gwtc5_k100_gauss'], mode=True), 'mass_ratio_m1_mode_gaussian')
     if args.what in ('massalt', 'all'):
+        plot_style.save(mass_figure(R['ppc_gwtc5_k10'], joint=True), 'mass_ratio_m1_joint')
         for kind in ('qmean', 'qfrac'):
             plot_style.save(mass_figure_alt(R['ppc_gwtc5_k10'], kind), f'mass_ratio_m1_{kind}')
     if args.what in ('spin', 'all'):
