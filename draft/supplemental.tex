@@ -100,6 +100,8 @@
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thesection}{S\arabic{section}}
+\setcounter{secnumdepth}{2}            % prl style leaves sections unnumbered, so \ref printed nothing
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
 
 
 
