@@ -115,10 +115,10 @@ We use the 259 \acp{BBH} with \ac{FAR} $< 1\peryear$, matching the catalog of ev
 With the merger rate $\mathcal{R}$ marginalized over a scale-invariant prior, the likelihood of the population hyperparameters $\Lambda$ is~\cite{Mandel:2018mve, Thrane:2018qnx, Vitale2020}
 \begin{equation}
     \ln \mathcal{L}(\Lambda) = \sum_{i=1}^{N_{\rm obs}} \ln \hat{\mathcal{L}}_i(\Lambda) - N_{\rm obs} \ln \hat{\xi}(\Lambda), \qquad
-    \hat{\mathcal{L}}_i = \frac{1}{M_i} \sum_{j=1}^{M_i} \frac{p(\theta_{ij} \mid \Lambda)}{\pi(\theta_{ij})}, \qquad
-    \hat{\xi} = \frac{1}{T} \sum_{k\,\in\,\rm found} \frac{p(\theta_k \mid \Lambda)}{p_{\rm draw}(\theta_k)},
+    \hat{\mathcal{L}}_i = \frac{1}{N_{{\rm PE}, i}} \sum_{j=1}^{N_{{\rm PE}, i}} \frac{p(\theta_{ij} \mid \Lambda)}{\pi(\theta_{ij})}, \qquad
+    \hat{\xi} = \frac{1}{N_{\rm inj}} \sum_{k\,\in\,\rm found} \frac{p(\theta_k \mid \Lambda)}{p_{\rm draw}(\theta_k)},
 \end{equation}
-where $\theta_{ij}$ are the $M_i$ samples of event $i$ with \ac{PE} prior $\pi$, and $\theta_k$ the found injections out of $T$ generated, with draw density $p_{\rm draw}$. The Monte Carlo estimates have variance $\sigma^2_{\ln \mathcal{L}} = \sum_i N_{{\rm eff}, i}^{-1} + N_{\rm obs}^2 N_{\rm eff, sel}^{-1}$, with $N_{{\rm eff}, i}$ and $N_{\rm eff, sel}$ the effective sample sizes of the event and injection weights~\cite{Farr:2019rap, Essick:2022ojx, Talbot:2023pex}. We require $N_{{\rm eff}, i} \geq 100$ for every event and impose no threshold on $\sigma^2_{\ln\mathcal{L}}$ (Sec.~\ref{sm: cuts}), and we correct $\ln \mathcal{L}$ for the leading-order bias of $1/\hat{\xi}^{N_{\rm obs}}$ following \citet{Heinzel:2025ogf}.
+where $\theta_{ij}$ are the $N_{{\rm PE}, i}$ samples of event $i$ with \ac{PE} prior $\pi$, and $\theta_k$ the found injections out of $N_{\rm inj}$ generated, with draw density $p_{\rm draw}$. The Monte Carlo estimates have variance $\sigma^2_{\ln \mathcal{L}} = \sum_i N_{{\rm eff}, i}^{-1} + N_{\rm obs}^2 N_{\rm eff, sel}^{-1}$, with $N_{{\rm eff}, i}$ and $N_{\rm eff, sel}$ the effective sample sizes of the event and injection weights~\cite{Farr:2019rap, Essick:2022ojx, Talbot:2023pex}. We require $N_{{\rm eff}, i} \geq 100$ for every event and impose no threshold on $\sigma^2_{\ln\mathcal{L}}$ (Sec.~\ref{sm: cuts}), and we correct $\ln \mathcal{L}$ for the leading-order bias of $1/\hat{\xi}^{N_{\rm obs}}$ following \citet{Heinzel:2025ogf}.
 
 \section{Population models}
 \label{sm: models}
