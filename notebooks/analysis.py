@@ -727,7 +727,7 @@ REGION_DENSITY_MIN = 1e-2               # floor of the colour scale and of the s
 
 
 def spin_region_figure(R, m_regions=REGION_M[:4], q_regions=REGION_Q[::-1], title=None, totals=True, transpose=False,
-                       marginals=False):
+                       marginals=False, fs=1.):
     """The joint p(chi_eff, chi_p | m1 in M, q in Q) of one run (load_regions), one block per region: columns over
     ``m_regions``, rows over ``q_regions`` (default: 0.8 < q < 1 above 0.3 < q < 0.65). With ``totals``, a first row
     over all q (p(chi | m1 in M)) and a first column over all m1 (p(chi | q in Q)), the top-left block being the
@@ -738,7 +738,7 @@ def spin_region_figure(R, m_regions=REGION_M[:4], q_regions=REGION_Q[::-1], titl
     the totals column. Columns and rows are titled by their ranges. ``transpose``: rows over m1, columns over q (a
     portrait page). ``marginals``: the side panels show the 1D marginals p(chi_eff | region) (above) and
     p(chi_p | region) (right) instead of the slices (median and 90% band over draws, linear axes shared by all
-    blocks), and the heatmap has no slice lines."""
+    blocks), and the heatmap has no slice lines. ``fs``: scales the hard-coded font sizes (the caller scales rcParams)."""
     import matplotlib.pyplot as plt
     from matplotlib.colors import LogNorm
     from matplotlib.lines import Line2D
@@ -774,10 +774,12 @@ def spin_region_figure(R, m_regions=REGION_M[:4], q_regions=REGION_Q[::-1], titl
     q_title = lambda qr: r'all $q$' if qr == Q_ALL else rf'$q \in [{qr[0]:.2g}, {qr[1]:.2g}]$'.replace('[1,', '[1.0,').replace(', 1]', ', 1.0]')
     nr, nc = len(row_keys), len(col_keys)
     title_of = lambda k: m_title(k[1]) if k[0] == 'm' else q_title(k[1])
-    fig = plt.figure(figsize=(4.6 * nc + 1.6, 4.6 * nr + (0.8 if title else 0.4)))
-    lft, rgt = (0.1, 0.88) if transpose else (0.07, 0.92)
-    gs = fig.add_gridspec(nr, nc, wspace=0.16, hspace=0.16, left=lft, right=rgt, bottom=0.04 if transpose else 0.06,
-                          top=(0.95 if transpose else 0.92) if title else (0.97 if transpose else 0.95))
+    paper = fs != 1                                  # paper layout (user, 2026-12-01): big fonts, one legend, no title
+    title = None if paper else title
+    fig = plt.figure(figsize=(4.6 * nc + 1.6, 4.6 * nr + (0.8 if title else 0.4) + (0.9 if paper else 0)))
+    lft, rgt = ((0.15, 0.86) if paper else (0.1, 0.88)) if transpose else (0.07, 0.92)
+    gs = fig.add_gridspec(nr, nc, wspace=0.3 if paper else 0.16, hspace=0.22 if paper else 0.16, left=lft, right=rgt, bottom=0.04 if transpose else 0.06,
+                          top=0.93 if paper else ((0.95 if transpose else 0.92) if title else (0.97 if transpose else 0.95)))
     for a, (rk, row) in enumerate(zip(row_keys, blocks)):
         for b, (ck, i) in enumerate(zip(col_keys, row)):
             mr, qr = reg(rk, ck)
@@ -816,7 +818,10 @@ def spin_region_figure(R, m_regions=REGION_M[:4], q_regions=REGION_Q[::-1], titl
                     ax_r.plot(step(md), px, color=c, lw=1.5)
                 ax_t.set_yscale('log'); ax_t.set_ylim(vmin, vmax * 3); ax_t.set_xlim(*REGION_CHI_EFF_RANGE)
                 ax_r.set_xscale('log'); ax_r.set_xlim(vmin, vmax * 3); ax_r.set_ylim(0, 1)
-            ax_t.tick_params(labelbottom=False); ax_r.tick_params(labelleft=False, labelbottom=a == nr - 1)
+            ax_t.tick_params(labelbottom=False); ax_r.tick_params(labelleft=False, labelbottom=a == nr - 1 and not paper)
+            if paper:
+                ax_m.set_xticks((-0.5, 0.5)); ax_m.set_yticks((0, 0.5, 1))
+                ax_t.set_yticks([10.]); ax_t.yaxis.set_minor_formatter(plt.NullFormatter())
             for ax in (ax_t, ax_r):
                 ax.grid(True, which='major', color='0.85', lw=0.6)
                 ax.set_axisbelow(True)
@@ -838,23 +843,25 @@ def spin_region_figure(R, m_regions=REGION_M[:4], q_regions=REGION_Q[::-1], titl
                 txt = r'$P(q \in Q)$' '\n' + pm(R.share[:, i])
             else:
                 txt = r'$P(q \in Q \mid m_1 \in M)$' '\n' + pm(R.share[:, i] / R.share[:, idx[(mr, Q_ALL)]])
-            ax_c.text(0.5, 0.45, txt, transform=ax_c.transAxes, ha='center', va='center', fontsize=10)
+            ax_c.text(0.5, 0.45, txt, transform=ax_c.transAxes, ha='center', va='center', fontsize=(7 if paper else 10) * fs)
             if a == 0:
-                ax_t.set_title(title_of(ck), pad=8, fontsize=15)             # column titles (user, 2026-10-23)
-            if a == 0 and b == 0 and marginals:
+                ax_t.set_title(title_of(ck), pad=8, fontsize=15 * fs)             # column titles (user, 2026-10-23)
+            if paper:
+                pass
+            elif a == 0 and b == 0 and marginals:
                 ax_t.legend([(Patch(color='C0', alpha=0.3, lw=0), Line2D([], [], color='C0', lw=1.5))],
-                            ['marginal, median and 90\\%'], loc='upper left', **dict(plot_style.LEG_KW, fontsize=11))
+                            ['marginal, median and 90\\%'], loc='upper left', **dict(plot_style.LEG_KW, fontsize=11 * fs))
             elif a == 0 and b == 0:
                 hp = [(Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.5)) for c in col_p]
                 ax_t.legend(hp, [rf'$\chi_p = {v:g}$' for v in REGION_CHI_P_SLICES], loc='upper left',
-                            **dict(plot_style.LEG_KW, fontsize=11))
+                            **dict(plot_style.LEG_KW, fontsize=11 * fs))
                 he = [(Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.5)) for c in col_e]
                 ax_r.legend(he, [rf'$\chi_\mathrm{{eff}} = {v:g}$' for v in REGION_CHI_EFF_SLICES], loc='upper right',
-                            **dict(plot_style.LEG_KW, fontsize=11))
+                            **dict(plot_style.LEG_KW, fontsize=11 * fs))
     bottoms, tops, lefts, rights = gs.get_grid_positions(fig)
     for a, rk in enumerate(row_keys):                                        # row titles (user, 2026-10-23)
-        fig.text(lefts[0] - (0.06 if transpose else 0.045), 0.5 * (bottoms[a] + tops[a]), title_of(rk), rotation=90,
-                 ha='center', va='center', fontsize=15)
+        fig.text(lefts[0] - ((0.1 if paper else 0.06) if transpose else 0.045), 0.5 * (bottoms[a] + tops[a]), title_of(rk), rotation=90,
+                 ha='center', va='center', fontsize=15 * fs)
     if totals:                                                               # dashed lines around the totals
         x = 0.5 * (rights[0] + lefts[1]); y = 0.5 * (bottoms[0] + tops[1])
         for xy in (([x, x], [bottoms[-1] - 0.02, tops[0] + 0.03]), ([lefts[0] - 0.03, rights[-1] + 0.01], [y, y])):
@@ -863,6 +870,12 @@ def spin_region_figure(R, m_regions=REGION_M[:4], q_regions=REGION_Q[::-1], titl
     cb = fig.colorbar(pcm, cax=cax); cb.set_label(r'$p(\chi_\mathrm{eff}, \chi_p \mid m_1, q)$')
     if title:
         fig.suptitle(title, y=0.99)
+    if paper and not marginals:
+        band = lambda c: (Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.5))
+        fig.legend([band(c) for c in col_p] + [band(c) for c in col_e],
+                   [rf'top: $\chi_p = {v:g}$' for v in REGION_CHI_P_SLICES]
+                   + [rf'right: $\chi_\mathrm{{eff}} = {v:g}$' for v in REGION_CHI_EFF_SLICES],
+                   loc='upper center', ncol=4, bbox_to_anchor=(0.5, 0.995), **dict(plot_style.LEG_KW, prop={'size': 13 * fs}))
     return fig
 
 

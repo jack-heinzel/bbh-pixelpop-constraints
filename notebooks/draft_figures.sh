@@ -21,12 +21,12 @@ fi
 if [ "$what" = regions ] || [ "$what" = all ]; then
     for run in $RUNS; do
         $PY notebooks/spin_region_fig.py $run || exit 1
-        $PY notebooks/spin_region_fig.py $run --transpose || exit 1
+        $PY notebooks/spin_region_fig.py $run --transpose --fontscale 2 || exit 1     # the SM's portrait version
     done
-    for t in "" _T; do
-        cp plots/ppc_gwtc5_k10_spin_regions$t.pdf draft/plots/spin_regions_flexible$t.pdf
-        cp plots/ppc_gwtc5_k100_gauss_spin_regions$t.pdf draft/plots/spin_regions_gaussian$t.pdf
-    done
+    cp plots/ppc_gwtc5_k10_spin_regions.pdf draft/plots/spin_regions_flexible.pdf
+    cp plots/ppc_gwtc5_k100_gauss_spin_regions.pdf draft/plots/spin_regions_gaussian.pdf
+    cp plots/ppc_gwtc5_k10_spin_regions_T_fs2.pdf draft/plots/spin_regions_flexible_T.pdf
+    cp plots/ppc_gwtc5_k100_gauss_spin_regions_T_fs2.pdf draft/plots/spin_regions_gaussian_T.pdf
 fi
 if [ "$what" = macros ] || [ "$what" = all ]; then
     mkdir -p draft/macros
@@ -46,6 +46,8 @@ fi
 if [ "$what" = excess ] || [ "$what" = all ]; then      # macros/peak_excess.py: significance figures and macros
     $PY macros/peak_excess.py || exit 1
     cp plots/peak_excess.pdf plots/peak_excess_own_q.pdf draft/plots/
+    cp plots/ppc_gwtc5_k10_peak_fits.pdf draft/plots/peak_fits_flexible.pdf
+    cp plots/ppc_gwtc5_k100_gauss_peak_fits.pdf draft/plots/peak_fits_gaussian.pdf
     cp macros/peak_excess.tex draft/macros/
 fi
 echo "draft figures done"

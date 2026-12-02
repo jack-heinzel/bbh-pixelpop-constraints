@@ -25,12 +25,20 @@ ap = argparse.ArgumentParser()
 ap.add_argument('run')
 ap.add_argument('--high', default='55-65', choices=['55-65', '50-75'], help='the highest m1 region (Msun)')
 ap.add_argument('--marginals', action='store_true', help='1D marginals in the side panels instead of slices')
+ap.add_argument('--fontscale', type=float, default=1., help='scale every font size (paper: ~2, user 2026-12-01)')
 ap.add_argument('--transpose', action='store_true', help='rows over m1, columns over q (portrait)')
 args = ap.parse_args()
 R = A.load_regions(args.run)
 plot_style.apply()
+import matplotlib.pyplot as plt
+base = plt.rcParams['font.size']
+for k in ('axes.labelsize', 'axes.titlesize', 'xtick.labelsize', 'ytick.labelsize', 'legend.fontsize', 'figure.titlesize'):
+    v = plt.rcParams[k]
+    plt.rcParams[k] = args.fontscale * (v if isinstance(v, (int, float)) else matplotlib.font_manager.font_scalings[v] * base)
+plt.rcParams['font.size'] = args.fontscale * base
 high = tuple(float(x) for x in args.high.split('-'))
 m_regions = A.REGION_M[:3] + (high,)
-fig = A.spin_region_figure(R, m_regions, transpose=args.transpose, marginals=args.marginals, title=A.SPIN_MODEL_TITLES[R.spin_model] + (f' ($k = {R.k}$)' if R.k != 10 else ''))
+fig = A.spin_region_figure(R, m_regions, transpose=args.transpose, marginals=args.marginals, fs=args.fontscale, title=A.SPIN_MODEL_TITLES[R.spin_model] + (f' ($k = {R.k}$)' if R.k != 10 else ''))
 plot_style.save(fig, f'{args.run}_spin_regions' + ('' if args.high == '55-65' else f'_high{args.high}')
-                + ('_marg' if args.marginals else '') + ('_T' if args.transpose else ''))
+                + ('_marg' if args.marginals else '') + ('_T' if args.transpose else '')
+                + (f'_fs{args.fontscale:g}' if args.fontscale != 1 else ''))

@@ -3,7 +3,7 @@ for the Supplemental Material (user, 2026-11-18):
 
     python macros/mc_syst_figs.py        (login node: pinned, texlive loaded; seconds)
         -> plots/mc_systematics_maps.pdf     sigma_syst / sigma_stat across (m1, q): ln p(m1, q) and the chi_eff mean and
-                                             sd; rows = spin models; two columns. Blank where m2 < 3 Msun (undefined).
+                                             sd; rows = spin models; two columns. Grey where m2 < 3 Msun (undefined).
            plots/mc_systematics_curves.pdf   the same for the one-dimensional quantities: ln p(m1 | q range), the
                                              q-averaged chi_eff mean and sd against m1, the m1-averaged ones against q
            macros/mc_syst.tex, draft/macros/mc_syst.tex
@@ -27,7 +27,7 @@ from matplotlib.patches import Rectangle
 import plot_style
 import analysis as A
 from mc_systematics import out_path
-from paper_figs import LEG, SMALL_RC, TWO_COL, COLS, Q_NAMES, m_edges
+from paper_figs import EXCLUDED_GREY, LEG, SMALL_RC, TWO_COL, COLS, Q_NAMES, m_edges
 from peak_fits import RUN_NAMES
 from reweight import FEATURES, FEATURE_COLOURS
 
@@ -50,12 +50,13 @@ def m_axis(ax):
 
 
 def maps_figure(R):
+    mm = np.geomspace(m_edges[0], m_edges[-1], 2000)
     fig, axes = plt.subplots(len(R), len(MAPS), figsize=(TWO_COL, 1.95 * len(R) + 0.5), sharex=True, sharey=True)
     for row, (run, (ratio, _)) in zip(axes, R.items()):
         for ax, (key, lab) in zip(row, MAPS):
             pc = ax.pcolormesh(m_edges, A.q_edges, ratio[key].T, vmin=0., vmax=VMAX, cmap='viridis', rasterized=True)
-            for name, ((a, b), (qa, qb), _) in FEATURES.items():
-                ax.add_patch(Rectangle((a, qa), b - a, qb - qa, fill=False, ec='w', lw=0.6, ls='--'))
+            ax.set_facecolor(EXCLUDED_GREY)          # undefined (NaN) edge cells, as the excluded region
+            ax.fill_between(mm, 0., np.minimum(A.MIN_M / mm, 1.), color=EXCLUDED_GREY, lw=0, zorder=1.5)   # m2 < 3 Msun (user, 2026-12-01: no feature boxes)
             m_axis(ax); ax.set_ylim(0, 1)
             ax.text(0.04, 0.95, lab, transform=ax.transAxes, ha='left', va='top', color='w')
         row[0].set_ylabel(rf'{RUNS[run]}' '\n' r'$q$')
