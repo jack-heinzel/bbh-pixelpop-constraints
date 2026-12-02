@@ -847,6 +847,9 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
     if d_gauss is not None:
         # isotropic 2G primary, nonspinning secondary: chi_p = CHI_F sin(theta), cos(theta) uniform ->
         # p(chi_p) = chi_p / (CHI_F sqrt(CHI_F^2 - chi_p^2)) on [0, CHI_F), mean pi CHI_F / 4 (user, 2026-12-02)
+        HIGHLIGHT = ('GW241011', 'GW241110')                # last, with heavier frames (user, 2026-12-02)
+        hl = [next(j for j, x in enumerate(d['names']) if h in str(x)) for h in HIGHLIGHT]
+        top = [j for j in top if j not in hl] + hl
         xg = np.linspace(0, CHI_F, 2000, endpoint=False)
         pg = xg / (CHI_F * np.sqrt(CHI_F ** 2 - xg ** 2))
         rng = np.random.default_rng(3)
@@ -863,6 +866,9 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
             ax.set_title(short_name(d['names'][i]).replace('_', r'\_') + ', '
                          + rf'$P = {md:.2f}^{{+{hi - md:.2f}}}_{{-{md - lo:.2f}}}$', fontsize=6.5, pad=2)
             ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, 1.25 * top_y)     # the 2G spike is clipped
+            if i in hl:
+                for sp in ax.spines.values():
+                    sp.set_linewidth(1.6); sp.set_color('k')
             ax.set_xticks([0.25, 0.5, 0.75])
         for j in range(max(0, len(top) - ncol), len(top)):
             axes.ravel()[j].tick_params(labelbottom=True)
