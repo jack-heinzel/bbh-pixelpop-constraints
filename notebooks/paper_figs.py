@@ -156,7 +156,7 @@ def mass_figure_alt(r, kind='qmean'):
     lo = np.nanpercentile(np.nanpercentile(p_m, 5, 0)[vis], 2)
     hi = max(np.nanmax(np.nanpercentile(y, 95, 0)[vis]) for y in [p_m] + p_mq)
     a1.set_ylim(lo / 3, hi * 3)
-    a1.set_ylabel(r'$p(m_1 \mid q \in \textrm{range})\,[\textrm{M}_\odot^{-1}]$')
+    a1.set_ylabel(r'$p(m_1)\,[\textrm{M}_\odot^{-1}]$')
     pq = r.p_mass / r.p_mass.sum(2, keepdims=True)
     if kind == 'qmean':
         mq = (pq * A.q_c).sum(2)
@@ -216,7 +216,7 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False, only90=False)
     lo = np.nanpercentile(np.nanpercentile(p_m, 5, 0)[vis], 2)
     hi = max(np.nanmax(np.nanpercentile(y, 95, 0)[vis]) for y in [p_m] + p_mq)
     a1.set_ylim(lo / 3, hi * 3)
-    a1.set_ylabel(r'$p(m_1 \mid q \in \textrm{range})\,[\textrm{M}_\odot^{-1}]$')
+    a1.set_ylabel(r'$p(m_1)\,[\textrm{M}_\odot^{-1}]$')
     if joint:
         from matplotlib.colors import LogNorm
         top = np.nanpercentile(img[vis], 99.5)
