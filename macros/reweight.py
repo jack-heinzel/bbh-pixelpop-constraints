@@ -159,6 +159,7 @@ def load(run):
     # membership in the current FEATURES (CPU, from the saved weights; the GPU's P_feature used the old q ranges):
     # Pbar_ik = sum_j W_ij [theta_ij in k] (the draw-averaged weights, exact); per draw, the one resampled reweighted
     # sample per event (resample_index) gives a realized count, sum_i [theta_n,i in k]
+    d['P_box'] = d['P_feature']             # per draw, the GPU's membership in the (m1, q) boxes (= CHIP_BOXES)
     masks = feature_masks(d['mass_1'], d['mass_ratio']) & d['real'][..., None]              # (nobs, npe, K)
     d['Pbar_W'] = (masks * d['W'][..., None]).sum(1)
     ev = np.arange(masks.shape[0])
@@ -810,10 +811,13 @@ def rank_note(Pbar, k, i, n):
     return f' (rank {r})' if r > n else ''
 
 
-def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None):
+def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=None):
     """chi_p of the n most probable members of a feature (box P; user, 2026-11-24), as chip_figure: PE (black),
     population-reweighted (feature colour), prior given the event's PE (chi_eff, q) (grey), and the chi_p of a 2G
-    primary of spin CHI_F at the event's median (chi_eff, q) (dotted). Spinformation's KL_eff - KL_p where published."""
+    primary of spin CHI_F at the event's median (chi_eff, q) (dotted). Spinformation's KL_eff - KL_p where published.
+    With ``d_gauss`` (the Gaussian model's load(); user, 2026-12-01, the SM version): PE (grey fill), reweighted with
+    each model (feature colour; black), the isotropic 2G+1G expectation (chi_p = CHI_F sin(theta), dashed, behind),
+    no conditional prior, and only the name and the box membership P (median and 90% over draws)."""
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
@@ -828,6 +832,32 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None):
     fig, axes = plt.subplots(nrow, ncol, figsize=(TWO_COL, 1.35 * nrow + 0.45), sharex=True)
     for ax in axes.ravel()[len(top):]:
         ax.axis('off')
+    if d_gauss is not None:
+        cth = np.random.default_rng(5).uniform(-1, 1, 200000)
+        x2g = CHI_F * np.sqrt(1 - cth ** 2)                          # isotropic 2G primary, nonspinning secondary
+        rng = np.random.default_rng(3)
+        for ax, i in zip(axes.ravel(), top):
+            pe = d['chi_p'][i, rng.choice(d['W_pe'].shape[1], 5000, p=d['W_pe'][i] / d['W_pe'][i].sum())]
+            rf = d['chi_p'][i, rng.choice(d['W'].shape[1], 5000, p=d['W'][i] / d['W'][i].sum())]
+            rg = d_gauss['chi_p'][i, rng.choice(d_gauss['W'].shape[1], 5000, p=d_gauss['W'][i] / d_gauss['W'][i].sum())]
+            ax.hist(x2g, CHIP_BINS, density=True, histtype='step', color='0.35', ls='--', lw=0.8, zorder=1)
+            top_y = max(ax.hist(x, CHIP_BINS, density=True, zorder=z, **kw)[0].max() for x, z, kw in (
+                (pe, 2, dict(color='0.8', lw=0)), (rf, 3, dict(histtype='step', color=c, lw=1.3)),
+                (rg, 4, dict(histtype='step', color='k', lw=1.0))))
+            lo, md, hi = np.percentile(d['P_box'][:, i, k], [5, 50, 95])
+            ax.set_title(short_name(d['names'][i]).replace('_', r'\_') + ', '
+                         + rf'$P = {md:.2f}^{{+{hi - md:.2f}}}_{{-{md - lo:.2f}}}$', fontsize=6.5, pad=2)
+            ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, 1.25 * top_y)     # the 2G spike is clipped
+            ax.set_xticks([0.25, 0.5, 0.75])
+        for j in range(max(0, len(top) - ncol), len(top)):
+            axes.ravel()[j].tick_params(labelbottom=True)
+            axes.ravel()[j].set_xlabel(r'$\chi_\mathrm{p}$')
+        h = [Patch(color='0.8'), Line2D([], [], color=c, lw=1.3), Line2D([], [], color='k', lw=1.0),
+             Line2D([], [], color='0.35', ls='--', lw=0.8)]
+        fig.legend(h, ['PE', 'reweighted (Flexible)', 'reweighted (Gaussian)',
+                       rf'2G+1G, isotropic, $\chi_1 = {CHI_F:g}$'], loc='upper center', ncol=4, **LEG)
+        fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight())); fig.subplots_adjust(hspace=0.35, wspace=0.05)
+        return fig
     for ax, i in zip(axes.ravel(), top):
         o = event_chip(d, lib, i)
         ax.hist(o['pe_prior'], CHIP_BINS, density=True, color='0.85', lw=0)
@@ -958,6 +988,9 @@ def chip(runs):
         plot_style.save(chip_members_figure(d, Pbar, MODEL_LABELS[run], lib=lib), f'reweighted_chip_members20{sfx}')
         plot_style.save(chip_members_2d_figure(d, Pbar, MODEL_LABELS[run]), f'reweighted_spin_members20{sfx}')
         plot_style.save(chip_features_figure(d, Pbar, MODEL_LABELS[run], lib=lib), f'reweighted_chip_features{sfx}')
+        if run == 'ppc_gwtc5_k10' and 'ppc_gwtc5_k100_gauss' in RUNS:       # the SM figure: both models (user, 2026-12-01)
+            plot_style.save(chip_members_figure(d, Pbar, MODEL_LABELS[run], lib=lib, d_gauss=load('ppc_gwtc5_k100_gauss')),
+                            'reweighted_chip_members20_models')
 
 
 def arc(runs):
