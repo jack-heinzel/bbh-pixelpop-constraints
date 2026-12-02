@@ -852,6 +852,8 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
         top = [j for j in top if j not in hl] + hl
         xg = np.linspace(0, CHI_F, 2000, endpoint=False)
         pg = xg / (CHI_F * np.sqrt(CHI_F ** 2 - xg ** 2))
+        xg = np.concatenate([xg, [CHI_F, CHI_F, 1.]])       # the edge at chi_p = CHI_F, where the density drops to 0
+        pg = np.concatenate([pg, [1e6, 0., 0.]])
         rng = np.random.default_rng(3)
         for ax, i in zip(axes.ravel(), top):
             pe = d['chi_p'][i, rng.choice(d['W_pe'].shape[1], 5000, p=d['W_pe'][i] / d['W_pe'][i].sum())]
