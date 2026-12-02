@@ -1075,16 +1075,17 @@ def sd_map_figure(R, core=True):
     return fig
 
 
-SD_M1_WINDOWS = (((12., 25.), 'C2'), ((25., 60.), 'C4'))   # the right panels' m1 slices (colours apart from Fig. 1's q ranges)
+SD_M1_WINDOWS = (((12., 25.), 'C4'), ((25., 60.), 'C5'))   # the right panels' m1 slices (colours apart from Fig. 1's q ranges)
 
 
-def sd_corner_figure(R, core=True):
+def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
     """The chi_eff width map in (m1, q) with its 1D views (user, 2026-12-01), one block per spin model, side by side:
     centre (small), the per-cell median sd(chi_eff | m1, q) with <q> | m1 (90% solid, 99% dotted, white, as Fig. 1) and
     the colour bar inset in the excluded m2 < MIN_M corner; top, sd against m1, marginal over q (grey 90% band, black
     median: p(chi_eff | m1)) and conditional on each q range of Fig. 1 (unfilled 90%, Fig. 1's colours); right, sd
     against q, marginal over m1 (p(chi_eff | q)) and conditional on the m1 windows SD_M1_WINDOWS (unfilled 90%).
-    Core |chi_eff| < CHI_CORE."""
+    Core |chi_eff| < CHI_CORE. ``lvk`` (lvk_chi_q; user, 2026-12-01): the GWTC-5 chi_eff | q models' 90% bounds on
+    the right panels, in their colours and styles (as the SM's chi_q_figure)."""
     from matplotlib.colors import LogNorm
     fig = plt.figure(figsize=(TWO_COL, 3.9))
     outer = fig.add_gridspec(1, len(R), wspace=0.14, left=0.065, right=0.985, top=0.885, bottom=0.11)
@@ -1121,10 +1122,13 @@ def sd_corner_figure(R, core=True):
         sdq = lambda w=None: m1_averaged_moments(r, core, m1_range=w)['sd']
         lo, md, hi = q5(sdq())
         ax_r.fill_betweenx(qx, st(lo), st(hi), color='0.5', alpha=0.3, lw=0); ax_r.plot(st(md), qx, color='k', lw=1.0)
-        for w, col in SD_M1_WINDOWS:
+        for w, col in SD_M1_WINDOWS if m1_slices else ():
             has = np.any(ok[(A.m_c >= w[0]) & (A.m_c <= w[1])], 0)
             for y in q5(sdq(w))[::2]:
                 ax_r.plot(st(np.where(has, y, np.nan)), qx, color=col, lw=0.8)
+        for qg, L, col, ls in (lvk or {}).values():
+            for y in np.percentile(L['sd'], [5, 95], 0):
+                ax_r.plot(y, qg, color=col, lw=0.9, ls=ls)
         for ax in (ax_m, ax_t):
             m1_axis(ax, ax is ax_m)
         ax_t.set_yscale('log'); ax_t.set_ylim(*sd_lim); ax_t.set_yticks(ticks[1:], tl[1:])
@@ -1150,13 +1154,15 @@ def sd_corner_figure(R, core=True):
         cb.set_label(r'$\sigma_{\chi_\mathrm{eff}}(m_1, q)$', fontsize=6.5, labelpad=1.5)
     line = lambda c, ls='-', lw=0.8: Line2D([], [], color=c, lw=lw, ls=ls)
     handles = ([(Patch(color='0.5', alpha=0.3, lw=0), line('k', lw=1.0))] + [line(c) for c in COLS]
-               + [line(c) for _, c in SD_M1_WINDOWS])
+               + [line(c) for _, c in (SD_M1_WINDOWS if m1_slices else ())])
+    handles += [line(col, ls, 0.9) for _, _, col, ls in (lvk or {}).values()]
     handles.insert(1, (line('0.6'), line('0.6', ':')))                                   # <q>: white on white
     names = ([r'marginal: $\sigma_{\chi_\mathrm{eff}}(m_1)$ (top), $\sigma_{\chi_\mathrm{eff}}(q)$ (right)',
               r'$\langle q \rangle \mid m_1$, 90\% (solid), 99\% (dotted)']
              + [n + ' (top)' for n in Q_NAMES]
-             + [rf'${a:g} < m_1 / \textrm{{M}}_\odot < {b:g}$ (right)' for (a, b), _ in SD_M1_WINDOWS])
-    fig.legend(handles, names, loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), **LEG)
+             + [rf'${a:g} < m_1 / \textrm{{M}}_\odot < {b:g}$ (right)' for (a, b), _ in (SD_M1_WINDOWS if m1_slices else ())]
+             + [rf'GWTC-5 {k} $\chi_\mathrm{{eff}} \mid q$ (right)' for k in (lvk or {})])
+    fig.legend(handles, names, loc='upper center', ncol=4 if lvk and m1_slices else 3, bbox_to_anchor=(0.5, 1.0), **LEG)
     return fig
 
 
@@ -1425,7 +1431,9 @@ def main():
     if args.what in ('qratio', 'all'):
         plot_style.save(q_ratio_figure(R), 'chi_eff_sd_q_ratio_m1_core')
         plot_style.save(sd_map_figure(R), 'chi_eff_sd_map_m1_q_core')
-        plot_style.save(sd_corner_figure(R), 'chi_eff_sd_map_corner_core')
+        L = lvk_chi_q()
+        plot_style.save(sd_corner_figure(R, lvk=L), 'chi_eff_sd_map_corner_core')
+        plot_style.save(sd_corner_figure(R, lvk=L, m1_slices=False), 'chi_eff_sd_map_corner_lvk_core')
     if args.what in ('remnant', 'all'):
         plot_style.save(remnant_figure(R), 'remnant_vs_low_q_primaries')
     if args.what in ('chip', 'all'):
