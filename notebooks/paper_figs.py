@@ -137,6 +137,9 @@ def mass_figure(r, mode=False, hpd=None, joint=False, only90=False, swap=False):
     cb.ax.tick_params(direction='out', labelsize=6, pad=1, length=2)
     cb.ax.xaxis.set_ticks_position('top'); cb.ax.xaxis.set_label_position('top')
     cb.set_label(r'$\log_{10} p(m_1, q)\,[\textrm{M}_\odot^{-1}]$' if joint else r'$p(q \mid m_1)$', fontsize=6.5, labelpad=4)
+    # ticks outward everywhere, as the heatmap and colour bar; none on the shared edge (user, 2026-12-02)
+    a1.tick_params(which='both', direction='out', bottom=False)
+    a2.tick_params(which='both', direction='out', top=False)
     fig.tight_layout(rect=(0, 0, 1, 1 if swap else 0.955)); fig.subplots_adjust(hspace=0.05)
     return fig
 
@@ -176,8 +179,7 @@ def mass_figure_alt(r, kind='qmean'):
             a2.fill_between(mx, lo_, hi_, color=col, alpha=0.3, lw=0)
             a2.plot(mx, med, color=col, lw=1.0)
         a2.set_ylim(0, 1); a2.set_ylabel(r'$P(q \in \textrm{range} \mid m_1)$')
-    del pq
-    a2.tick_params(which='both', direction='out')
+    del pq                                              # no heatmap: ticks inward, as the top panel (plot_style)
     for ax in (a1, a2):
         m1_axis(ax, ax is a2)
     a1.tick_params(labelbottom=False)
