@@ -170,7 +170,7 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
     outer = fig.add_gridspec(2, 2, hspace=0.22, wspace=0.2)      # near-equal-mass peaks on top, q ~ 0.5 below
     left = []
     for k, (name, (qr, win, _)) in enumerate(peaks.items()):
-        sub = outer[k // 2, k % 2].subgridspec(2, 1, height_ratios=(2.6, 1), hspace=0.05)
+        sub = outer[k // 2, k % 2].subgridspec(2, 1, height_ratios=(2.3, 1.3), hspace=0.05)
         ax = fig.add_subplot(sub[0]); ar = fig.add_subplot(sub[1], sharex=ax)
         if k % 2 == 0:
             left.append((ax, ar))
@@ -216,7 +216,10 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
         ax.set_ylim(np.nanmin(lo[lo > 0]) / 2, hi.max() * 2)
         if wide is not None:
             ax.axvspan(*wp, color='0.96', zorder=-1); ar.axvspan(*wp, color='0.96', zorder=-1)
-        lim = 1.1 * max(np.nanmax(np.abs([rlo, rhi])), wlim)
+        # zoom on the peak (user, 2026-12-01): the residual's 90% within mu +- 2 sigma (medians), not the window edges
+        mu_m, sg_m = np.nanmedian(fits[name][:, 1]), np.nanmedian(fits[name][:, 2])
+        core = np.abs(A.m_c[w] - mu_m) <= 2 * sg_m
+        lim = 1.4 * np.nanmax(np.abs([rlo[core], rhi[core]])) if core.any() else 1.1 * np.nanmax(np.abs([rlo, rhi]))
         ar.set_ylim(-lim, lim)
         ar.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
         ax.set_xlim(A.m_c[sel][0], A.m_c[sel][-1])
@@ -229,8 +232,8 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
         ax.text(0.04, 0.96, rf'${qr[0]:g} < q < {qr[1]:g}$', transform=ax.transAxes, va='top', fontsize=11)
         ax.text(0.04, 0.05, rf'$\mu = {fmt(fits[name][:, 1])}$' '\n' rf'$\sigma = {fmt(fits[name][:, 2])}$' '\n'
                 rf'$\alpha = {fmt(fits[name][:, 4])}$' '\n' rf'$f_G = {fmt(fits[name][:, 5])}$',
-                transform=ax.transAxes, va='bottom', fontsize=11, linespacing=1.6,
-                bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor='none', alpha=0.85))
+                transform=ax.transAxes, va='bottom', fontsize=11, linespacing=1.95,
+                bbox=dict(boxstyle='round,pad=0.45', facecolor='white', edgecolor='k', linewidth=0.6, alpha=0.9))
     for ax, ar in left:
         ax.set_ylabel(r'$p(m_1 \mid q\ \textrm{band})\,[\textrm{M}_\odot^{-1}]$')
         ar.set_ylabel(r'$\ln (p_\mathrm{PP} / p_\mathrm{fit})$', fontsize=10)

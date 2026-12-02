@@ -117,7 +117,11 @@ def compute(run, seed=0, n_max=None, path=None):
     assert len(names) == nobs, (len(names), nobs)
     pe = {'mass_1': np.exp(np.asarray(posteriors['log_mass_1']))}
     pe.update({k: np.asarray(posteriors[k]) for k in PARAMS[1:]})
-    masks = jnp.asarray(feature_masks(pe['mass_1'], pe['mass_ratio']) & real[..., None], jnp.float32)
+    box = np.stack([(pe['mass_1'] >= a) & (pe['mass_1'] <= b) & (pe['mass_ratio'] >= c) & (pe['mass_ratio'] <= e)
+                    for (a, b), (c, e) in (CHIP_BOXES[f] for f in FEATURES)], -1)
+    # per draw: membership in the m1 ranges over all q (FEATURES; the counts) and in the (m1, q) boxes (CHIP_BOXES)
+    masks = jnp.asarray(np.concatenate([feature_masks(pe['mass_1'], pe['mass_ratio']), box], -1) & real[..., None],
+                        jnp.float32)
     kw = jax.device_put({'posteriors': posteriors, 'injections': injections})
     print(f'{run}: {nobs} events x {npe} columns, {len(files)} chains x {n_draws} draws, built in '
           f'{time.time() - t0:.0f} s', flush=True)
@@ -145,7 +149,8 @@ def compute(run, seed=0, n_max=None, path=None):
     N = len(P)
     W = np.asarray(W / N, np.float32)
     path = path or out_path(run)
-    np.savez_compressed(path, names=np.array(names), counts=counts, W=W, P_feature=np.stack(P).astype(np.float32),
+    P = np.stack(P).astype(np.float32); K = len(FEATURES)
+    np.savez_compressed(path, names=np.array(names), counts=counts, W=W, P_feature=P[..., :K], P_box=P[..., K:],
                         neff=np.stack(neff).astype(np.float32), resample_index=np.stack(idx).astype(np.int32),
                         features=np.array(list(FEATURES)), **{k: v.astype(np.float32) for k, v in pe.items()})
     print(f'{run}: {N} draws -> {path} ({time.time() - t0:.0f} s)', flush=True)
@@ -159,6 +164,9 @@ def load(run):
     # membership in the current FEATURES (CPU, from the saved weights; the GPU's P_feature used the old q ranges):
     # Pbar_ik = sum_j W_ij [theta_ij in k] (the draw-averaged weights, exact); per draw, the one resampled reweighted
     # sample per event (resample_index) gives a realized count, sum_i [theta_n,i in k]
+    if 'P_box' in d:                        # computed with both memberships (since 2026-12-01): use them directly
+        d['Pbar_W'] = d['P_feature'].mean(0); d['P_is_prob'] = True
+        return d
     d['P_box'] = d['P_feature']             # per draw, the GPU's membership in the (m1, q) boxes (= CHIP_BOXES)
     masks = feature_masks(d['mass_1'], d['mass_ratio']) & d['real'][..., None]              # (nobs, npe, K)
     d['Pbar_W'] = (masks * d['W'][..., None]).sum(1)
@@ -187,7 +195,9 @@ def counts_table(d):
         out[name] = dict(N=np.percentile(Nk, [5, 50, 95]), N_pe=Ppe[:, k].sum(),
                          neff=np.percentile(neff, [5, 50, 95]), neff_pe=Ppe[:, k].sum() ** 2 / (Ppe[:, k] ** 2).sum(),
                          scatter=np.sqrt((Pbar[:, k] * (1 - Pbar[:, k])).sum()),
-                         half=int((Pbar[:, k] > 0.5).sum()), half_pe=int((Ppe[:, k] > 0.5).sum()),
+                         half=(np.percentile((P[:, :, k] > 0.5).sum(1), [5, 50, 95]) if d.get('P_is_prob')
+                               else int((Pbar[:, k] > 0.5).sum())),     # per draw if P_nik are probabilities
+                         half_pe=int((Ppe[:, k] > 0.5).sum()),
                          top=sorted(zip(Pbar[:, k], Ppe[:, k], d['names']), reverse=True))
     return out, Pbar, Ppe
 
@@ -208,7 +218,9 @@ def write_tex(tables):
             nlo, nmed, nhi = t['neff']
             lines += [rf'\newcommand{{\rw{tex}NRw{sfx}}}{{{med:.0f}^{{+{hi - med:.0f}}}_{{-{med - lo:.0f}}}}}',
                       rf'\newcommand{{\rw{tex}NeffRw{sfx}}}{{{nmed:.0f}^{{+{nhi - nmed:.0f}}}_{{-{nmed - nlo:.0f}}}}}']
-            lines.append(rf'\newcommand{{\rw{tex}NHalfRw{sfx}}}{{{t["half"]:d}}}')
+            h = t['half']
+            lines.append(rf'\newcommand{{\rw{tex}NHalfRw{sfx}}}{{{h:d}}}' if np.isscalar(h) else
+                         rf'\newcommand{{\rw{tex}NHalfRw{sfx}}}{{{h[1]:.0f}^{{+{h[2] - h[1]:.0f}}}_{{-{h[1] - h[0]:.0f}}}}}')
             if sfx == 'Flex':
                 lines += [rf'\newcommand{{\rw{tex}NPe}}{{{t["N_pe"]:.0f}}}',
                           rf'\newcommand{{\rw{tex}NeffPe}}{{{t["neff_pe"]:.0f}}}',
