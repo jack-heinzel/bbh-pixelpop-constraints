@@ -208,7 +208,7 @@ def write_tex(tables):
              '% NRw: expected number of events (sum of membership probabilities), median and 90% over draws;',
              '% NPe: the sum of membership probabilities of the PE posteriors (PE prior);',
              '% NeffRw, NeffPe: effective number of contributing events, (sum_i P_i)^2 / sum_i P_i^2 (per draw: median, 90%)',
-             '% NHalfRw, NHalfPe: number of events with draw-averaged membership probability P > 0.5 (user, 2026-12-01)',
+             '% NHalfRw, NHalfPe: number of events with membership probability P > 0.5 (per draw: median, 90%; user, 2026-12-01)',
              '% regions: the m1 windows over all q (user, 2026-12-01); NRw per draw from one reweighted sample per event']
     for run, tab in tables.items():
         sfx = RUN_NAMES[run]
