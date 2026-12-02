@@ -155,7 +155,7 @@ We fit each posterior sample's density in a window around each feature, $m_1 \in
 \begin{equation}
     f(m_1, q) = A\, \mathcal{N}(m_1; \mu, \sigma)\, \mathcal{T}(q; \mu_q, \sigma_q) + B \Big(\frac{m_1}{m_{\rm ref}}\Big)^{-\alpha} \mathcal{T}(q; \mu_q', \sigma_q'),
 \end{equation}
-where $\mathcal{T}$ is a Gaussian truncated to $[3\,\Msun/m_1, 1]$ and normalized at each $m_1$. The mean mass ratio of a feature, $\langle q \rangle$, is the mean of $\mathcal{T}(q; \mu_q, \sigma_q)$. Samples whose fit puts $\mu$ or $\sigma$ on a bound have no peak in the window and are excluded, so the reported parameters are conditional on a peak. Table~\ref{tab: fits} compares the two fits for both spin models.
+where $\mathcal{T}$ is a Gaussian truncated to $[3\,\Msun/m_1, 1]$ and normalized at each $m_1$. The mean mass ratio of a feature, $\langle q \rangle$, is the mean of $\mathcal{T}(q; \mu_q, \sigma_q)$. Samples whose fit puts $\mu$ or $\sigma$ on a bound have no peak in the window and are excluded, so the reported parameters are conditional on a peak. Table~\ref{tab: fits} compares the two fits for both spin models, and Table~\ref{tab: peaks gauss} gives Table~I of the main text for the \gaussianspins model.
 
 \begin{figure*}
     \centering
@@ -176,6 +176,21 @@ where $\mathcal{T}$ is a Gaussian truncated to $[3\,\Msun/m_1, 1]$ and normalize
         \featTwenty & $\jointTwentyMuFlex$ & $\jointTwentyQMeanFlex$ & $\peakTwentyMuFlex$ & $\jointTwentyMuGauss$ & $\jointTwentyQMeanGauss$ & $\peakTwentyMuGauss$ \\
         \featThirtyFive & $\jointThirtyFiveMuFlex$ & $\jointThirtyFiveQMeanFlex$ & $\peakThirtyFiveMuFlex$ & $\jointThirtyFiveMuGauss$ & $\jointThirtyFiveQMeanGauss$ & $\peakThirtyFiveMuGauss$ \\
         \featSixty & $\jointSixtyMuFlex$ & $\jointSixtyQMeanFlex$ & $\peakSixtyMuFlex$ & $\jointSixtyMuGauss$ & $\jointSixtyQMeanGauss$ & $\peakSixtyMuGauss$ \\
+    \end{tabular}
+    \end{ruledtabular}
+\end{table}
+
+\begin{table}
+    \caption{\red{As Table~I of the main text, for the \gaussianspins model (medians and 90\% intervals).}}
+    \label{tab: peaks gauss}
+    \begin{ruledtabular}
+    \begin{tabular}{lcccc}
+        Peak & $\mu$ [\Msun] & $\sigma$ [\Msun] & $\langle q \rangle$ & $q_{\rm mode}$ \\
+        \hline
+        \featTen & $\peakTenMuGauss$ & $\peakTenSigmaGauss$ & $\qWindowTenGauss$ & $\qModeWindowTenGauss$ \\
+        \featTwenty & $\peakTwentyMuGauss$ & $\peakTwentySigmaGauss$ & $\qWindowTwentyGauss$ & $\qModeWindowTwentyGauss$ \\
+        \featThirtyFive & $\peakThirtyFiveMuGauss$ & $\peakThirtyFiveSigmaGauss$ & $\qWindowThirtyFiveGauss$ & $\qModeWindowThirtyFiveGauss$ \\
+        \featSixty & $\peakSixtyMuGauss$ & $\peakSixtySigmaGauss$ & $\qWindowSixtyGauss$ & $\qModeWindowSixtyGauss$ \\
     \end{tabular}
     \end{ruledtabular}
 \end{table}
