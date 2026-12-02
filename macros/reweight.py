@@ -862,7 +862,7 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
             ax.plot(xg, pg, color='0.35', ls='--', lw=0.8, zorder=1)
             ax.axvline(np.pi * CHI_F / 4, color='0.35', ls='--', lw=0.6, zorder=1)
             top_y = max(ax.hist(x, CHIP_BINS, density=True, zorder=z, **kw)[0].max() for x, z, kw in (
-                (pe, 2, dict(color='0.8', lw=0)), (rf, 3, dict(histtype='step', color=c, lw=1.3)),
+                (pe, 0.5, dict(color='0.8', lw=0)), (rf, 3, dict(histtype='step', color=c, lw=1.3)),
                 (rg, 4, dict(histtype='step', color='k', lw=1.0))))
             lo, md, hi = np.percentile(d['P_box'][:, i, k], [5, 50, 95])
             ax.set_title(short_name(d['names'][i]).replace('_', r'\_') + ', '
