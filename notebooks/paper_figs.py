@@ -1075,7 +1075,7 @@ def sd_map_figure(R, core=True):
     return fig
 
 
-SD_M1_WINDOWS = (((12., 25.), 'C4'), ((25., 60.), 'C5'))   # the right panels' m1 slices (colours apart from Fig. 1's q ranges)
+SD_M1_WINDOWS = (((12., 25.), 'C2'), ((25., 60.), 'C4'))   # the right panels' m1 slices (colours apart from Fig. 1's q ranges)
 
 
 def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
@@ -1431,9 +1431,7 @@ def main():
     if args.what in ('qratio', 'all'):
         plot_style.save(q_ratio_figure(R), 'chi_eff_sd_q_ratio_m1_core')
         plot_style.save(sd_map_figure(R), 'chi_eff_sd_map_m1_q_core')
-        L = lvk_chi_q()
-        plot_style.save(sd_corner_figure(R, lvk=L), 'chi_eff_sd_map_corner_core')
-        plot_style.save(sd_corner_figure(R, lvk=L, m1_slices=False), 'chi_eff_sd_map_corner_lvk_core')
+        plot_style.save(sd_corner_figure(R), 'chi_eff_sd_map_corner_core')   # no LVK lines: one concept per figure (user, 2026-12-01; LVK in the SM's chi_q_figure)
     if args.what in ('remnant', 'all'):
         plot_style.save(remnant_figure(R), 'remnant_vs_low_q_primaries')
     if args.what in ('chip', 'all'):
