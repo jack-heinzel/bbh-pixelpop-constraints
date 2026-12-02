@@ -65,45 +65,48 @@ def summaries(run):
 
 
 def figure(S):
-    fig, axes = plt.subplots(len(MODELS), 4, figsize=(TWO_COL, 1.7 * len(MODELS) + 0.5), sharex='col', squeeze=False,
-                             gridspec_kw=dict(width_ratios=(1.3, 1.3, 1, 1)))     # mass panels wider (user, 2026-12-01)
+    """One 2 x 2 block per spin model, stacked (user, 2026-12-02): left, p(m1 | 0.8 < q < 1) above p(m1 | 0.3 < q <
+    0.65); right, sigma_chieff(m1) above sigma_chieff(q). Baseline: 90% band and median; cuts: unfilled 90%."""
+    fig = plt.figure(figsize=(TWO_COL, 6.6))
+    outer = fig.add_gridspec(len(MODELS), 1, hspace=0.22, left=0.09, right=0.98, top=0.95, bottom=0.07)
+    panels = (('pm_hi', 0, 0), ('pm', 1, 0), ('sdm', 0, 1), ('sdq', 1, 1))
+    st = lambda y: np.repeat(y, 2)
     for i, (sfx, (run, name)) in enumerate(MODELS.items()):
+        cols = outer[i].subgridspec(1, 2, wspace=0.22)
+        left = cols[0].subgridspec(2, 1, hspace=0.08)          # the mass pair shares its m1 axis
+        right = cols[1].subgridspec(2, 1, hspace=0.45)         # the spin pair: different x axes, each labelled
+        axes = {key: fig.add_subplot((left if c == 0 else right)[r]) for key, r, c in panels}
         for c, (tag, _, _, col) in enumerate(CUTS):
             s = S[sfx][tag]
-            for j, (key, x) in enumerate((('pm_hi', mx), ('pm', mx), ('sdm', mx), ('sdq', None))):
-                ax = axes[i, j]
+            for key, ax in axes.items():
                 lo, md, hi = s[key]
                 if key == 'sdq':
-                    st = lambda y: np.repeat(y, 2)
-                    lo, md, hi = st(lo), st(md), st(hi); x = QX
+                    x, lo, md, hi = QX, st(lo), st(md), st(hi)
                 else:
-                    lo, md, hi = ext(lo), ext(md), ext(hi)
+                    x, lo, md, hi = mx, ext(lo), ext(md), ext(hi)
                 if c == 0:
                     ax.fill_between(x, lo, hi, color=col, alpha=0.3, lw=0); ax.plot(x, md, color=col, lw=1.0)
                 else:
                     ax.plot(x, lo, color=col, lw=0.8); ax.plot(x, hi, color=col, lw=0.8)
-        ah, a0, a1, a2 = axes[i]
-        for ax, key, lab in ((ah, 'pm_hi', r'$p(m_1 \mid 0.8 < q < 1)$'), (a0, 'pm', r'$p(m_1 \mid 0.3 < q < 0.65)$')):
+        for key, lab in (('pm_hi', r'$p(m_1 \mid 0.8 < q < 1)$'), ('pm', r'$p(m_1 \mid 0.3 < q < 0.65)$')):
+            ax = axes[key]
             ax.set_yscale('log'); ax.set_ylabel(lab)
             top = np.nanmax(S[sfx]['Base'][key][2][vis]); ax.set_ylim(top * 1e-4, top * 3)
-        for ax in (a1, a2):
-            ax.set_yscale('log'); ax.set_ylim(0.03, 0.6)
+        for key, lab in (('sdm', r'$\sigma_{\chi_\mathrm{eff}}(m_1)$'), ('sdq', r'$\sigma_{\chi_\mathrm{eff}}(q)$')):
+            ax = axes[key]
+            ax.set_yscale('log'); ax.set_ylim(0.03, 0.6); ax.set_ylabel(lab)
             ax.set_yticks((0.05, 0.1, 0.2, 0.5), ['$0.05$', '$0.1$', '$0.2$', '$0.5$'])
             ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             ax.grid(True, which='major', axis='y', **GRID)
-        a1.set_ylabel(r'$\sigma_{\chi_\mathrm{eff}}(m_1)$'); a2.set_ylabel(r'$\sigma_{\chi_\mathrm{eff}}(q)$')
-        for ax in (ah, a0, a1):
-            m1_axis(ax, i == len(MODELS) - 1)
-        a2.set_xlim(0.1, 1)
-        if i == len(MODELS) - 1:
-            a2.set_xlabel('$q$')
-        ah.text(0.04, 0.93, name, transform=ah.transAxes, va='top', ha='left',
-                bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+        m1_axis(axes['pm_hi'], False); m1_axis(axes['pm'], True); m1_axis(axes['sdm'], True)
+        axes['pm_hi'].tick_params(labelbottom=False)
+        axes['sdq'].set_xlim(0.1, 1); axes['sdq'].set_xlabel('$q$')
+        axes['pm_hi'].text(0.03, 0.92, name, transform=axes['pm_hi'].transAxes, va='top', ha='left',
+                           bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
     handles = [(Patch(color=CUTS[0][3], alpha=0.3, lw=0), Line2D([], [], color=CUTS[0][3], lw=1.0))] + \
               [Line2D([], [], color=c[3], lw=0.8) for c in CUTS[1:]]
     fig.legend(handles, [CUTS[0][2] + r', median and 90\%'] + [c[2] + r', 90\%' for c in CUTS[1:]],
                loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), **LEG)
-    fig.tight_layout(rect=(0, 0, 1, 1 - 0.2 / fig.get_figheight()), h_pad=0.3, w_pad=0.6)
     return fig
 
 
