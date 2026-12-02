@@ -864,7 +864,7 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
                 (rg, 4, dict(histtype='step', color='k', lw=1.0))))
             lo, md, hi = np.percentile(d['P_box'][:, i, k], [5, 50, 95])
             ax.set_title(short_name(d['names'][i]).replace('_', r'\_') + ', '
-                         + rf'$P = {md:.2f}^{{+{hi - md:.2f}}}_{{-{md - lo:.2f}}}$', fontsize=6.5, pad=2)
+                         + rf'$P = {md:.2f}^{{+{hi - md:.2f}}}_{{-{md - lo:.2f}}}$', fontsize=6.5, pad=5)
             ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, 1.25 * top_y)     # the 2G spike is clipped
             if i in hl:
                 for sp in ax.spines.values():
@@ -877,7 +877,7 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
              Line2D([], [], color='0.35', ls='--', lw=0.8)]
         fig.legend(h, ['PE', 'reweighted (Flexible)', 'reweighted (Gaussian)',
                        rf'2G+1G, isotropic, $\chi_1 = {CHI_F:g}$, and its mean'], loc='upper center', ncol=4, **LEG)
-        fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight())); fig.subplots_adjust(hspace=0.35, wspace=0.05)
+        fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight())); fig.subplots_adjust(hspace=0.45, wspace=0.05)
         return fig
     for ax, i in zip(axes.ravel(), top):
         o = event_chip(d, lib, i)
