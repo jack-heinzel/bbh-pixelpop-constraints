@@ -63,8 +63,9 @@ PARAMS = ('mass_1', 'mass_ratio', 'chi_eff', 'chi_p', 'redshift')
 # ~60 Msun features, were peak_excess.EVENT_WINDOWS' 15-25 and 50-70)
 # (user, 2026-12-01) membership over all mass ratios: the m1 windows only (were q in [0.8, 1] for 10 and 35 Msun and
 # [0.3, 0.65] for 20 and 60 Msun, as Fig. 2's spin regions). load() recomputes the membership from the saved weights.
+# 20 Msun: 15-25 (user, 2026-12-01; 15-30 over all q takes in the low-mass side of the 33 Msun peak)
 FEATURES = {'10': ((8., 12.), (0.0, 1.0), 'Ten'), '35': ((30., 40.), (0.0, 1.0), 'ThirtyFive'),
-            '20': ((15., 30.), (0.0, 1.0), 'Twenty'), '60': ((45., 75.), (0.0, 1.0), 'Sixty')}
+            '20': ((15., 25.), (0.0, 1.0), 'Twenty'), '60': ((45., 75.), (0.0, 1.0), 'Sixty')}
 FEATURE_COLOURS = {'10': 'C0', '35': 'C3', '20': 'C2', '60': 'C1'}
 GREY_BELOW = 0.1               # figures: an event is coloured by its most probable feature if that P exceeds this
 # (user, 2026-11-14) counts are sums of membership probabilities, never N(P > 0.5): with broad single-event
