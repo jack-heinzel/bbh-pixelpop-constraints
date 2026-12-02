@@ -21,16 +21,16 @@ fi
 if [ "$what" = regions ] || [ "$what" = all ]; then
     for run in $RUNS; do
         $PY notebooks/spin_region_fig.py $run || exit 1
-        $PY notebooks/spin_region_fig.py $run --transpose --fontscale 2 || exit 1     # the SM's portrait version
+        $PY notebooks/spin_region_fig.py $run --paper || exit 1                       # the SM's version, printed size
     done
     cp plots/ppc_gwtc5_k10_spin_regions.pdf draft/plots/spin_regions_flexible.pdf
     cp plots/ppc_gwtc5_k100_gauss_spin_regions.pdf draft/plots/spin_regions_gaussian.pdf
-    cp plots/ppc_gwtc5_k10_spin_regions_T_fs2.pdf draft/plots/spin_regions_flexible_T.pdf
-    cp plots/ppc_gwtc5_k100_gauss_spin_regions_T_fs2.pdf draft/plots/spin_regions_gaussian_T.pdf
+    cp plots/ppc_gwtc5_k10_spin_regions_paper.pdf draft/plots/spin_regions_flexible_T.pdf
+    cp plots/ppc_gwtc5_k100_gauss_spin_regions_paper.pdf draft/plots/spin_regions_gaussian_T.pdf
 fi
 if [ "$what" = macros ] || [ "$what" = all ]; then
     mkdir -p draft/macros
-    cp macros/peak_fits.tex macros/joint_fits.tex macros/peak_pairs.tex macros/peak_excess.tex macros/chi_q_broadening.tex macros/q_contrast.tex macros/peak_odds.tex macros/peak_spins.tex draft/macros/
+    cp macros/peak_fits.tex macros/peak_fits_wide.tex macros/joint_fits.tex macros/peak_pairs.tex macros/peak_excess.tex macros/chi_q_broadening.tex macros/q_contrast.tex macros/peak_odds.tex macros/peak_spins.tex draft/macros/
 fi
 if [ "$what" = paper ] || [ "$what" = all ]; then
     $PY notebooks/paper_figs.py all || exit 1

@@ -3,7 +3,7 @@ Heinzel & Vitale show is stronger than necessary): the baseline runs (event Neff
 the soft cuts sigma^2_lnL < 4 and < 1, per spin model, and the convergence / Monte Carlo summary of the baseline runs.
 
     python macros/cut_compare.py     (login node: pinned, texlive loaded; a few minutes, one run in memory at a time)
-        -> plots/likelihood_cuts_compare.pdf   rows: spin models; columns: p(m1 | 0.3 < q < 0.65), sigma_chieff(m1)
+        -> plots/likelihood_cuts_compare.pdf   rows: spin models; columns: p(m1 | 0.8 < q < 1), p(m1 | 0.3 < q < 0.65), sigma_chieff(m1)
                                                (q-averaged), sigma_chieff(q) (m1-averaged); core |chi_eff| < 0.8;
                                                baseline 90% band + median, cuts unfilled 90%
            macros/cut_compare.tex, draft/macros/cut_compare.tex
@@ -40,6 +40,7 @@ CUTS = (('Base', '', r'baseline ($N_{\mathrm{eff}, i} \geq 100$, no variance cut
         ('VarOne', '_varcut1', r'$\sigma^2_{\ln\mathcal{L}} < 1$', 'C3'))
 EXTRA = (('NeffFifty', '_neff50'), ('NeffThirty', '_neff30'))   # per-event N_eff thresholds: numbers only
 Q_LO = (0.3, 0.65)
+Q_HI = (0.8, 1.0)
 QX = np.repeat(A.q_edges, 2)[1:-1]
 
 
@@ -57,18 +58,19 @@ def summaries(run):
     sdm = A.q_averaged_moments(r, None, names=('chi_eff',), core=True)['chi_eff']['sd']
     sdq = m1_averaged_moments(r, True)['sd']
     iq = lambda q: int(np.argmin(abs(A.q_c - q)))
-    out = dict(pm=q5(pm), sdm=q5(sdm), sdq=q5(sdq), sd_lo=sdq[:, iq(0.35)], sd_hi=sdq[:, iq(0.85)],
+    out = dict(pm=q5(pm), pm_hi=q5(A.p_m1_given_q_range(r, Q_HI)), sdm=q5(sdm), sdq=q5(sdq), sd_lo=sdq[:, iq(0.35)], sd_hi=sdq[:, iq(0.85)],
                var=chains(run, 'log_likelihood_variance').ravel(), lnl=chains(run, 'log_likelihood').ravel())
     del r; gc.collect()
     return out
 
 
 def figure(S):
-    fig, axes = plt.subplots(len(MODELS), 3, figsize=(TWO_COL, 1.7 * len(MODELS) + 0.5), sharex='col', squeeze=False)
+    fig, axes = plt.subplots(len(MODELS), 4, figsize=(TWO_COL, 1.7 * len(MODELS) + 0.5), sharex='col', squeeze=False,
+                             gridspec_kw=dict(width_ratios=(1.3, 1.3, 1, 1)))     # mass panels wider (user, 2026-12-01)
     for i, (sfx, (run, name)) in enumerate(MODELS.items()):
         for c, (tag, _, _, col) in enumerate(CUTS):
             s = S[sfx][tag]
-            for j, (key, x) in enumerate((('pm', mx), ('sdm', mx), ('sdq', None))):
+            for j, (key, x) in enumerate((('pm_hi', mx), ('pm', mx), ('sdm', mx), ('sdq', None))):
                 ax = axes[i, j]
                 lo, md, hi = s[key]
                 if key == 'sdq':
@@ -80,21 +82,22 @@ def figure(S):
                     ax.fill_between(x, lo, hi, color=col, alpha=0.3, lw=0); ax.plot(x, md, color=col, lw=1.0)
                 else:
                     ax.plot(x, lo, color=col, lw=0.8); ax.plot(x, hi, color=col, lw=0.8)
-        a0, a1, a2 = axes[i]
-        a0.set_yscale('log'); a0.set_ylabel(r'$p(m_1 \mid 0.3 < q < 0.65)$')
-        top = np.nanmax(S[sfx]['Base']['pm'][2][vis]); a0.set_ylim(top * 1e-4, top * 3)
+        ah, a0, a1, a2 = axes[i]
+        for ax, key, lab in ((ah, 'pm_hi', r'$p(m_1 \mid 0.8 < q < 1)$'), (a0, 'pm', r'$p(m_1 \mid 0.3 < q < 0.65)$')):
+            ax.set_yscale('log'); ax.set_ylabel(lab)
+            top = np.nanmax(S[sfx]['Base'][key][2][vis]); ax.set_ylim(top * 1e-4, top * 3)
         for ax in (a1, a2):
             ax.set_yscale('log'); ax.set_ylim(0.03, 0.6)
             ax.set_yticks((0.05, 0.1, 0.2, 0.5), ['$0.05$', '$0.1$', '$0.2$', '$0.5$'])
             ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             ax.grid(True, which='major', axis='y', **GRID)
         a1.set_ylabel(r'$\sigma_{\chi_\mathrm{eff}}(m_1)$'); a2.set_ylabel(r'$\sigma_{\chi_\mathrm{eff}}(q)$')
-        for ax in (a0, a1):
+        for ax in (ah, a0, a1):
             m1_axis(ax, i == len(MODELS) - 1)
         a2.set_xlim(0.1, 1)
         if i == len(MODELS) - 1:
             a2.set_xlabel('$q$')
-        a0.text(0.04, 0.93, name, transform=a0.transAxes, va='top', ha='left',
+        ah.text(0.04, 0.93, name, transform=ah.transAxes, va='top', ha='left',
                 bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
     handles = [(Patch(color=CUTS[0][3], alpha=0.3, lw=0), Line2D([], [], color=CUTS[0][3], lw=1.0))] + \
               [Line2D([], [], color=c[3], lw=0.8) for c in CUTS[1:]]
@@ -191,6 +194,15 @@ if __name__ == '__main__':
             S = pickle.load(f)
     else:
         S = {sfx: {tag: summaries(run + rs) for tag, rs, _, _ in CUTS} for sfx, (run, _) in MODELS.items()}
+        with open(cache, 'wb') as f:
+            pickle.dump(S, f)
+    if any('pm_hi' not in S[sfx][c[0]] for sfx in MODELS for c in CUTS):      # added later (user, 2026-12-01)
+        for sfx, (run, _) in MODELS.items():
+            for tag, rs, _, _ in CUTS:
+                if 'pm_hi' not in S[sfx][tag]:
+                    r = A.load_light(run + rs)
+                    S[sfx][tag]['pm_hi'] = q5(A.p_m1_given_q_range(r, Q_HI))
+                    del r; gc.collect()
         with open(cache, 'wb') as f:
             pickle.dump(S, f)
     if any(tag not in S[sfx] for sfx in MODELS for tag, _ in EXTRA):

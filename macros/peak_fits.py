@@ -151,11 +151,13 @@ def fmt(x, decimals=None, strict=False):
     return f'{md:.{d}f}^{{+{hi - md:.{d}f}}}_{{-{md - lo:.{d}f}}}'
 
 
-def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS):
+def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
     """2 x 2 blocks, one per peak (near-equal-mass top row, q ~ 0.5 bottom row), the legend above. Top of each: the PixelPop p(m1 | q band) (90% band, median) against the Gaussian + power-law fit
     (90% band, median; median Gaussian and power-law parts), the fit window shaded, the q band in each panel's label.
     Below it: the residual ln[p_PixelPop / p_fit] per draw, each draw's fit against its own density (median, 90%), over
-    the window (user, 2026-11-09)."""
+    the window (user, 2026-11-09). ``wide`` = (fits, peaks) of the wider windows: their fit's 90% as red dashed lines
+    (no median) and their residual's 90% as black dashed lines (user, 2026-12-01; the Gaussian and power-law parts no
+    longer drawn)."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -182,8 +184,12 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS):
         total = comps.sum(1)
         ax.fill_between(mm, *np.percentile(total, [5, 95], 0), color='C3', alpha=0.25, lw=0)
         ax.plot(mm, np.median(total, 0), color='C3')
-        ax.plot(mm, np.median(comps[:, 0], 0), color='C3', ls='--', lw=1)
-        ax.plot(mm, np.median(comps[:, 1], 0), color='C3', ls=':', lw=1)
+        if wide is not None:                                # the wider-window fit: 90% only
+            wf, wp = wide[0][name], wide[1][name][1]
+            wok = np.all(np.isfinite(wf), 1); wmm = np.linspace(*wp, 200); wref = 0.5 * (wp[0] + wp[1])
+            wtot = np.array([components(wmm, *p[:5], wref) for p in wf[wok]]).sum(1)
+            for y in np.percentile(wtot, [5, 95], 0):
+                ax.plot(wmm, y, color='C3', ls='--', lw=1)
         # residuals: each draw's fit against its own PixelPop density, on the bins inside the window
         w = (A.m_c >= win[0]) & (A.m_c <= win[1])
         fit_c = np.array([components(A.m_c[w], *p[:5], m_ref) for p in fits[name][ok]]).sum(1)
@@ -193,12 +199,24 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS):
         ar.fill_between(A.m_c[w], rlo, rhi, color='0.4', alpha=0.3, lw=0)
         ar.plot(A.m_c[w], rmd, color='k', lw=1.2)
         ar.axhline(0, color='C3', lw=0.8)
+        wlim = 0.
+        if wide is not None:                                # wider-window residual: 90%, black dashed
+            ww = (A.m_c >= wp[0]) & (A.m_c <= wp[1])
+            wfit = np.array([components(A.m_c[ww], *p[:5], wref) for p in wf[wok]]).sum(1)
+            with np.errstate(divide='ignore', invalid='ignore'):
+                wres = np.log(p_m1_by_q[qr][wok][:, ww] / wfit)
+            wq = np.nanpercentile(np.where(np.isfinite(wres), wres, np.nan), [5, 95], axis=0)
+            for y in wq:
+                ar.plot(A.m_c[ww], y, color='k', ls='--', lw=0.9)
+            wlim = np.nanmax(np.abs(wq))
         for a in (ax, ar):
             a.axvspan(*win, color='0.92', zorder=0)
             a.set_xscale('log')
         ax.set_yscale('log')
         ax.set_ylim(np.nanmin(lo[lo > 0]) / 2, hi.max() * 2)
-        lim = 1.1 * np.nanmax(np.abs([rlo, rhi]))
+        if wide is not None:
+            ax.axvspan(*wp, color='0.96', zorder=-1); ar.axvspan(*wp, color='0.96', zorder=-1)
+        lim = 1.1 * max(np.nanmax(np.abs([rlo, rhi])), wlim)
         ar.set_ylim(-lim, lim)
         ar.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
         ax.set_xlim(A.m_c[sel][0], A.m_c[sel][-1])
@@ -219,9 +237,12 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS):
     fig.align_ylabels([a for pair in left for a in pair])
     handles = [(Patch(color='C0', alpha=0.3, lw=0), Line2D([], [], color='C0')),
                (Patch(color='C3', alpha=0.25, lw=0), Line2D([], [], color='C3')),
-               Line2D([], [], color='C3', ls='--', lw=1), Line2D([], [], color='C3', ls=':', lw=1),
                (Patch(color='0.4', alpha=0.3, lw=0), Line2D([], [], color='k', lw=1.2))]
-    labels = ['PixelPop', 'Gaussian + power law', 'Gaussian part', 'power-law part', 'residual per draw']
+    labels = ['PixelPop', 'Gaussian + power law', 'residual per draw']
+    if wide is not None:
+        handles[2:2] = [Line2D([], [], color='C3', ls='--', lw=1)]
+        labels[2:2] = ['wider-window fit, 90\\%']
+        handles.append(Line2D([], [], color='k', ls='--', lw=0.9)); labels.append('wider-window residual, 90\\%')
     fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(0.5, 0.905), ncol=len(labels),
                **dict(plot_style.LEG_KW, fontsize=10))
     fig.savefig(path, bbox_inches='tight')
@@ -249,7 +270,10 @@ def main(runs, peaks=PEAKS, tag=''):
                 lines.append(rf'\newcommand{{\peak{tex}{par}{suffix}}}{{{fmt(F[:, col], dec, strict=dec is not None)}}}')
             # the fraction of draws with a peak inside the window (the summaries above are conditional on it)
             lines.append(rf'\newcommand{{\peak{tex}PeakFrac{suffix}}}{{{pct(1 - bad / len(F))}}}')
-        diagnostic(run, p_m1_by_q, fits, os.path.join(REPO, 'plots', f'{run}_peak_fits{tag}.pdf'), peaks)
+        wide = None
+        if peaks is PEAKS:                                  # the wider windows' fits overlaid (user, 2026-12-01)
+            wide = ({name: fit_peak(p_m1_by_q[qr], win) for name, (qr, win, _) in WIDE_PEAKS.items()}, WIDE_PEAKS)
+        diagnostic(run, p_m1_by_q, fits, os.path.join(REPO, 'plots', f'{run}_peak_fits{tag}.pdf'), peaks, wide)
     path = os.path.join(HERE, f'peak_fits{tag}.tex')
     with open(path, 'w') as f:
         f.write('\n'.join(lines) + '\n')

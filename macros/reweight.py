@@ -61,8 +61,10 @@ MODEL_LABELS = {'ppc_gwtc5_k10': 'Flexible', 'ppc_gwtc5_k100_gauss': 'Gaussian'}
 PARAMS = ('mass_1', 'mass_ratio', 'chi_eff', 'chi_p', 'redshift')
 # feature regions: Fig. 2's (paper_figs.SPIN_PEAK_REGIONS; user, 2026-11-18: 15-30 and 45-75 Msun for the ~20 and
 # ~60 Msun features, were peak_excess.EVENT_WINDOWS' 15-25 and 50-70)
-FEATURES = {'10': ((8., 12.), (0.8, 1.0), 'Ten'), '35': ((30., 40.), (0.8, 1.0), 'ThirtyFive'),
-            '20': ((15., 30.), (0.3, 0.65), 'Twenty'), '60': ((45., 75.), (0.3, 0.65), 'Sixty')}
+# (user, 2026-12-01) membership over all mass ratios: the m1 windows only (were q in [0.8, 1] for 10 and 35 Msun and
+# [0.3, 0.65] for 20 and 60 Msun, as Fig. 2's spin regions). load() recomputes the membership from the saved weights.
+FEATURES = {'10': ((8., 12.), (0.0, 1.0), 'Ten'), '35': ((30., 40.), (0.0, 1.0), 'ThirtyFive'),
+            '20': ((15., 30.), (0.0, 1.0), 'Twenty'), '60': ((45., 75.), (0.0, 1.0), 'Sixty')}
 FEATURE_COLOURS = {'10': 'C0', '35': 'C3', '20': 'C2', '60': 'C1'}
 GREY_BELOW = 0.1               # figures: an event is coloured by its most probable feature if that P exceeds this
 # (user, 2026-11-14) counts are sums of membership probabilities, never N(P > 0.5): with broad single-event
@@ -141,6 +143,13 @@ def load(run):
     d = dict(np.load(out_path(run)))
     d['real'] = np.arange(d['W'].shape[1])[None] < d['counts'][:, None]
     d['W_pe'] = d['real'] / d['counts'][:, None].astype(np.float32)
+    # membership in the current FEATURES (CPU, from the saved weights; the GPU's P_feature used the old q ranges):
+    # Pbar_ik = sum_j W_ij [theta_ij in k] (the draw-averaged weights, exact); per draw, the one resampled reweighted
+    # sample per event (resample_index) gives a realized count, sum_i [theta_n,i in k]
+    masks = feature_masks(d['mass_1'], d['mass_ratio']) & d['real'][..., None]              # (nobs, npe, K)
+    d['Pbar_W'] = (masks * d['W'][..., None]).sum(1)
+    ev = np.arange(masks.shape[0])
+    d['P_feature'] = np.stack([masks[ev, j] for j in d['resample_index']]).astype(np.float32)   # (N, nobs, K)
     return d
 
 
@@ -155,16 +164,16 @@ def weighted_quantiles(x, w, qs):
 def counts_table(d):
     """{feature: dict} of the reweighted and PE counts."""
     P = d['P_feature'].astype(float)                                            # (N, nobs, K)
-    Pbar = P.mean(0)
+    Pbar = d['Pbar_W'] if 'Pbar_W' in d else P.mean(0)
     Ppe = (feature_masks(d['mass_1'], d['mass_ratio']) * d['W_pe'][..., None]).sum(1)     # (nobs, K)
     out = {}
     for k, name in enumerate(FEATURES):
         Nk = P[:, :, k].sum(1)
-        neff = Nk ** 2 / (P[:, :, k] ** 2).sum(1)                              # per draw
+        neff = np.full(len(P), Pbar[:, k].sum() ** 2 / (Pbar[:, k] ** 2).sum())   # from Pbar (P per draw is 0 / 1)
         out[name] = dict(N=np.percentile(Nk, [5, 50, 95]), N_pe=Ppe[:, k].sum(),
                          neff=np.percentile(neff, [5, 50, 95]), neff_pe=Ppe[:, k].sum() ** 2 / (Ppe[:, k] ** 2).sum(),
                          scatter=np.sqrt((Pbar[:, k] * (1 - Pbar[:, k])).sum()),
-                         half=np.percentile((P[:, :, k] > 0.5).sum(1), [5, 50, 95]), half_pe=int((Ppe[:, k] > 0.5).sum()),
+                         half=int((Pbar[:, k] > 0.5).sum()), half_pe=int((Ppe[:, k] > 0.5).sum()),
                          top=sorted(zip(Pbar[:, k], Ppe[:, k], d['names']), reverse=True))
     return out, Pbar, Ppe
 
@@ -175,7 +184,8 @@ def write_tex(tables):
              '% NRw: expected number of events (sum of membership probabilities), median and 90% over draws;',
              '% NPe: the sum of membership probabilities of the PE posteriors (PE prior);',
              '% NeffRw, NeffPe: effective number of contributing events, (sum_i P_i)^2 / sum_i P_i^2 (per draw: median, 90%)',
-             '% NHalfRw, NHalfPe: number of events with membership probability P > 0.5 (per draw: median, 90%; user, 2026-12-01)']
+             '% NHalfRw, NHalfPe: number of events with draw-averaged membership probability P > 0.5 (user, 2026-12-01)',
+             '% regions: the m1 windows over all q (user, 2026-12-01); NRw per draw from one reweighted sample per event']
     for run, tab in tables.items():
         sfx = RUN_NAMES[run]
         for name, t in tab.items():
@@ -184,8 +194,7 @@ def write_tex(tables):
             nlo, nmed, nhi = t['neff']
             lines += [rf'\newcommand{{\rw{tex}NRw{sfx}}}{{{med:.0f}^{{+{hi - med:.0f}}}_{{-{med - lo:.0f}}}}}',
                       rf'\newcommand{{\rw{tex}NeffRw{sfx}}}{{{nmed:.0f}^{{+{nhi - nmed:.0f}}}_{{-{nmed - nlo:.0f}}}}}']
-            hlo, hmed, hhi = t['half']
-            lines.append(rf'\newcommand{{\rw{tex}NHalfRw{sfx}}}{{{hmed:.0f}^{{+{hhi - hmed:.0f}}}_{{-{hmed - hlo:.0f}}}}}')
+            lines.append(rf'\newcommand{{\rw{tex}NHalfRw{sfx}}}{{{t["half"]:d}}}')
             if sfx == 'Flex':
                 lines += [rf'\newcommand{{\rw{tex}NPe}}{{{t["N_pe"]:.0f}}}',
                           rf'\newcommand{{\rw{tex}NeffPe}}{{{t["neff_pe"]:.0f}}}',

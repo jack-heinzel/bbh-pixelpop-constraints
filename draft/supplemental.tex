@@ -33,6 +33,7 @@
 % Found from draft/ or from the repository root.
 \newcommand{\inputmacros}[1]{\IfFileExists{macros/#1.tex}{\input{macros/#1}}{\input{draft/macros/#1}}}
 \inputmacros{peak_fits}
+\inputmacros{peak_fits_wide}
 \inputmacros{joint_fits}
 \inputmacros{peak_pairs}
 \inputmacros{peak_excess}
@@ -151,16 +152,16 @@ We summarize the spin distribution by the mean and standard deviation of $\chief
 
 \subsection{Peak fits}
 
-We fit each posterior sample's density in a window around each feature, $m_1 \in [5, 15]$, $[15, 30]$, $[25, 40]$ and $[40, 100]\,\Msun$ for the \featTen, \featTwenty, \featThirtyFive and \featSixty $\Msun$ features, by minimizing the generalized Kullback--Leibler divergence $D(p \,\|\, f) = \sum a\,[p \ln(p/f) - p + f]$ over the window's cells of area $a$. Unlike least squares in $\ln p$, this weights cells by their probability. On $p(m_1 \mid q \in Q)$, with $Q = [0.8, 1]$ for the \featTen and \featThirtyFive $\Msun$ features and $[0.3, 0.65]$ for the \featTwenty and \featSixty $\Msun$ features, we fit a Gaussian plus a power law, $f(m_1) = A e^{-(m_1 - \mu)^2/2\sigma^2} + B(m_1/m_{\rm ref})^{-\alpha}$ (Table~I of the main text). Figure~\ref{fig: peak fits} compares these fits with the inferred distributions: they describe $p(m_1 \mid q \in Q)$ to within its posterior uncertainty across each window. On the windowed $p(m_1, q)$ over all mass ratios, we fit the joint model
+We fit each posterior sample's density in a window around each feature, $m_1 \in [5, 15]$, $[15, 30]$, $[25, 40]$ and $[40, 100]\,\Msun$ for the \featTen, \featTwenty, \featThirtyFive and \featSixty $\Msun$ features, by minimizing the generalized Kullback--Leibler divergence $D(p \,\|\, f) = \sum a\,[p \ln(p/f) - p + f]$ over the window's cells of area $a$. Unlike least squares in $\ln p$, this weights cells by their probability. On $p(m_1 \mid q \in Q)$, with $Q = [0.8, 1]$ for the \featTen and \featThirtyFive $\Msun$ features and $[0.3, 0.65]$ for the \featTwenty and \featSixty $\Msun$ features, we fit a Gaussian plus a power law, $f(m_1) = A e^{-(m_1 - \mu)^2/2\sigma^2} + B(m_1/m_{\rm ref})^{-\alpha}$ (Table~I of the main text). Figure~\ref{fig: peak fits} compares these fits with the inferred distributions: they describe $p(m_1 \mid q \in Q)$ to within its posterior uncertainty across each window. Widening every window by $\sim 25\%$ on each side (to $[4, 19]$, $[12, 36]$, $[20, 50]$ and $[32, 130]\,\Msun$) moves no location by more than $0.5\,\Msun$: $\mu = \peakWideTenMuFlex$, $\peakWideTwentyMuFlex$, $\peakWideThirtyFiveMuFlex$ and $\peakWideSixtyMuFlex\,\Msun$. The widths grow slightly, most for the \featThirtyFive $\Msun$ feature, $\sigma = \peakWideThirtyFiveSigmaFlex\,\Msun$ against $\peakThirtyFiveSigmaFlex\,\Msun$, as the wider window takes in more of its gradual low-mass rise, which a falling power law cannot follow; the widths are therefore defined only up to the choice of window. On the windowed $p(m_1, q)$ over all mass ratios, we fit the joint model
 \begin{equation}
-    f(m_1, q) = A\, \mathcal{N}(m_1; \mu, \sigma)\, \mathcal{T}(q; \mu_q, \sigma_q) + B \Big(\frac{m_1}{m_{\rm ref}}\Big)^{-\alpha} \mathcal{T}(q; \mu_q', \sigma_q'),
+    f(m_1, q) = A\, \mathcal{N}(m_1; \mu, \sigma)\, \mathcal{TN}(q; \mu_q, \sigma_q) + B \Big(\frac{m_1}{m_{\rm ref}}\Big)^{-\alpha} \mathcal{TN}(q; \mu_q', \sigma_q'),
 \end{equation}
-where $\mathcal{T}$ is a Gaussian truncated to $[3\,\Msun/m_1, 1]$ and normalized at each $m_1$. The mean mass ratio of a feature, $\langle q \rangle$, is the mean of $\mathcal{T}(q; \mu_q, \sigma_q)$. Samples whose fit puts $\mu$ or $\sigma$ on a bound have no peak in the window and are excluded, so the reported parameters are conditional on a peak. Table~\ref{tab: fits} compares the two fits for both spin models, and Table~\ref{tab: peaks gauss} gives Table~I of the main text for the \gaussianspins model.
+where $\mathcal{TN}$ is a Gaussian truncated to $[3\,\Msun/m_1, 1]$ and normalized at each $m_1$. The mean mass ratio of a feature, $\langle q \rangle$, is the mean of $\mathcal{TN}(q; \mu_q, \sigma_q)$. Samples whose fit puts $\mu$ or $\sigma$ on a bound have no peak in the window and are excluded, so the reported parameters are conditional on a peak. Table~\ref{tab: fits} compares the two fits for both spin models, and Table~\ref{tab: peaks gauss} gives Table~I of the main text for the \gaussianspins model.
 
 \begin{figure*}
     \centering
     \includegraphics[width=0.8\linewidth]{draft/plots/peak_fits_flexible.pdf}
-    \caption{\red{Gaussian plus power-law fits to the primary mass distribution in each feature's mass ratio range, for the \flexiblespins model. Blue: $p(m_1 \mid q \in Q)$ (median and 90\%); red: the fit (90\%), with its Gaussian (dashed) and power-law (dotted) parts, evaluated per posterior sample; grey: the fit window. Lower panels: the residual $\ln(p_{\rm fit}/p)$ per sample (median and 90\%). The \gaussianspins model gives the same picture.}}
+    \caption{\red{Gaussian plus power-law fits to the primary mass distribution in each feature's mass ratio range, for the \flexiblespins model. Blue: $p(m_1 \mid q \in Q)$ (median and 90\%); red: the fit (median and 90\%), evaluated per posterior sample, in the fit window (dark grey); red dashed: the 90\% of the fit in a window wider by $\sim 25\%$ on each side (light grey). Lower panels: the residual $\ln(p/p_{\rm fit})$ per posterior sample (median and 90\%), and its 90\% for the wider window (black dashed). The \gaussianspins model gives the same picture.}}
     \label{fig: peak fits}
 \end{figure*}
 
@@ -246,47 +247,26 @@ Unlike the chord excess, these do not depend on where a window's ends fall and a
     \end{ruledtabular}
 \end{table}
 
-\subsection{Mass bookkeeping}
-
-For Fig.~3 of the main text, we draw, for each posterior sample with both peaks of a pair, binaries from the lower peak's joint fit ($m_1 \sim \mathcal{N}(\mu, \sigma)$ above $3\,\Msun$, then $q \sim \mathcal{T}(q; \mu_q, \sigma_q)$), and compute their remnant masses $M_{\rm f}$ with the non-spinning numerical-relativity fit of Ref.~\cite{Jimenez-Forteza:2016oae}, $M_{\rm f}/M \approx 0.95$. The 2G+1G prediction pairs each remnant with a component of another lower-peak binary, drawn from $[p(m_1) + p(m_2)]/2$. We compare the means $\langle m_1 \rangle$ and $\langle m_2 \rangle$ of these binaries with those drawn in the same way from the higher peak's fit, and quote $P(\langle m_1 \rangle_{\rm hi} > \langle M_{\rm f} \rangle_{\rm lo})$ over posterior samples. As a further check, the mean mass ratio of the higher peak, $\langle q \rangle_{\rm hi}$, should equal $\langle m_{\rm lo}/m_{\rm hi} \rangle$ for $m_{\rm lo}$ and $m_{\rm hi}$ drawn independently from the two peaks' fits in $m_1$. Their ratio is $\pairTenTwentyQRatioFlex$ for the \featTen--\featTwenty $\Msun$ pair and $\pairThirtyFiveSixtyQRatioFlex$ for the \featThirtyFive--\featSixty $\Msun$ pair (\flexiblespins; \gaussianspins: $\pairTenTwentyQRatioGauss$ and $\pairThirtyFiveSixtyQRatioGauss$), consistent with one (Fig.~\ref{fig: q consistency}).
-
-\begin{figure}
-    \centering
-    \includegraphics[width=\linewidth]{draft/plots/compare_gwtc5_field_vs_gauss_k100_peak_pairs_q.pdf}
-    \includegraphics[width=\linewidth]{draft/plots/compare_gwtc5_field_vs_gauss_k100_peak_pairs_q_ratio.pdf}
-    \caption{\red{Mass ratio consistency of the peak pairs, \featTen--\featTwenty (left) and \featThirtyFive--\featSixty $\Msun$ (right), for the \flexiblespins (blue) and \gaussianspins (red) models. Top: per posterior sample, the measured mean mass ratio of the higher peak, $\langle q \rangle_{\rm hi}$, against $\langle m_{\rm lo}/m_{\rm hi}\rangle$ predicted from the fitted peaks in $m_1$; crosses: medians; dashed: equality. Bottom: their ratio, which is one if the secondaries of the unequal-mass feature are drawn from the lower peak.}}
-    \label{fig: q consistency}
-\end{figure}
-
-\subsection{Events in each feature}
+\subsection{Events in each mass range}
 \label{sm: reweight}
 
-\red{To see which events inform each feature, we reweight every event's \ac{PE} samples to the population. For each posterior sample $\Lambda_n$, \ac{PE} sample $j$ of event $i$ gets the weight $w_{nij} \propto p(\theta_{ij} \mid \Lambda_n)/\pi_i(\theta_{ij})$, normalized so that $\sum_j w_{nij} = 1$. Normalizing within each posterior sample divides out the event's own evidence, so the average over posterior samples is the leave-one-out population-informed posterior of event $i$, which does not use its data twice \todo{cite Galaudage+ 2020, Moore \& Gerosa 2021}. We define each feature by a region of the mass plane, $m_1 \in [8, 12]$ and $[30, 40]\,\Msun$ with $q \in [0.8, 1]$, and $m_1 \in [15, 30]$ and $[45, 75]\,\Msun$ with $q \in [0.3, 0.65]$, as in Fig.~2 of the main text. The probability that event $i$ belongs to feature $k$ is the fraction of its reweighted posterior inside the region, $P_{nik} = \sum_j w_{nij}\, \mathbb{1}[\theta_{ij} \in k]$, for each posterior sample. We report two counts (Table~\ref{tab: reweight}): the expected number of events in the feature, $N_k = \sum_i P_{nik}$, and the number of events more likely inside the region than outside it, $N_k(P > 0.5)$, each as the median and 90\% interval over posterior samples. The first counts every event in proportion to its probability; the second counts only events that are confidently placed, and is smaller where many events straddle the region's edges.}
-
-\red{Reweighting moves near-equal-mass events up to $q \sim 1$, which the \ac{PE} prior spreads toward low $q$, so the \featTen and \featThirtyFive $\Msun$ features gain many events (Fig.~\ref{fig: rw shift}). The \featTwenty $\Msun$ feature holds $\rwTwentyNRwFlex$ events' worth, with $\rwTwentyNHalfRwFlex$ events more likely in than out. The \featSixty $\Msun$ feature holds $\rwSixtyNRwFlex$ events' worth but only $\rwSixtyNHalfRwFlex$ with $P > 0.5$: its events lie in the mass window but straddle the $q = 0.65$ edge. The \gaussianspins model gives the same counts to within one or two events, except for the expected count at the \featTen $\Msun$ feature, whose lower tail differs.}
+\red{To count the events behind each feature, we reweight every event's \ac{PE} samples to the population. For each posterior sample $\Lambda_n$, \ac{PE} sample $j$ of event $i$ gets the weight $w_{nij} \propto p(\theta_{ij} \mid \Lambda_n)/\pi_i(\theta_{ij})$, normalized so that $\sum_j w_{nij} = 1$. Normalizing within each posterior sample divides out the event's own evidence, so the average over posterior samples, $\bar{w}_{ij}$, is the leave-one-out population-informed posterior of event $i$, which does not use its data twice \todo{cite Galaudage+ 2020, Moore \& Gerosa 2021}. We count events by primary mass alone, over all mass ratios: in $m_1 \in [8, 12]$, $[15, 30]$, $[30, 40]$ and $[45, 75]\,\Msun$, around the \featTen, \featTwenty, \featThirtyFive and \featSixty $\Msun$ features. The probability that event $i$ lies in range $k$ is $P_{ik} = \sum_j \bar{w}_{ij}\, \mathbb{1}[m_{1, ij} \in k]$. Table~\ref{tab: reweight} gives the number of events in each range, $N_k$ (for each posterior sample, from one population-reweighted sample per event; median and 90\%), and the number of events more likely inside the range than outside it, $N_k(P > 0.5)$. These count every binary in the range, at any mass ratio, so they include the near-equal-mass binaries at \featTwenty\ and \featSixty\ $\Msun$ and the unequal-mass ones at \featTen\ and \featThirtyFive\ $\Msun$, as well as the continuum under each feature.}
 
 \begin{table}
-    \caption{\red{Events in each feature region: the expected number $N = \sum_i P_{ik}$ and the number of events with membership probability $P_{ik} > 0.5$, from the population-reweighted posteriors (median and 90\% interval over posterior samples) and from the \ac{PE} posteriors (with the \ac{PE} prior).}}
+    \caption{\red{Number of events in each primary-mass range, over all mass ratios: $N$, from the population-reweighted posteriors (median and 90\% interval over posterior samples) and, for comparison, the sum of the membership probabilities under the \ac{PE} posteriors (with the \ac{PE} prior); and $N(P > 0.5)$, the number of events whose posterior probability of lying in the range exceeds one half.}}
     \label{tab: reweight}
     \begin{ruledtabular}
     \begin{tabular}{lcccccc}
         & \multicolumn{2}{c}{\flexiblespins} & \multicolumn{2}{c}{\gaussianspins} & \multicolumn{2}{c}{\ac{PE}} \\
-        Feature [$\Msun$] & $N$ & $N(P > 0.5)$ & $N$ & $N(P > 0.5)$ & $N$ & $N(P > 0.5)$ \\
+        $m_1$ range [$\Msun$] & $N$ & $N(P > 0.5)$ & $N$ & $N(P > 0.5)$ & $N$ & $N(P > 0.5)$ \\
         \hline
-        \featTen & $\rwTenNRwFlex$ & $\rwTenNHalfRwFlex$ & $\rwTenNRwGauss$ & $\rwTenNHalfRwGauss$ & $\rwTenNPe$ & $\rwTenNHalfPe$ \\
-        \featTwenty & $\rwTwentyNRwFlex$ & $\rwTwentyNHalfRwFlex$ & $\rwTwentyNRwGauss$ & $\rwTwentyNHalfRwGauss$ & $\rwTwentyNPe$ & $\rwTwentyNHalfPe$ \\
-        \featThirtyFive & $\rwThirtyFiveNRwFlex$ & $\rwThirtyFiveNHalfRwFlex$ & $\rwThirtyFiveNRwGauss$ & $\rwThirtyFiveNHalfRwGauss$ & $\rwThirtyFiveNPe$ & $\rwThirtyFiveNHalfPe$ \\
-        \featSixty & $\rwSixtyNRwFlex$ & $\rwSixtyNHalfRwFlex$ & $\rwSixtyNRwGauss$ & $\rwSixtyNHalfRwGauss$ & $\rwSixtyNPe$ & $\rwSixtyNHalfPe$ \\
+        $[8, 12]$ & $\rwTenNRwFlex$ & $\rwTenNHalfRwFlex$ & $\rwTenNRwGauss$ & $\rwTenNHalfRwGauss$ & $\rwTenNPe$ & $\rwTenNHalfPe$ \\
+        $[15, 30]$ & $\rwTwentyNRwFlex$ & $\rwTwentyNHalfRwFlex$ & $\rwTwentyNRwGauss$ & $\rwTwentyNHalfRwGauss$ & $\rwTwentyNPe$ & $\rwTwentyNHalfPe$ \\
+        $[30, 40]$ & $\rwThirtyFiveNRwFlex$ & $\rwThirtyFiveNHalfRwFlex$ & $\rwThirtyFiveNRwGauss$ & $\rwThirtyFiveNHalfRwGauss$ & $\rwThirtyFiveNPe$ & $\rwThirtyFiveNHalfPe$ \\
+        $[45, 75]$ & $\rwSixtyNRwFlex$ & $\rwSixtyNHalfRwFlex$ & $\rwSixtyNRwGauss$ & $\rwSixtyNHalfRwGauss$ & $\rwSixtyNPe$ & $\rwSixtyNHalfPe$ \\
     \end{tabular}
     \end{ruledtabular}
 \end{table}
-
-\begin{figure*}
-    \centering
-    \includegraphics[width=\linewidth]{draft/plots/reweighted_vs_pe.pdf}
-    \caption{\red{Median of each event's \ac{PE} posterior (open) and population-reweighted posterior (filled; \flexiblespins model), joined by a line, in $(m_1, q)$ (left) and $(\chieff, \chip)$ (right). Colour: the feature in which the event is most likely to lie, with opacity growing with its membership probability; grey: $P_{ik} < 0.1$ for every feature. Dashed boxes: the feature regions.}}
-    \label{fig: rw shift}
-\end{figure*}
 
 \section{The spin distribution}
 \label{sm: spins}
@@ -304,7 +284,7 @@ the expectation in Table~II of the main text. A secondary spin of $0.1$--$0.2$ r
 \begin{figure*}
     \centering
     \includegraphics[height=0.9\textheight]{draft/plots/spin_regions_flexible_T.pdf}
-    \caption{\red{The joint spin distribution $p(\chieff, \chip \mid m_1, q)$ for the \flexiblespins model, in each primary mass region (rows) and mass ratio range (columns); the first row and column are over all $m_1$ and all $q$. Each block: the posterior median density (colour), with slices at fixed $\chip$ (top) and fixed $\chieff$ (right), median and 90\%, marked on the heatmap by dashed lines. The corner of each block gives the probability of the mass ratio range given the mass region.}}
+    \caption{\red{The joint spin distribution $p(\chieff, \chip \mid m_1, q)$ for the \flexiblespins model, in each primary mass region (rows) and mass ratio range (columns); the first row and column are over all $m_1$ and all $q$. Each block: the posterior median density (colour), with slices at fixed $\chip$ (top) and fixed $\chieff$ (right), median and 90\%, on the colour scale's logarithmic axis, marked on the heatmap by dashed lines. Above each block, the probability of its region: $P(M)$ of the primary-mass range $M$, $P(Q)$ of the mass ratio range $Q$, and $P(Q \mid M)$ (median and 90\%).}}
     \label{fig: regions flexible}
 \end{figure*}
 
@@ -315,7 +295,7 @@ the expectation in Table~II of the main text. A secondary spin of $0.1$--$0.2$ r
     \label{fig: regions gaussian}
 \end{figure*}
 
-\red{Few events constrain $\chip$ beyond what $\chieff$ already implies: in \ac{GWTC-5}, $\sim 80\%$ of binaries have component-spin posteriors described by $\chieff$ alone~\cite{Plunkett:2026aiq}. To see whether the low $\mu_{\chip}$ of the \featTwenty $\Msun$ feature is set by the data or by the model, we compare, for its ten most probable members (Fig.~\ref{fig: chip members}), and for the three most probable members of every feature (Fig.~\ref{fig: chip events}), the \ac{PE} and population-reweighted $\chip$ posteriors with the prior on $\chip$ conditioned on each event's $(\chieff, q)$ posterior (isotropic spins with magnitudes uniform on $[0, 1]$). This conditional prior is what the $\chip$ posterior would be if the data said nothing beyond $\chieff$. Of the ten members of the \featTwenty $\Msun$ feature, three have \ac{PE} posteriors that clearly depart from their conditional prior: GW190412\_053044, GW231114\_043211 and GW240930\_035959, all toward smaller $\chip$ and below the $\chip$ of a second-generation primary at their $(\chieff, q)$. GW190412 carries 1.15 bits in $\chip$~\cite{Plunkett:2026aiq}, an implied primary spin of $\approx 0.3$. The others follow their conditional priors, and the population pulls their reweighted posteriors toward $\chip \approx 0.3$--$0.4$. The less probable member GW241011 (membership $P = 0.67$) is the exception, with $\chip \approx 0.4$ at $\chieff \approx 0.5$ and $q \approx 0.3$, an implied primary spin of $\approx 0.76$, as expected of a second-generation primary. Reweighting changes the informative events little, so the low $\mu_{\chip}$ of the \featTwenty $\Msun$ feature is not produced by the population model, but it rests on a few events. Nor does the smoothness of the spin field force it: under the empirical-Bayes prior, the difference in $\mu_{\chip}$ between the \featTwenty $\Msun$ feature and the \featThirtyFive $\Msun$ peak exceeds $0.24$ in magnitude, the rise a purely second-generation population would need, in $\spinJumpPFlex\%$ of draws for the \flexiblespins model.}
+\red{Few events constrain $\chip$ beyond what $\chieff$ already implies: in \ac{GWTC-5}, $\sim 80\%$ of binaries have component-spin posteriors described by $\chieff$ alone~\cite{Plunkett:2026aiq}. To see whether the low $\mu_{\chip}$ of the \featTwenty $\Msun$ feature is set by the data or by the model, we compare, for the ten events most probably in its region ($m_1 \in [15, 30]\,\Msun$, $q \in [0.3, 0.65]$; Fig.~\ref{fig: chip members}), and for the three most probable members of each feature's region of Fig.~2 of the main text (Fig.~\ref{fig: chip events}), the \ac{PE} and population-reweighted $\chip$ posteriors with the prior on $\chip$ conditioned on each event's $(\chieff, q)$ posterior (isotropic spins with magnitudes uniform on $[0, 1]$). This conditional prior is what the $\chip$ posterior would be if the data said nothing beyond $\chieff$. Of the ten members of the \featTwenty $\Msun$ feature, three have \ac{PE} posteriors that clearly depart from their conditional prior: GW190412\_053044, GW231114\_043211 and GW240930\_035959, all toward smaller $\chip$ and below the $\chip$ of a second-generation primary at their $(\chieff, q)$. GW190412 carries 1.15 bits in $\chip$~\cite{Plunkett:2026aiq}, an implied primary spin of $\approx 0.3$. The others follow their conditional priors, and the population pulls their reweighted posteriors toward $\chip \approx 0.3$--$0.4$. The less probable member GW241011 (membership $P = 0.67$) is the exception, with $\chip \approx 0.4$ at $\chieff \approx 0.5$ and $q \approx 0.3$, an implied primary spin of $\approx 0.76$, as expected of a second-generation primary. Reweighting changes the informative events little, so the low $\mu_{\chip}$ of the \featTwenty $\Msun$ feature is not produced by the population model, but it rests on a few events. Nor does the smoothness of the spin field force it: under the empirical-Bayes prior, the difference in $\mu_{\chip}$ between the \featTwenty $\Msun$ feature and the \featThirtyFive $\Msun$ peak exceeds $0.24$ in magnitude, the rise a purely second-generation population would need, in $\spinJumpPFlex\%$ of draws for the \flexiblespins model.}
 
 \begin{figure*}
     \centering
@@ -403,7 +383,7 @@ The Monte Carlo estimates of $\hat{\mathcal{L}}_i$ and $\hat{\xi}$ make the like
 \begin{figure*}
     \centering
     \includegraphics[width=\linewidth]{draft/plots/likelihood_cuts_compare.pdf}
-    \caption{\red{The baseline inference (no variance cut; median and 90\%) against soft cuts on the variance of the log-likelihood estimate, $\sigma^2_{\ln\mathcal{L}} < 4$ and $< 1$ (90\%), for the \flexiblespins (top) and \gaussianspins (bottom) models: the primary mass distribution at $0.3 < q < 0.65$ (left), and the width of $\chieff$ averaged over mass ratio (middle) and over primary mass (right), for $|\chieff| < 0.8$.}}
+    \caption{\red{The baseline inference (no variance cut; median and 90\%) against soft cuts on the variance of the log-likelihood estimate, $\sigma^2_{\ln\mathcal{L}} < 4$ and $< 1$ (90\%), for the \flexiblespins (top) and \gaussianspins (bottom) models: the primary mass distribution at $0.8 < q < 1$ and $0.3 < q < 0.65$ (left two columns), and the width of $\chieff$ averaged over mass ratio and over primary mass (right two columns), for $|\chieff| < 0.8$.}}
     \label{fig: cuts}
 \end{figure*}
 

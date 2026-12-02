@@ -879,6 +879,112 @@ def spin_region_figure(R, m_regions=REGION_M[:4], q_regions=REGION_Q[::-1], titl
     return fig
 
 
+
+def spin_region_figure_paper(R, m_regions, q_regions=REGION_Q[::-1], s=0.78, r=0.5, width=6.5):
+    """Paper (SM) version of spin_region_figure, transposed (user, 2026-12-01): drawn at its printed size (``width``
+    inches, fonts as the page), rows over m1 (all m1 first), columns over q (all q first); square heatmaps of side
+    ``s`` inches with slice panels of depth r * s (top: along chi_eff at fixed chi_p; right: along chi_p at fixed
+    chi_eff), no tick labels on the slices (they share the colour scale); the probability of each block's region as
+    a small title above it (none for the whole population); a dashed line under the column headers and dashed lines
+    around the totals; one legend above."""
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LogNorm
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    import plot_style
+    dens = R.P / (de * dp)
+    idx = {reg: i for i, reg in enumerate(R.regions)}
+    rows = [M_ALL] + list(m_regions)
+    cols = [Q_ALL] + list(q_regions)
+    med = {(mr, qr): np.nanmedian(dens[:, idx[(mr, qr)]], 0) for mr in rows for qr in cols}
+    vmax = max(np.nanmax(m) for m in med.values()); vmin = REGION_DENSITY_MIN
+    inbin = lambda edges, v: int(np.clip(np.searchsorted(edges, v, side='right') - 1, 0, len(edges) - 2))
+    ip = [inbin(p_edges, v) for v in REGION_CHI_P_SLICES]
+    ie = [inbin(e_edges, v) for v in REGION_CHI_EFF_SLICES]
+    g2 = lambda x: f'{x:.2g}'
+    pm = lambda x: (lambda lo, md, hi: rf'${g2(md)}^{{+{g2(hi - md)}}}_{{-{g2(md - lo)}}}$')(*np.percentile(x, [5, 50, 95]))
+    q5 = lambda x: np.nanpercentile(x, [5, 50, 95], axis=0)
+    step = lambda y: np.repeat(y, 2)
+    cs = ('C0', 'C3')
+    m_title = lambda mr: r'all $m_1$' if mr == M_ALL else rf'$m_1 \in [{mr[0]:g}, {mr[1]:g}]\,\textrm{{M}}_\odot$'
+    q_title = lambda qr: r'all $q$' if qr == Q_ALL else rf'$q \in [{qr[0]:g}, {qr[1]:g}]$'
+    # geometry [in]
+    gap, t = 0.03, 0.2                       # heatmap-slice gap; title band above each block
+    bw, bh = s * (1 + r) + gap, s * (1 + r) + gap + t
+    hx, hy = 0.16, 0.06                      # between blocks
+    ex0 = 0.12                               # extra gap after the totals row and column (dashed lines)
+    L, Rm, B, T = 0.62, 0.55, 0.36, 0.52     # margins: row titles + ticks, colour bar, x labels, legend + headers
+    nr, nc = len(rows), len(cols)
+    W = L + nc * bw + (nc - 1) * hx + ex0 + Rm
+    H = B + nr * bh + (nr - 1) * hy + ex0 + T
+    fig = plt.figure(figsize=(W, H))
+    box = lambda x, y, w, h: fig.add_axes([x / W, y / H, w / W, h / H])
+    ex, px = np.repeat(e_edges, 2)[1:-1], np.repeat(p_edges, 2)[1:-1]
+    for a, mr in enumerate(rows):
+        y0 = B + (nr - 1 - a) * (bh + hy) + (ex0 if a == 0 else 0.)   # bottom of this row's blocks
+        for b, qr in enumerate(cols):
+            x0 = L + b * (bw + hx) + (ex0 if b > 0 else 0.)
+            ax_m = box(x0, y0, s, s)
+            ax_t = box(x0, y0 + s + gap, s, r * s)
+            ax_r = box(x0 + s + gap, y0, r * s, s)
+            i = idx[(mr, qr)]
+            img = np.where(med[(mr, qr)] > 0, med[(mr, qr)], np.nan)
+            pcm = ax_m.pcolormesh(e_edges, p_edges, img.T, norm=LogNorm(vmin=vmin, vmax=vmax), cmap='inferno',
+                                  shading='flat', rasterized=True)
+            ax_m.set_xlim(*REGION_CHI_EFF_RANGE); ax_m.set_ylim(0, 1)
+            for j, c in zip(ip, cs):
+                ax_m.axhline(p_c[j], color=c, lw=0.6, ls='--')
+                lo, md, hi = q5(dens[:, i, :, j])
+                ax_t.fill_between(ex, np.maximum(step(lo), vmin * 1e-3), step(hi), color=c, alpha=0.3, lw=0)
+                ax_t.plot(ex, step(md), color=c, lw=0.8)
+            for j, c in zip(ie, cs):
+                ax_m.axvline(e_c[j], color=c, lw=0.6, ls='--')
+                lo, md, hi = q5(dens[:, i, j, :])
+                ax_r.fill_betweenx(px, np.maximum(step(lo), vmin * 1e-3), step(hi), color=c, alpha=0.3, lw=0)
+                ax_r.plot(step(md), px, color=c, lw=0.8)
+            ax_t.set_yscale('log'); ax_t.set_ylim(vmin, vmax * 3); ax_t.set_xlim(*REGION_CHI_EFF_RANGE)
+            ax_r.set_xscale('log'); ax_r.set_xlim(vmin, vmax * 3); ax_r.set_ylim(0, 1)
+            for ax in (ax_t, ax_r):
+                ax.tick_params(which='both', labelbottom=False, labelleft=False, length=1.5)
+                ax.grid(True, which='major', color='0.85', lw=0.4); ax.set_axisbelow(True)
+            ax_m.set_xticks((-0.5, 0, 0.5)); ax_m.set_yticks((0, 0.5, 1))
+            ax_m.tick_params(direction='out', length=2, labelbottom=a == nr - 1, labelleft=b == 0)
+            if a == nr - 1:
+                ax_m.set_xticklabels(['$-0.5$', '$0$', '$0.5$']); ax_m.set_xlabel(r'$\chi_\mathrm{eff}$', labelpad=1)
+            if b == 0:
+                ax_m.set_yticklabels(['$0$', '$0.5$', '$1$']); ax_m.set_ylabel(r'$\chi_\mathrm{p}$', labelpad=1)
+            # the region's probability as a small title above the block (none for the whole population)
+            if mr == M_ALL and qr == Q_ALL:
+                txt = None
+            elif qr == Q_ALL:
+                txt = r'$P(M) = $' + pm(R.share[:, i])
+            elif mr == M_ALL:
+                txt = r'$P(Q) = $' + pm(R.share[:, i])
+            else:
+                txt = r'$P(Q \mid M) = $' + pm(R.share[:, i] / R.share[:, idx[(mr, Q_ALL)]])
+            if txt:
+                fig.text((x0 + bw / 2) / W, (y0 + bh - 0.02) / H, txt, ha='center', va='top', fontsize=6.5)
+        fig.text(0.12 / W, (y0 + (bh - t) / 2) / H, m_title(mr), rotation=90, ha='center', va='center', fontsize=8)
+    ytop = B + nr * bh + (nr - 1) * hy + ex0
+    for b, qr in enumerate(cols):                         # column headers, then a dashed line under them
+        fig.text((L + b * (bw + hx) + (ex0 if b > 0 else 0.) + bw / 2) / W, (ytop + 0.1) / H, q_title(qr), ha='center', va='bottom', fontsize=8)
+    dash = dict(transform=fig.transFigure, color='0.4', lw=0.7, ls='--')
+    fig.add_artist(Line2D([L / W, (W - Rm) / W], [(ytop + 0.05) / H] * 2, **dash))
+    xv = (L + bw + (hx + ex0) / 2) / W                    # around the totals (first row and column)
+    yh = (B + (nr - 1) * (bh + hy) + (ex0 - hy) / 2 + hy) / H
+    fig.add_artist(Line2D([xv, xv], [B / H, (ytop + 0.05) / H], **dash))
+    fig.add_artist(Line2D([L / W, (W - Rm) / W], [yh, yh], **dash))
+    cax = box(W - Rm + 0.12, B + 0.2 * (ytop - B), 0.08, 0.6 * (ytop - B))
+    cb = fig.colorbar(pcm, cax=cax); cb.set_label(r'$p(\chi_\mathrm{eff}, \chi_\mathrm{p} \mid m_1, q)$', labelpad=2)
+    cb.ax.tick_params(length=2)
+    band = lambda c: (Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=0.8))
+    fig.legend([band(c) for c in cs] * 2,
+               [rf'top: $\chi_\mathrm{{p}} = {v:g}$' for v in REGION_CHI_P_SLICES]
+               + [rf'right: $\chi_\mathrm{{eff}} = {v:g}$' for v in REGION_CHI_EFF_SLICES],
+               loc='upper center', ncol=4, bbox_to_anchor=(0.5, 1.0), frameon=False, fontsize=7,
+               handlelength=1.4, columnspacing=1.2)
+    return fig
+
 if __name__ == '__main__':
     # python notebooks/analysis.py <run> [<chain> ...]: rebuild and cache the spin quantities of all (or the given)
     # chains. Pin it first (taskset, single-thread XLA flags; see build_run_nb.py), or run it on a GPU.
