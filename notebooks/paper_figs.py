@@ -119,9 +119,16 @@ def mass_figure(r, mode=False, hpd=None, joint=False, only90=False):
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(ONE_COL, 3.9), sharex=True)
     pc = mass_panels(fig, a1, a2, r, mode, hpd, joint, only90)
     fig.legend(*band_legend(), loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), **LEG)
-    cb = fig.colorbar(pc, cax=a2.inset_axes([1.02, 0, 0.03, 1]))
-    cb.set_label(r'$p(m_1, q)\,[\textrm{M}_\odot^{-1}]$' if joint else r'$p(q \mid m_1)$')
-    cb.ax.tick_params(direction='out')
+    # colour bar over the excluded m2 < MIN_M corner (lower left) on a rounded white box (user, 2026-12-02)
+    from matplotlib.patches import FancyBboxPatch
+    a2.add_patch(FancyBboxPatch((0.035, 0.035), 0.40, 0.25, boxstyle='round,pad=0.008,rounding_size=0.02',
+                                transform=a2.transAxes, facecolor='w', edgecolor='k', lw=0.5, zorder=4.5))
+    cb = fig.colorbar(pc, cax=a2.inset_axes([0.065, 0.07, 0.34, 0.045]), orientation='horizontal')
+    if joint:
+        cb.set_ticks([1e-4, 1e-3, 1e-2, 1e-1], labels=['$-4$', '$-3$', '$-2$', '$-1$']); cb.ax.minorticks_off()
+    cb.ax.tick_params(direction='out', labelsize=6, pad=1, length=2)
+    cb.ax.xaxis.set_ticks_position('top'); cb.ax.xaxis.set_label_position('top')
+    cb.set_label(r'$\log_{10} p(m_1, q)\,[\textrm{M}_\odot^{-1}]$' if joint else r'$p(q \mid m_1)$', fontsize=6.5, labelpad=4)
     fig.tight_layout(rect=(0, 0, 1, 0.955)); fig.subplots_adjust(hspace=0.05)
     return fig
 
@@ -224,11 +231,11 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False, only90=False)
     dark = lambda ls: Line2D([], [], color='k', lw=0.7, ls=ls)
     if hpd:
         h = rf'{100 * hpd:g}\% HPD of $p(q \mid m_1)$'
-        a2.legend([dark('-'), dark(':')], [h + r', in $\geq 50\%$ of draws', h + r', in $\geq 5\%$'], loc='lower left',
+        a2.legend([dark('-'), dark(':')], [h + r', in $\geq 50\%$ of draws', h + r', in $\geq 5\%$'], loc='lower right',
                   **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
     else:
         stat = r'mode of $q$' if mode else r'$\langle q \rangle$'
-        a2.legend([dark(ls) for ls in styles], [stat + r', 90\%', stat + r', 99\%'][:len(styles)], loc='lower left',
+        a2.legend([dark(ls) for ls in styles], [stat + r', 90\%', stat + r', 99\%'][:len(styles)], loc='lower right',
                   **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
     for ax in (a1, a2):
         m1_axis(ax, ax is a2)
