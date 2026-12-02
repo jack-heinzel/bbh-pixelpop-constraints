@@ -114,10 +114,10 @@ def hpd_membership(pq, frac):
     return out
 
 
-def mass_figure(r, mode=False, hpd=None, joint=False):
+def mass_figure(r, mode=False, hpd=None, joint=False, only90=False):
     """Fig. 1 (see mass_panels), one column."""
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(ONE_COL, 3.9), sharex=True)
-    pc = mass_panels(fig, a1, a2, r, mode, hpd, joint)
+    pc = mass_panels(fig, a1, a2, r, mode, hpd, joint, only90)
     fig.legend(*band_legend(), loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), **LEG)
     cb = fig.colorbar(pc, cax=a2.inset_axes([1.02, 0, 0.03, 1]))
     cb.set_label(r'$p(m_1, q)\,[\textrm{M}_\odot^{-1}]$' if joint else r'$p(q \mid m_1)$')
@@ -171,7 +171,7 @@ def mass_figure_alt(r, kind='qmean'):
     return fig
 
 
-def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False):
+def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False, only90=False):
     """Fig. 1: p(m1) for all q and each q range (top) and p(q | m1) (bottom), one column. ``mode`` (user,
     2026-10-30): the intervals over draws of the mode of p(q | m1) instead of <q>; the mode
     ignores the tails that broaden where the data run out, which pull <q> towards the middle of the window.
@@ -210,7 +210,7 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False):
                            vmax=np.nanpercentile(img[vis], 99.5))
     m = np.geomspace(m_edges[0], m_edges[-1], 2000)
     a2.fill_between(m, 0., np.minimum(A.MIN_M / m, 1.), color=EXCLUDED_GREY, lw=0, zorder=1.5)
-    styles = ('-', ':')                                  # 90% solid, 99% dotted (user, 2026-10-30)
+    styles = ('-', ':')[:1 if only90 else 2]             # 90% solid, 99% dotted (user, 2026-10-30); only90: 90% only
     if hpd:
         qq = np.concatenate([[0.], A.q_c, [1.]])                     # to the q = 0, 1 edges: the set can reach them
         P = np.concatenate([P_in[:, :1], P_in, P_in[:, -1:]], 1)
@@ -228,7 +228,7 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False):
                   **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
     else:
         stat = r'mode of $q$' if mode else r'$\langle q \rangle$'
-        a2.legend([dark(ls) for ls in styles], [stat + r', 90\%', stat + r', 99\%'], loc='lower left',
+        a2.legend([dark(ls) for ls in styles], [stat + r', 90\%', stat + r', 99\%'][:len(styles)], loc='lower left',
                   **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
     for ax in (a1, a2):
         m1_axis(ax, ax is a2)
@@ -1476,6 +1476,7 @@ def main():
         plot_style.save(mass_figure(R['ppc_gwtc5_k100_gauss'], mode=True), 'mass_ratio_m1_mode_gaussian')
     if args.what in ('massalt', 'all'):
         plot_style.save(mass_figure(R['ppc_gwtc5_k10'], joint=True), 'mass_ratio_m1_joint')
+        plot_style.save(mass_figure(R['ppc_gwtc5_k10'], joint=True, mode=True, only90=True), 'mass_ratio_m1_joint_mode')
         for kind in ('qmean', 'qfrac'):
             plot_style.save(mass_figure_alt(R['ppc_gwtc5_k10'], kind), f'mass_ratio_m1_{kind}')
     if args.what in ('spin', 'all'):
