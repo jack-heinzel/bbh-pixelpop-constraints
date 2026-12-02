@@ -216,10 +216,7 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
         ax.set_ylim(np.nanmin(lo[lo > 0]) / 2, hi.max() * 2)
         if wide is not None:
             ax.axvspan(*wp, color='0.96', zorder=-1); ar.axvspan(*wp, color='0.96', zorder=-1)
-        # zoom on the peak (user, 2026-12-01): 1.6 x the residual's 90% at the bin nearest the median mu
-        mu_m, sg_m = np.nanmedian(fits[name][:, 1]), np.nanmedian(fits[name][:, 2])
-        jpk = int(np.argmin(np.abs(A.m_c[w] - mu_m)))                              # the bin at the peak
-        lim = 1.6 * max(abs(rlo[jpk]), abs(rhi[jpk]))                             # away from it, clipped
+        lim = 0.6                                       # fixed residual range (user, 2026-12-02)
         ar.set_ylim(-lim, lim)
         ar.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
         ax.set_xlim(A.m_c[sel][0], A.m_c[sel][-1])
