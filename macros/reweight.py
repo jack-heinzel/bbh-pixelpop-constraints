@@ -66,6 +66,18 @@ PARAMS = ('mass_1', 'mass_ratio', 'chi_eff', 'chi_p', 'redshift')
 # 20 Msun: 15-25 (user, 2026-12-01; 15-30 over all q takes in the low-mass side of the 33 Msun peak)
 FEATURES = {'10': ((8., 12.), (0.0, 1.0), 'Ten'), '35': ((30., 40.), (0.0, 1.0), 'ThirtyFive'),
             '20': ((15., 25.), (0.0, 1.0), 'Twenty'), '60': ((45., 75.), (0.0, 1.0), 'Sixty')}
+# the chi_p figures (SM Figs. chip members / chip events) keep the features' (m1, q) boxes of Fig. 2 (user, 2026-12-01)
+CHIP_BOXES = {'10': ((8., 12.), (0.8, 1.0)), '35': ((30., 40.), (0.8, 1.0)),
+              '20': ((15., 30.), (0.3, 0.65)), '60': ((45., 75.), (0.3, 0.65))}
+
+
+def box_membership(d, boxes=CHIP_BOXES):
+    """(nobs, K) draw-averaged probability of each event in each (m1, q) box, in FEATURES order."""
+    m1, q = d['mass_1'], d['mass_ratio']
+    masks = np.stack([(m1 >= a) & (m1 <= b) & (q >= c) & (q <= e) for (a, b), (c, e) in (boxes[f] for f in FEATURES)], -1)
+    return ((masks & d['real'][..., None]) * d['W'][..., None]).sum(1)
+
+
 FEATURE_COLOURS = {'10': 'C0', '35': 'C3', '20': 'C2', '60': 'C1'}
 GREY_BELOW = 0.1               # figures: an event is coloured by its most probable feature if that P exceeds this
 # (user, 2026-11-14) counts are sums of membership probabilities, never N(P > 0.5): with broad single-event
@@ -940,7 +952,7 @@ def chip(runs):
     lib = chip_library()
     for run in runs:
         d = load(run)
-        _, Pbar, _ = counts_table(d)
+        Pbar = box_membership(d)                            # the (m1, q) boxes, not the counts' m1 ranges
         sfx = '' if run == 'ppc_gwtc5_k10' else '_gaussian'
         plot_style.save(chip_figure(d, Pbar, MODEL_LABELS[run], lib), f'reweighted_chip_informative{sfx}')
         plot_style.save(chip_members_figure(d, Pbar, MODEL_LABELS[run], lib=lib), f'reweighted_chip_members20{sfx}')
