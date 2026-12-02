@@ -125,6 +125,51 @@ def mass_figure(r, mode=False, hpd=None):
     return fig
 
 
+def mass_figure_alt(r, kind='qmean'):
+    """Fig. 1 without the p(q | m1) heatmap (user, 2026-12-02: too close to an unreleased collaboration figure); the
+    same top panel, and below it a one-dimensional summary of the mass-ratio distribution at each m1:
+    'qmean': <q>(m1), 90% band, 99% dotted, median line (the heatmap's white lines, on their own);
+    'qfrac': P(q in range | m1) for each of SUMMARY_Q_RANGES (90% bands, medians; the top panel's colours)."""
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(ONE_COL, 3.6), sharex=True, gridspec_kw=dict(height_ratios=(1.15, 1)))
+    p_m, p_mq = r.p_lnm / A.m_c[None], [A.p_m1_given_q_range(r, qr) for qr in A.SUMMARY_Q_RANGES]
+    bands(a1, p_m, p_mq)
+    a1.set_yscale('log')
+    lo = np.nanpercentile(np.nanpercentile(p_m, 5, 0)[vis], 2)
+    hi = max(np.nanmax(np.nanpercentile(y, 95, 0)[vis]) for y in [p_m] + p_mq)
+    a1.set_ylim(lo / 3, hi * 3)
+    a1.set_ylabel(r'$p(m_1 \mid q \in \textrm{range})\,[\textrm{M}_\odot^{-1}]$')
+    pq = r.p_mass / r.p_mass.sum(2, keepdims=True)
+    if kind == 'qmean':
+        mq = (pq * A.q_c).sum(2)
+        p = np.percentile(mq, [0.5, 5, 50, 95, 99.5], 0)
+        a2.fill_between(mx, ext(p[1]), ext(p[3]), color='0.45', alpha=0.35, lw=0)
+        a2.plot(mx, ext(p[2]), color='k', lw=1.0)
+        for f in (p[0], p[4]):
+            a2.plot(mx, ext(f), color='k', lw=0.6, ls=':')
+        for (a, b), col in zip(A.SUMMARY_Q_RANGES, COLS):          # the top panel's q ranges, as ticks on the right
+            a2.axhspan(a, b, xmin=0.985, xmax=1, color=col, alpha=0.6, lw=0)
+        a2.set_ylim(0.2, 1); a2.set_ylabel(r'$\langle q \rangle$')
+        handles = [(Patch(color='0.45', alpha=0.35, lw=0), Line2D([], [], color='k', lw=1.0)),
+                   Line2D([], [], color='k', lw=0.6, ls=':')]
+        a2.legend(handles, [r'median, 90\%', r'99\%'], loc='lower left',
+                  **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
+    else:
+        fr = [pq[:, :, (A.q_c >= a) & (A.q_c <= b)].sum(2) for a, b in A.SUMMARY_Q_RANGES]
+        for y, col in zip(fr, COLS):
+            lo_, med, hi_ = ext(q5(y))
+            a2.fill_between(mx, lo_, hi_, color=col, alpha=0.3, lw=0)
+            a2.plot(mx, med, color=col, lw=1.0)
+        a2.set_ylim(0, 1); a2.set_ylabel(r'$P(q \in \textrm{range} \mid m_1)$')
+    del pq
+    a2.tick_params(which='both', direction='out')
+    for ax in (a1, a2):
+        m1_axis(ax, ax is a2)
+    a1.tick_params(labelbottom=False)
+    fig.legend(*band_legend(), loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), **LEG)
+    fig.tight_layout(rect=(0, 0, 1, 0.955)); fig.subplots_adjust(hspace=0.05)
+    return fig
+
+
 def mass_panels(fig, a1, a2, r, mode=False, hpd=None):
     """Fig. 1: p(m1) for all q and each q range (top) and p(q | m1) (bottom), one column. ``mode`` (user,
     2026-10-30): the intervals over draws of the mode of p(q | m1) instead of <q>; the mode
@@ -1400,13 +1445,13 @@ def corr_map_figure(R, core):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', nargs='?', default='all', choices=('mass', 'chi', 'chip', 'chiq', 'chiqm', 'corr', 'm2', 'm2fix', 'm1m2', 'm2q', 'spin', 'book', 'remnant', 'talk', 'qratio', 'all'))
+    ap.add_argument('what', nargs='?', default='all', choices=('mass', 'massalt', 'chi', 'chip', 'chiq', 'chiqm', 'corr', 'm2', 'm2fix', 'm1m2', 'm2q', 'spin', 'book', 'remnant', 'talk', 'qratio', 'all'))
     ap.add_argument('--core', action='store_true')
     ap.add_argument('--prior', action='store_true', help='chi / chip: overlay the spin prior (macros/spin_prior.py)')
     ap.add_argument('--lvk', action='store_true', help='chiq: overlay the GWTC-5 chi_eff | q models (lvk_chi_q)')
     ap.add_argument('--mean-asinh', type=float, default=0.03)
     args = ap.parse_args()
-    need = {'mass': list(RUNS), 'chi': list(RUNS), 'chip': list(RUNS), 'chiq': list(RUNS), 'chiqm': list(RUNS), 'corr': list(RUNS), 'm2': list(RUNS), 'm2fix': list(RUNS), 'm1m2': list(RUNS), 'm2q': list(RUNS), 'remnant': list(RUNS), 'qratio': list(RUNS), 'talk': list(RUNS)[:1],
+    need = {'mass': list(RUNS), 'massalt': list(RUNS)[:1], 'chi': list(RUNS), 'chip': list(RUNS), 'chiq': list(RUNS), 'chiqm': list(RUNS), 'corr': list(RUNS), 'm2': list(RUNS), 'm2fix': list(RUNS), 'm1m2': list(RUNS), 'm2q': list(RUNS), 'remnant': list(RUNS), 'qratio': list(RUNS), 'talk': list(RUNS)[:1],
             'all': list(RUNS)}.get(args.what, [])
     R = {run: A.load_light(run) for run in need}
     import pixelpop  # noqa: F401  (its import resets matplotlib's rcParams; import it before the style)
@@ -1417,6 +1462,9 @@ def main():
         plot_style.save(mass_figure(R['ppc_gwtc5_k10'], mode=True), 'mass_ratio_m1_mode')
         plot_style.save(mass_figure(R['ppc_gwtc5_k10'], hpd=0.5), 'mass_ratio_m1_hpd50')
         plot_style.save(mass_figure(R['ppc_gwtc5_k100_gauss'], mode=True), 'mass_ratio_m1_mode_gaussian')
+    if args.what in ('massalt', 'all'):
+        for kind in ('qmean', 'qfrac'):
+            plot_style.save(mass_figure_alt(R['ppc_gwtc5_k10'], kind), f'mass_ratio_m1_{kind}')
     if args.what in ('spin', 'all'):
         plot_style.save(spin_peaks_figure(), 'spin_peak_regions')
         plot_style.save(spin_peaks_figure(slices=True), 'spin_peak_regions_slices')
