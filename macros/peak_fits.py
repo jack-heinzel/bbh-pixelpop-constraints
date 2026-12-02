@@ -166,11 +166,11 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
     import plot_style
     plot_style.apply()
     from matplotlib.ticker import FixedLocator, NullFormatter
-    fig = plt.figure(figsize=(9.5, 9.))
+    fig = plt.figure(figsize=(9.5, 11.))
     outer = fig.add_gridspec(2, 2, hspace=0.22, wspace=0.2)      # near-equal-mass peaks on top, q ~ 0.5 below
     left = []
     for k, (name, (qr, win, _)) in enumerate(peaks.items()):
-        sub = outer[k // 2, k % 2].subgridspec(2, 1, height_ratios=(2.3, 1.3), hspace=0.05)
+        sub = outer[k // 2, k % 2].subgridspec(2, 1, height_ratios=(2.2, 1.5), hspace=0.05)
         ax = fig.add_subplot(sub[0]); ar = fig.add_subplot(sub[1], sharex=ax)
         if k % 2 == 0:
             left.append((ax, ar))
@@ -216,10 +216,10 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
         ax.set_ylim(np.nanmin(lo[lo > 0]) / 2, hi.max() * 2)
         if wide is not None:
             ax.axvspan(*wp, color='0.96', zorder=-1); ar.axvspan(*wp, color='0.96', zorder=-1)
-        # zoom on the peak (user, 2026-12-01): the residual's 90% within mu +- 2 sigma (medians), not the window edges
+        # zoom on the peak (user, 2026-12-01): 1.6 x the residual's 90% at the bin nearest the median mu
         mu_m, sg_m = np.nanmedian(fits[name][:, 1]), np.nanmedian(fits[name][:, 2])
-        core = np.abs(A.m_c[w] - mu_m) <= 2 * sg_m
-        lim = 1.4 * np.nanmax(np.abs([rlo[core], rhi[core]])) if core.any() else 1.1 * np.nanmax(np.abs([rlo, rhi]))
+        jpk = int(np.argmin(np.abs(A.m_c[w] - mu_m)))                              # the bin at the peak
+        lim = 1.6 * max(abs(rlo[jpk]), abs(rhi[jpk]))                             # away from it, clipped
         ar.set_ylim(-lim, lim)
         ar.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
         ax.set_xlim(A.m_c[sel][0], A.m_c[sel][-1])
@@ -236,7 +236,7 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
                 bbox=dict(boxstyle='round,pad=0.45', facecolor='white', edgecolor='k', linewidth=0.6, alpha=0.9))
     for ax, ar in left:
         ax.set_ylabel(r'$p(m_1 \mid q\ \textrm{band})\,[\textrm{M}_\odot^{-1}]$')
-        ar.set_ylabel(r'$\ln (p_\mathrm{PP} / p_\mathrm{fit})$', fontsize=10)
+        ar.set_ylabel(r'$\ln (p_\mathrm{PP} / p_\mathrm{fit})$', fontsize=14)
     fig.align_ylabels([a for pair in left for a in pair])
     handles = [(Patch(color='C0', alpha=0.3, lw=0), Line2D([], [], color='C0')),
                (Patch(color='C3', alpha=0.25, lw=0), Line2D([], [], color='C3')),
@@ -252,6 +252,22 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
     print('saved', path)
 
 
+def cached_fits(run, p_m1_by_q, peaks):
+    """fit_peak for each peak, cached in results/post_processing/<run>_peak_fits_cache.npz keyed by q range and window
+    (the fits are deterministic; delete the cache if the run or fit_peak changes)."""
+    path = os.path.join(REPO, 'results', 'post_processing', f'{run}_peak_fits_cache.npz')
+    cache = dict(np.load(path)) if os.path.exists(path) else {}
+    key = lambda qr, win: f'q{qr[0]:g}-{qr[1]:g}_m{win[0]:g}-{win[1]:g}'
+    out = {}
+    for name, (qr, win, _) in peaks.items():
+        k = key(qr, win)
+        if k not in cache:
+            cache[k] = fit_peak(p_m1_by_q[qr], win)
+        out[name] = cache[k]
+    np.savez(path, **cache)
+    return out
+
+
 def main(runs, peaks=PEAKS, tag=''):
     lines = ['% Gaussian + power-law fits to the peaks of p(m1 | q in Q), minimizing the KL divergence (cross entropy),'
              ' median and 90% over draws with a peak (macros/peak_fits.py)']
@@ -259,7 +275,7 @@ def main(runs, peaks=PEAKS, tag=''):
         r = A.load_light(run)
         p_m1_by_q = {qr: A.p_m1_given_q_range(r, qr) for qr in {v[0] for v in peaks.values()}}
         del r
-        fits = {name: fit_peak(p_m1_by_q[qr], win) for name, (qr, win, _) in peaks.items()}
+        fits = cached_fits(run, p_m1_by_q, peaks)
         suffix = RUN_NAMES.get(run, run.replace('_', ''))
         lines.append(f'% {run}')
         for name, (qr, win, tex) in peaks.items():
@@ -275,7 +291,7 @@ def main(runs, peaks=PEAKS, tag=''):
             lines.append(rf'\newcommand{{\peak{tex}PeakFrac{suffix}}}{{{pct(1 - bad / len(F))}}}')
         wide = None
         if peaks is PEAKS:                                  # the wider windows' fits overlaid (user, 2026-12-01)
-            wide = ({name: fit_peak(p_m1_by_q[qr], win) for name, (qr, win, _) in WIDE_PEAKS.items()}, WIDE_PEAKS)
+            wide = (cached_fits(run, p_m1_by_q, WIDE_PEAKS), WIDE_PEAKS)
         diagnostic(run, p_m1_by_q, fits, os.path.join(REPO, 'plots', f'{run}_peak_fits{tag}.pdf'), peaks, wide)
     path = os.path.join(HERE, f'peak_fits{tag}.tex')
     with open(path, 'w') as f:
