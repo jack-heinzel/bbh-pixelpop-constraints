@@ -130,7 +130,7 @@ def mass_figure(r, mode=False, hpd=None, joint=False, only90=False, swap=False):
     from matplotlib.patches import FancyBboxPatch
     x0 = 0.565 if swap else 0.035
     a2.add_patch(FancyBboxPatch((x0, 0.035), 0.40, 0.25, boxstyle='round,pad=0.008,rounding_size=0.02',
-                                transform=a2.transAxes, facecolor='w', edgecolor='k', lw=0.5, zorder=4.5))
+                                transform=a2.transAxes, facecolor=(1, 1, 1, 0.8), edgecolor='k', lw=0.5, zorder=4.5))
     cb = fig.colorbar(pc, cax=a2.inset_axes([x0 + 0.03, 0.07, 0.34, 0.045]), orientation='horizontal')
     if joint:
         cb.set_ticks([1e-4, 1e-3, 1e-2, 1e-1], labels=['$-4$', '$-3$', '$-2$', '$-1$']); cb.ax.minorticks_off()
