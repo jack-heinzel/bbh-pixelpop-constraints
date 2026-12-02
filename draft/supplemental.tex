@@ -125,7 +125,7 @@ All fields below are Mat\'ern Gaussian random fields on a regular grid, generali
 
 The mass distribution is $p(\ln m_1, q) \propto e^{L(\ln m_1, q)}\, \Theta(q m_1 - 3\,\Msun)$, with $L$ a two-dimensional Mat\'ern field on $100 \times 100$ bins uniform in $\ln m_1 \in [\ln 3, \ln 200]$ and $q \in [0, 1]$, keeping all $10^4$ modes. All mass distributions we show include the $m_2 > 3\,\Msun$ window. The redshift distribution is $p(z) \propto \frac{dV_c}{dz} \frac{1}{1+z} (1 + z)^{\lambda}$ on $z < 1.9$, independent of mass and spin, with $\lambda \sim \mathcal{U}(-10, 10)$.
 
-The spin distribution $p(\chieff, \chip \mid m_1, q)$ is defined on $100 \times 100$ bins uniform in $\chieff \in [-1, 1]$ and $\chip \in [0, 1]$, restricted to the physical domain: for component spin magnitudes below one, $\chip < \chi_{\rm p, max}(\chieff, q) = \sqrt{1 - x^2}$ with $x = \min[\max((1 + q)|\chieff| - q,\, 0),\, 1]$~\cite{iwaya_analytic_2025}. Each spin model gives a log density $F(\ln m_1, q, \chieff, \chip)$, normalized separately in every $(m_1, q)$ bin,
+The spin distribution $p(\chieff, \chip \mid m_1, q)$ is defined on $100 \times 100$ bins uniform in $\chieff \in [-1, 1]$ and $\chip \in [0, 1]$, restricted to the region reachable with component spin magnitudes below one, $\chip < \chi_{\rm p, max}(\chieff, q)$ (Eq.~(12) of \citet{iwaya_analytic_2025}). Each spin model gives a log density $F(\ln m_1, q, \chieff, \chip)$, normalized separately in every $(m_1, q)$ bin,
 \begin{equation}
     \ln p(\chieff, \chip \mid m_1, q) = F - \LSE_{b}\big[F_b + \ln f_b(q)\big],
 \end{equation}
