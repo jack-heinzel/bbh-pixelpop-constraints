@@ -1161,7 +1161,7 @@ SD_M1_WINDOWS = (((12., 25.), 'C2'), ((25., 60.), 'C4'))   # the right panels' m
 
 def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
     """The chi_eff width map in (m1, q) with its 1D views (user, 2026-12-01), one block per spin model, side by side:
-    centre (small), the per-cell median sd(chi_eff | m1, q) with <q> | m1 (90% solid, 99% dotted, white, as Fig. 1) and
+    centre (small), the per-cell median sd(chi_eff | m1, q) with the mode of q | m1 (90%, white, as Fig. 1) and
     the colour bar inset in the excluded m2 < MIN_M corner; top, sd against m1, marginal over q (grey 90% band, black
     median: p(chi_eff | m1)) and conditional on each q range of Fig. 1 (unfilled 90%, Fig. 1's colours); right, sd
     against q, marginal over m1 (p(chi_eff | q)) and conditional on the m1 windows SD_M1_WINDOWS (unfilled 90%).
@@ -1186,11 +1186,10 @@ def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
         pc = ax_m.pcolormesh(m_edges, A.q_edges, np.where(ok, np.median(S, 0), np.nan).T, cmap='magma', norm=norm,
                              shading='flat', rasterized=True)
         ax_m.fill_between(mm, 0., np.minimum(A.MIN_M / mm, 1.), color=EXCLUDED_GREY, lw=0, zorder=1.5)
-        pq = r.p_mass / r.p_mass.sum(2, keepdims=True)
-        mq = (pq * A.q_c).sum(2); del pq
-        for (a, b), ls in zip(((5, 95), (0.5, 99.5)), styles):
-            for f in (a, b):
-                ax_m.plot(mx, ext(np.percentile(mq, f, 0)), color='w', lw=0.7, ls=ls)
+        # the mode of q at each m1, 90% (user, 2026-12-02: as Fig. 1, replacing <q> at 90% / 99%)
+        mq = A.q_c[np.argmax(r.p_mass, 2)]
+        for f in (5, 95):
+            ax_m.plot(mx, ext(np.percentile(mq, f, 0)), color='w', lw=0.7)
         ax_m.set_ylim(0, 1)
         # top: sd against m1, marginal (filled) and per q range (unfilled 90%)
         sdm = lambda qr=None: A.q_averaged_moments(r, qr, names=('chi_eff',), core=core)['chi_eff']['sd']
@@ -1237,9 +1236,9 @@ def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
     handles = ([(Patch(color='0.5', alpha=0.3, lw=0), line('k', lw=1.0))] + [line(c) for c in COLS]
                + [line(c) for _, c in (SD_M1_WINDOWS if m1_slices else ())])
     handles += [line(col, ls, 0.9) for _, _, col, ls in (lvk or {}).values()]
-    handles.insert(1, (line('0.6'), line('0.6', ':')))                                   # <q>: white on white
+    handles.insert(1, line('0.6'))                                                       # mode of q: white on white
     names = ([r'marginal: $\sigma_{\chi_\mathrm{eff}}(m_1)$ (top), $\sigma_{\chi_\mathrm{eff}}(q)$ (right)',
-              r'$\langle q \rangle \mid m_1$, 90\% (solid), 99\% (dotted)']
+              r'mode of $q \mid m_1$, 90\%']
              + [n + ' (top)' for n in Q_NAMES]
              + [rf'${a:g} < m_1 / \textrm{{M}}_\odot < {b:g}$ (right)' for (a, b), _ in (SD_M1_WINDOWS if m1_slices else ())]
              + [rf'GWTC-5 {k} $\chi_\mathrm{{eff}} \mid q$ (right)' for k in (lvk or {})])

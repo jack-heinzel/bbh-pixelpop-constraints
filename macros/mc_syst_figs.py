@@ -49,12 +49,25 @@ def m_axis(ax):
     ax.set_xticks(TICKS, [f'${t:g}$' for t in TICKS]); ax.minorticks_off()
 
 
+def fill_edge(img):
+    """Cells with any part above the m2 = MIN_M curve but undefined (NaN: centre excluded) take the first finite cell
+    above them in q, so the grey curve, not a staircase of blank cells, marks the edge (user, 2026-12-02)."""
+    img = np.array(img, float)
+    ok = A.q_edges[None, 1:] * m_edges[1:, None] >= A.MIN_M
+    for i in range(img.shape[0]):
+        good = np.isfinite(img[i])
+        if good.any():
+            img[i, ok[i] & ~good & (np.arange(img.shape[1]) < np.argmax(good))] = img[i, np.argmax(good)]
+    return img
+
+
 def maps_figure(R):
     mm = np.geomspace(m_edges[0], m_edges[-1], 2000)
     fig, axes = plt.subplots(len(R), len(MAPS), figsize=(TWO_COL, 1.95 * len(R) + 0.5), sharex=True, sharey=True)
     for row, (run, (ratio, _)) in zip(axes, R.items()):
         for ax, (key, lab) in zip(row, MAPS):
-            pc = ax.pcolormesh(m_edges, A.q_edges, ratio[key].T, vmin=0., vmax=VMAX, cmap='viridis', rasterized=True)
+            pc = ax.pcolormesh(m_edges, A.q_edges, fill_edge(ratio[key]).T, vmin=0., vmax=VMAX, cmap='viridis',
+                               rasterized=True)
             ax.set_facecolor(EXCLUDED_GREY)          # undefined (NaN) edge cells, as the excluded region
             ax.fill_between(mm, 0., np.minimum(A.MIN_M / mm, 1.), color=EXCLUDED_GREY, lw=0, zorder=1.5)   # m2 < 3 Msun (user, 2026-12-01: no feature boxes)
             m_axis(ax); ax.set_ylim(0, 1)
