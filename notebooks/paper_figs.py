@@ -1493,7 +1493,7 @@ def m1_cdf(r, q_range):
 
 def m1_cdf_figure(R):
     """CDFs of the primary mass over all q and in the two mass ratio ranges, on a probit axis (Phi^-1 of the CDF;
-    user, 2026-12-03): the first run's median and 90% (bands; all q as lines), the second run's median dashed."""
+    user, 2026-12-03): the first run's median and 90% (bands; all q its 90% only, as lines)."""
     from matplotlib.scale import FuncScale
     from scipy.special import ndtr, ndtri
     runs = list(R)
@@ -1506,19 +1506,15 @@ def m1_cdf_figure(R):
     handles, names = [], []
     for qr, c, name in curves:
         lo, md, hi = np.percentile(m1_cdf(R[runs[0]], qr), [5, 50, 95], axis=0)
-        if c == 'k':
+        if c == 'k':                                   # all q: its 90% only (user, 2026-12-03)
             for y in (lo, hi):
                 ax.plot(m, y, color=c, lw=0.7)
         else:
             ax.fill_between(m, lo, hi, color=c, alpha=0.3, lw=0)
-        ax.plot(m, md, color=c, lw=1.0)
-        if len(runs) > 1:
-            ax.plot(m, np.median(m1_cdf(R[runs[1]], qr), 0), color=c, lw=0.8, ls='--')
+            ax.plot(m, md, color=c, lw=1.0)
         handles.append((Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) if c != 'k'
                        else Line2D([], [], color='k', lw=0.7))
-        names.append(name)
-    if len(runs) > 1:
-        handles.append(Line2D([], [], color='0.4', lw=0.8, ls='--')); names.append(f'{RUNS[runs[1]]}, median')
+        names.append(name if c != 'k' else name + r' (90\%)')
     ticks = [0.01, 0.1, 0.5, 0.9, 0.99, 0.999, 0.9999]
     ax.set_yticks(ticks, [f'${t:g}$' for t in ticks]); ax.minorticks_off()
     ax.set_ylim(0.01, 0.9999)
@@ -1601,19 +1597,15 @@ def m1_cdf_combined_figure(R, levels=(0.99, 0.999, 0.9999)):
     handles, names = [], []
     for qr, c, name in curves:
         lo, md, hi = np.percentile(cdfs[runs[0]][qr], [5, 50, 95], axis=0)
-        if c == 'k':
+        if c == 'k':                                   # all q: its 90% only (user, 2026-12-03)
             for y in (lo, hi):
                 ax.plot(m, y, color=c, lw=0.7)
         else:
             ax.fill_between(m, lo, hi, color=c, alpha=0.3, lw=0)
-        ax.plot(m, md, color=c, lw=1.0)
-        if len(runs) > 1:
-            ax.plot(m, np.median(cdfs[runs[1]][qr], 0), color=c, lw=0.8, ls='--')
+            ax.plot(m, md, color=c, lw=1.0)
         handles.append((Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) if c != 'k'
                        else Line2D([], [], color='k', lw=0.7))
-        names.append(name)
-    if len(runs) > 1:
-        handles.append(Line2D([], [], color='0.4', lw=0.8, ls='--')); names.append(f'{RUNS[runs[1]]}, median')
+        names.append(name if c != 'k' else name + r' (90\%)')
     handles.append(Patch(color='0.85', lw=0)); names.append(r'prior (all $q$)')
     ticks = [0.01, 0.1, 0.5, 0.9, 0.99, 0.999, 0.9999]
     ax.set_yticks(ticks, [f'${t:g}$' for t in ticks]); ax.minorticks_off()
@@ -1633,9 +1625,6 @@ def m1_cdf_combined_figure(R, levels=(0.99, 0.999, 0.9999)):
             else:
                 h = a.hist(x, bins, density=True, color=c, alpha=0.45, lw=0, zorder=2)[0]
             top = max(top, h.max())
-            if len(runs) > 1:
-                a.hist(np.log(m1_quantiles(cdfs[runs[1]][qr], [lev])[:, 0]), bins, density=True, histtype='step',
-                       color=c, lw=0.7, ls='--', zorder=4)
         a.set_ylim(0, 1.1 * top)                       # the prior's pile-up at the grid edge is clipped
         a.set_yticks([])
         a.set_ylabel(rf'${100 * lev:g}\%$', rotation=0, ha='right', va='center', fontsize=7)
