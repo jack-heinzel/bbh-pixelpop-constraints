@@ -146,16 +146,21 @@ HYPER = (('Lamb', 'lamb', r'\lambda'), ('Amp', 'lnsigma', r'\ln s_{\rm mass}'), 
 
 
 def rhat_ess(x):
-    """x: (chains, draws[, k]) -> (max split R-hat, min bulk ESS) over the components."""
-    from numpyro.diagnostics import effective_sample_size, split_gelman_rubin
+    """x: (chains, draws[, k]) -> (max rank-normalized split R-hat, min bulk ESS) over the components (arviz: Vehtari
+    et al. 2021, the larger of the bulk and folded rank-normalized R-hats; user, 2026-12-03, replacing numpyro's
+    classic split Gelman-Rubin R-hat and ESS)."""
+    import arviz as az
     x = np.asarray(x, float)
-    return float(np.max(split_gelman_rubin(x))), float(np.min(effective_sample_size(x)))
+    x = x.reshape(x.shape[0], x.shape[1], -1)
+    rh = [float(az.rhat(x[:, :, k], method='rank')) for k in range(x.shape[2])]
+    es = [float(az.ess(x[:, :, k], method='bulk')) for k in range(x.shape[2])]
+    return max(rh), min(es)
 
 
 def convergence_tex():
     from joint_fits import npz_path
     from mc_systematics import out_path
-    lines = ['% convergence (macros/cut_compare.py): split R-hat and bulk ESS (numpyro, max / min over components),',
+    lines = ['% convergence (macros/cut_compare.py): rank-normalized split R-hat and bulk ESS (arviz, Vehtari+ 2021; max / min over components),',
              '% the chains as run (Flexible chains 0, 1; Gaussian chains 1, 2), and sigma_syst / sigma_stat (mc_syst)']
     for sfx, (run, _) in MODELS.items():
         files = sorted(glob.glob(os.path.join(REPO, 'results', run, 'chain_*_samples.h5')))
