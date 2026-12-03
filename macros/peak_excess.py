@@ -22,6 +22,12 @@ normalization of p within Q. Reported per window and q slice (macros/peak_signif
   CSV as P_bin);
 * F_int, the signed integrated excess, sum over the window's bins of (p - exp(chord)) / sum of p, and P(F_int > 0).
 
+* P_peak (user, 2026-12-02: the End Matter's rise-then-fall question, on the same windows, density and prior): the
+  window split into three equal parts in ln m1, R_k the mean rate per Msun in each (integral of p(m1 | q in Q) dm1 over
+  the part / its width in Msun, bins weighted by the fraction of their ln m1 width inside), and
+  P_peak = P(R_mid > R_lo and R_mid > R_hi). Unlike d, this depends on the measure: it is a maximum of dR/dm1.
+  The chord excess is positive for a steepening power law too, so P_loc asks 'a feature?', P_peak 'a local maximum?'.
+
 These are posterior probabilities, not p-values: a featureless density with noise gives d > 0 about half the time,
 and the windows were chosen after seeing the field (see macros/peak_significance.md, section 3, for the null).
 
@@ -93,6 +99,26 @@ def slice_density(p_mass, q_range):
     return p, np.ones(A.B, bool)                                      # every bin kept (see the docstring)
 
 
+def thirds(window):
+    """The window split into three equal parts in ln m1 (Msun)."""
+    e = np.exp(np.linspace(*np.log(window), 4))
+    return [(e[k], e[k + 1]) for k in range(3)]
+
+
+def peak_rates(p, window):
+    """(draws, 3) mean rate per Msun in the thirds of ``window``, from p per d ln m1 (draws, Bm)."""
+    out = []
+    for lo, hi in thirds(window):
+        w = np.clip(np.minimum(A.lnm_edges[1:], np.log(hi)) - np.maximum(A.lnm_edges[:-1], np.log(lo)), 0., None)
+        out.append(p @ w / (hi - lo))
+    return np.stack(out, 1)
+
+
+def is_peak(p, window):
+    r = peak_rates(p, window)
+    return (r[:, 1] > r[:, 0]) & (r[:, 1] > r[:, 2])
+
+
 def excess(p, full, window):
     """Chord excess in one m1 window: dict with the bins used and the per-draw statistics (see the module docstring)."""
     idx = np.flatnonzero((A.m_c >= window[0]) & (A.m_c <= window[1]) & full)
@@ -111,7 +137,7 @@ def excess(p, full, window):
     F = (pw - np.exp(chord)).sum(1) / pw.sum(1)
     I = d.sum(1) * A.dlnm                                             # integrated excess, int d d(ln m1)
     return dict(idx=idx, m=A.m_c[idx], d=d, m_hat=A.m_c[idx][j], height=inner.max(1), m_star=A.m_c[idx][j_star],
-                I=I, P_loc=float(np.mean(I > 0)), P_bin=float(np.mean(d[:, j_star] > 0)), F=F, P_F=float(np.mean(F > 0)),
+                I=I, P_loc=float(np.mean(I > 0)), peak=is_peak(p, window), P_peak=float(np.mean(is_peak(p, window))), P_bin=float(np.mean(d[:, j_star] > 0)), F=F, P_F=float(np.mean(F > 0)),
                 window_used=(float(A.m_c[idx[0]]), float(A.m_c[idx[-1]])),
                 shortened=bool(A.m_c[idx[0]] > A.m_c[(A.m_c >= window[0]) & (A.m_c <= window[1])][0]))
 
@@ -135,6 +161,16 @@ def compute(runs):
                 d = excess_at(p, e['idx'])
                 I = d.sum(1) * A.dlnm
                 e['P_loc_prior'] = float(np.mean(I > 0))
+                e['peak_prior'] = is_peak(p, win)
+                e['P_peak_prior'] = float(np.mean(e['peak_prior']))
+                a = out[run][(name, 'all')]
+                if a is not None:
+                    pa, _ = slice_density(prior, (0., 1.))
+                    da = excess_at(pa, a['idx'])
+                    a['I_prior'] = da.sum(1) * A.dlnm
+                    a['P_loc_prior'] = float(np.mean(a['I_prior'] > 0))
+                    a['peak_prior'] = is_peak(pa, win)
+                    a['P_peak_prior'] = float(np.mean(a['peak_prior']))
                 e['I_prior'] = I
                 e['m_hat_prior'] = A.m_c[e['idx']][1 + np.argmax(d[:, 1:-1], axis=1)]
                 e['P_bin_prior'] = float(np.mean(d[:, list(e['idx']).index(int(np.flatnonzero(A.m_c == e['m_star'])[0]))] > 0))
@@ -194,14 +230,20 @@ def table(res):
             mh, ht, F, I = q(e['m_hat']), q(e['height']), q(e['F']), q(e['I'])
             pr = {}
             if 'I_prior' in e:
-                Ip, mp = q(e['I_prior']), q(e['m_hat_prior'])
-                pr = dict(P_loc_prior=e['P_loc_prior'], P_bin_prior=e['P_bin_prior'], I_prior=Ip[0], I_prior_lo=Ip[1],
-                          I_prior_hi=Ip[2], m_hat_prior=mp[0], m_hat_prior_lo=mp[1], m_hat_prior_hi=mp[2])
+                Ip = q(e['I_prior'])
+                pr = dict(P_loc_prior=e['P_loc_prior'], I_prior=Ip[0], I_prior_lo=Ip[1], I_prior_hi=Ip[2],
+                          P_peak_prior=e['P_peak_prior'])
+            if 'm_hat_prior' in e:
+                mp = q(e['m_hat_prior'])
+                pr.update(P_bin_prior=e['P_bin_prior'], m_hat_prior=mp[0], m_hat_prior_lo=mp[1], m_hat_prior_hi=mp[2])
             rows.append(dict(row, window_used=tuple(round(v, 2) for v in e['window_used']), shortened=e['shortened'],
                              m_hat=mh[0], m_hat_lo=mh[1], m_hat_hi=mh[2], height=ht[0], height_lo=ht[1], height_hi=ht[2],
-                             m_star=round(float(e['m_star']), 2), P_loc=e['P_loc'], P_bin=e['P_bin'], I=I[0], I_lo=I[1],
+                             m_star=round(float(e['m_star']), 2), P_loc=e['P_loc'], P_peak=e['P_peak'], P_bin=e['P_bin'], I=I[0], I_lo=I[1],
                              I_hi=I[2], F_int=F[0], F_int_lo=F[1], F_int_hi=F[2], P_F_int=e['P_F'], **pr, note=''))
     return pd.DataFrame(rows)
+
+
+from q_contrast import sign_bf  # noqa: E402
 
 
 def nozero(s):
@@ -232,14 +274,23 @@ def macros(res):
                       rf'\newcommand{{\peak{tex}ExcessFInt{suffix}}}{{{fmt(e["F"])}}}',
                       rf'\newcommand{{\peak{tex}ExcessPFInt{suffix}}}{{{pct(e["P_F"])}}}']
             if 'P_loc_prior' in e:
-                from q_contrast import sign_bf
                 lines += [rf'\newcommand{{\peak{tex}ExcessPLocPrior{suffix}}}{{{pct(e["P_loc_prior"])}}}',
                           rf'\newcommand{{\peak{tex}ExcessOdds{suffix}}}{{{sign_bf(e["I"], e["I_prior"])}}}',
                           rf'\newcommand{{\peak{tex}ExcessIntPrior{suffix}}}{{{nozero(fmt(e["I_prior"]))}}}',
                           rf'\newcommand{{\peak{tex}ExcessLocPrior{suffix}}}{{{fmt(e["m_hat_prior"], MASS_DEC)}}}']
+            lines += [rf'\newcommand{{\peak{tex}ExcessPPeak{suffix}}}{{{pct(e["P_peak"])}}}']
+            if 'peak_prior' in e:
+                lines += [rf'\newcommand{{\peak{tex}ExcessPPeakPrior{suffix}}}{{{pct(e["P_peak_prior"])}}}',
+                          rf'\newcommand{{\peak{tex}ExcessPeakOdds{suffix}}}{{{sign_bf(e["peak"] - 0.5, e["peak_prior"] - 0.5)}}}']
             a = R[(name, 'all')]
             if a is not None:
                 lines.append(rf'\newcommand{{\peak{tex}ExcessPLocAllQ{suffix}}}{{{pct(a["P_loc"])}}}')
+                lines.append(rf'\newcommand{{\peak{tex}ExcessPPeakAllQ{suffix}}}{{{pct(a["P_peak"])}}}')
+                if 'peak_prior' in a:
+                    lines += [rf'\newcommand{{\peak{tex}ExcessPLocPriorAllQ{suffix}}}{{{pct(a["P_loc_prior"])}}}',
+                              rf'\newcommand{{\peak{tex}ExcessOddsAllQ{suffix}}}{{{sign_bf(a["I"], a["I_prior"])}}}',
+                              rf'\newcommand{{\peak{tex}ExcessPPeakPriorAllQ{suffix}}}{{{pct(a["P_peak_prior"])}}}',
+                              rf'\newcommand{{\peak{tex}ExcessPeakOddsAllQ{suffix}}}{{{sign_bf(a["peak"] - 0.5, a["peak_prior"] - 0.5)}}}']
     lines.append(f'% events in m1 windows {EVENT_WINDOWS} Msun, q in each peak\'s own range: NEvents by PE medians, '
                  'NEventsPE the summed PE fractions')
     for name, (n_med, n_pe) in event_counts().items():
@@ -438,7 +489,7 @@ def main(runs):
     os.makedirs(os.path.dirname(CSV), exist_ok=True)
     df.to_csv(CSV, index=False)
     print(f'wrote {CSV}')
-    cols = ['run', 'peak', 'q_slice', 'm_star', 'P_loc', 'P_loc_prior', 'P_bin', 'P_bin_prior', 'I', 'I_prior',
+    cols = ['run', 'peak', 'q_slice', 'P_loc', 'P_loc_prior', 'P_peak', 'P_peak_prior', 'I', 'I_prior',
             'height', 'm_hat', 'm_hat_lo', 'm_hat_hi', 'm_hat_prior', 'm_hat_prior_lo', 'm_hat_prior_hi', 'note']
     with np.printoptions(precision=3):
         print(df[[c for c in cols if c in df]].to_string(index=False, float_format=lambda v: f'{v:.3f}'))
