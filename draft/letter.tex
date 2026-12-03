@@ -75,6 +75,7 @@
 
 \newcommand{\heading}[1]{\textbf{\textit{#1}}}
 
+\newcolumntype{V}{@{\hspace{\tabcolsep}}>{\vline}c@{\hspace{\tabcolsep}}}  % a centred vertical rule in ruledtabular (an empty column per row)
 \begin{document}
 
 \title{
@@ -291,17 +292,17 @@ Together, the narrow spins of the near-equal-mass features and the broad spins o
     \begin{ruledtabular}
     \small
     \setlength{\tabcolsep}{1.8pt}
-    \begin{tabular}{l | ccccc | ccccc}
-        & \multicolumn{5}{c|}{\flexiblespins} & \multicolumn{5}{c}{\gaussianspins} \\
-        \cline{2-11}
-        Feature & $\mu_{\chieff}$ & $\sigma_{\chieff}$ & $\mu_{\chip}$ & $\sigma_{\chip}$ & $P(\mu_{\chieff} > 0)$ & $\mu_{\chieff}$ & $\sigma_{\chieff}$ & $\mu_{\chip}$ & $\sigma_{\chip}$ & $P(\mu_{\chieff} > 0)$ \\
+    \begin{tabular}{lVcccccVccccc}
+        & & \multicolumn{5}{c}{\flexiblespins} & & \multicolumn{5}{c}{\gaussianspins} \\
+        \cline{3-13}
+        Feature & & $\mu_{\chieff}$ & $\sigma_{\chieff}$ & $\mu_{\chip}$ & $\sigma_{\chip}$ & $P(\mu_{\chieff} > 0)$ & & $\mu_{\chieff}$ & $\sigma_{\chieff}$ & $\mu_{\chip}$ & $\sigma_{\chip}$ & $P(\mu_{\chieff} > 0)$ \\
         \hline
-        $\featTen\,\Msun$ & $\peakSpinTenEffMeanCoreFlex$ & $\peakSpinTenEffSdCoreFlex$ & $\peakSpinTenPMeanFlex$ & $\peakSpinTenPSdFlex$ & $\peakSpinTenPEffPosFlex\%$ & $\peakSpinTenEffMeanCoreGauss$ & $\peakSpinTenEffSdCoreGauss$ & $\peakSpinTenPMeanGauss$ & $\peakSpinTenPSdGauss$ & $\peakSpinTenPEffPosGauss\%$ \\
-        $\featThirtyFive\,\Msun$ & $\peakSpinThirtyFiveEffMeanCoreFlex$ & $\peakSpinThirtyFiveEffSdCoreFlex$ & $\peakSpinThirtyFivePMeanFlex$ & $\peakSpinThirtyFivePSdFlex$ & $\peakSpinThirtyFivePEffPosFlex\%$ & $\peakSpinThirtyFiveEffMeanCoreGauss$ & $\peakSpinThirtyFiveEffSdCoreGauss$ & $\peakSpinThirtyFivePMeanGauss$ & $\peakSpinThirtyFivePSdGauss$ & $\peakSpinThirtyFivePEffPosGauss\%$ \\
-        $\featTwenty\,\Msun$ & $\peakSpinTwentyEffMeanCoreFlex$ & $\peakSpinTwentyEffSdCoreFlex$ & $\peakSpinTwentyPMeanFlex$ & $\peakSpinTwentyPSdFlex$ & $\peakSpinTwentyPEffPosFlex\%$ & $\peakSpinTwentyEffMeanCoreGauss$ & $\peakSpinTwentyEffSdCoreGauss$ & $\peakSpinTwentyPMeanGauss$ & $\peakSpinTwentyPSdGauss$ & $\peakSpinTwentyPEffPosGauss\%$ \\
-        $\featSixty\,\Msun$ & $\peakSpinSixtyEffMeanCoreFlex$ & $\peakSpinSixtyEffSdCoreFlex$ & $\peakSpinSixtyPMeanFlex$ & $\peakSpinSixtyPSdFlex$ & $\peakSpinSixtyPEffPosFlex\%$ & $\peakSpinSixtyEffMeanCoreGauss$ & $\peakSpinSixtyEffSdCoreGauss$ & $\peakSpinSixtyPMeanGauss$ & $\peakSpinSixtyPSdGauss$ & $\peakSpinSixtyPEffPosGauss\%$ \\
+        $\featTen\,\Msun$ & & $\peakSpinTenEffMeanCoreFlex$ & $\peakSpinTenEffSdCoreFlex$ & $\peakSpinTenPMeanFlex$ & $\peakSpinTenPSdFlex$ & $\peakSpinTenPEffPosFlex\%$ & & $\peakSpinTenEffMeanCoreGauss$ & $\peakSpinTenEffSdCoreGauss$ & $\peakSpinTenPMeanGauss$ & $\peakSpinTenPSdGauss$ & $\peakSpinTenPEffPosGauss\%$ \\
+        $\featThirtyFive\,\Msun$ & & $\peakSpinThirtyFiveEffMeanCoreFlex$ & $\peakSpinThirtyFiveEffSdCoreFlex$ & $\peakSpinThirtyFivePMeanFlex$ & $\peakSpinThirtyFivePSdFlex$ & $\peakSpinThirtyFivePEffPosFlex\%$ & & $\peakSpinThirtyFiveEffMeanCoreGauss$ & $\peakSpinThirtyFiveEffSdCoreGauss$ & $\peakSpinThirtyFivePMeanGauss$ & $\peakSpinThirtyFivePSdGauss$ & $\peakSpinThirtyFivePEffPosGauss\%$ \\
+        $\featTwenty\,\Msun$ & & $\peakSpinTwentyEffMeanCoreFlex$ & $\peakSpinTwentyEffSdCoreFlex$ & $\peakSpinTwentyPMeanFlex$ & $\peakSpinTwentyPSdFlex$ & $\peakSpinTwentyPEffPosFlex\%$ & & $\peakSpinTwentyEffMeanCoreGauss$ & $\peakSpinTwentyEffSdCoreGauss$ & $\peakSpinTwentyPMeanGauss$ & $\peakSpinTwentyPSdGauss$ & $\peakSpinTwentyPEffPosGauss\%$ \\
+        $\featSixty\,\Msun$ & & $\peakSpinSixtyEffMeanCoreFlex$ & $\peakSpinSixtyEffSdCoreFlex$ & $\peakSpinSixtyPMeanFlex$ & $\peakSpinSixtyPSdFlex$ & $\peakSpinSixtyPEffPosFlex\%$ & & $\peakSpinSixtyEffMeanCoreGauss$ & $\peakSpinSixtyEffSdCoreGauss$ & $\peakSpinSixtyPMeanGauss$ & $\peakSpinSixtyPSdGauss$ & $\peakSpinSixtyPEffPosGauss\%$ \\
         \hline
-        \twoGoneG & $0$ & $0.27$ & $0.54$ & $0.15$ & -- & $0$ & $0.27$ & $0.54$ & $0.15$ & -- \\
+        \twoGoneG & & $0$ & $0.27$ & $0.54$ & $0.15$ & -- & & $0$ & $0.27$ & $0.54$ & $0.15$ & -- \\
     \end{tabular}
     \end{ruledtabular}
 \end{table*}

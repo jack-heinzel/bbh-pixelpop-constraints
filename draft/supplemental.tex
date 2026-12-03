@@ -76,6 +76,7 @@
 % Main-text float numbers are hard-coded below (letter.tex order): Fig. 1 mass, 2 spin peaks, 3 bookkeeping,
 % 4 sigma_chieff(m1, q) (End Matter); Table I peaks, II spins. Update them if the letter changes.
 
+\newcolumntype{V}{@{\hspace{\tabcolsep}}>{\vline}c@{\hspace{\tabcolsep}}}  % a centred vertical rule in ruledtabular (an empty column per row)
 \begin{document}
 
 \title{Supplemental Material: Nonparametric mass and spin inference reveals peaks and correlations \jh{title sucks, tbd}}
@@ -179,14 +180,14 @@ where $\mathcal{TN}$ is a Gaussian mass ratio model, truncated on $[3\,\Msun/m_1
     \caption{Peak fits for both spin models (medians and 90\% intervals). Joint: the joint $(m_1, q)$ fits; 1D: fits to $p(m_1 \mid q \in Q)$ in each peak's mass ratio range.}
     \label{tab: fits}
     \begin{ruledtabular}
-    \begin{tabular}{l|ccc|ccc}
-        & \multicolumn{3}{c|}{\flexiblespins} & \multicolumn{3}{c}{\gaussianspins} \\
-        Peak & $\mu$ (joint) & $\langle q \rangle$ (joint) & $\mu$ (1D) & $\mu$ (joint) & $\langle q \rangle$ (joint) & $\mu$ (1D) \\
+    \begin{tabular}{lVcccVccc}
+        & & \multicolumn{3}{c}{\flexiblespins} & & \multicolumn{3}{c}{\gaussianspins} \\
+        Peak & & $\mu$ (joint) & $\langle q \rangle$ (joint) & $\mu$ (1D) & & $\mu$ (joint) & $\langle q \rangle$ (joint) & $\mu$ (1D) \\
         \hline
-        $\featTen$ & $\jointTenMuFlex$ & $\jointTenQMeanFlex$ & $\peakTenMuFlex$ & $\jointTenMuGauss$ & $\jointTenQMeanGauss$ & $\peakTenMuGauss$ \\
-        $\featTwenty$ & $\jointTwentyMuFlex$ & $\jointTwentyQMeanFlex$ & $\peakTwentyMuFlex$ & $\jointTwentyMuGauss$ & $\jointTwentyQMeanGauss$ & $\peakTwentyMuGauss$ \\
-        $\featThirtyFive$ & $\jointThirtyFiveMuFlex$ & $\jointThirtyFiveQMeanFlex$ & $\peakThirtyFiveMuFlex$ & $\jointThirtyFiveMuGauss$ & $\jointThirtyFiveQMeanGauss$ & $\peakThirtyFiveMuGauss$ \\
-        $\featSixty$ & $\jointSixtyMuFlex$ & $\jointSixtyQMeanFlex$ & $\peakSixtyMuFlex$ & $\jointSixtyMuGauss$ & $\jointSixtyQMeanGauss$ & $\peakSixtyMuGauss$ \\
+        $\featTen$ & & $\jointTenMuFlex$ & $\jointTenQMeanFlex$ & $\peakTenMuFlex$ & & $\jointTenMuGauss$ & $\jointTenQMeanGauss$ & $\peakTenMuGauss$ \\
+        $\featTwenty$ & & $\jointTwentyMuFlex$ & $\jointTwentyQMeanFlex$ & $\peakTwentyMuFlex$ & & $\jointTwentyMuGauss$ & $\jointTwentyQMeanGauss$ & $\peakTwentyMuGauss$ \\
+        $\featThirtyFive$ & & $\jointThirtyFiveMuFlex$ & $\jointThirtyFiveQMeanFlex$ & $\peakThirtyFiveMuFlex$ & & $\jointThirtyFiveMuGauss$ & $\jointThirtyFiveQMeanGauss$ & $\peakThirtyFiveMuGauss$ \\
+        $\featSixty$ & & $\jointSixtyMuFlex$ & $\jointSixtyQMeanFlex$ & $\peakSixtyMuFlex$ & & $\jointSixtyMuGauss$ & $\jointSixtyQMeanGauss$ & $\peakSixtyMuGauss$ \\
     \end{tabular}
     \end{ruledtabular}
 \end{table}
@@ -268,14 +269,14 @@ The prior is stationary in $(\ln m_1, q)$, but the $q > (3\,\Msun)/m_1$ constrai
     \caption{\red{Number of events in each primary-mass range, over all mass ratios: $N$, the sum of the events' probabilities of lying in the range, and $N(P > 0.5)$, the number of events whose probability exceeds one half. Population-reweighted: median and 90\% interval over posterior samples. \ac{PE}: the same from the \ac{PE} posteriors (with the \ac{PE} prior), for comparison; these do not depend on the population and so carry no uncertainty.}}
     \label{tab: reweight}
     \begin{ruledtabular}
-    \begin{tabular}{l|cc|cc|cc}
-        & \multicolumn{2}{c|}{\flexiblespins} & \multicolumn{2}{c|}{\gaussianspins} & \multicolumn{2}{c}{\ac{PE}} \\
-        $m_1$ range [$\Msun$] & $N$ & $N(P > 0.5)$ & $N$ & $N(P > 0.5)$ & $N$ & $N(P > 0.5)$ \\
+    \begin{tabular}{lVccVccVcc}
+        & & \multicolumn{2}{c}{\flexiblespins} & & \multicolumn{2}{c}{\gaussianspins} & & \multicolumn{2}{c}{\ac{PE}} \\
+        $m_1$ range [$\Msun$] & & $N$ & $N(P > 0.5)$ & & $N$ & $N(P > 0.5)$ & & $N$ & $N(P > 0.5)$ \\
         \hline
-        $[8, 12]$ & $\rwTenNRwFlex$ & $\rwTenNHalfRwFlex$ & $\rwTenNRwGauss$ & $\rwTenNHalfRwGauss$ & $\rwTenNPe$ & $\rwTenNHalfPe$ \\
-        $[15, 25]$ & $\rwTwentyNRwFlex$ & $\rwTwentyNHalfRwFlex$ & $\rwTwentyNRwGauss$ & $\rwTwentyNHalfRwGauss$ & $\rwTwentyNPe$ & $\rwTwentyNHalfPe$ \\
-        $[30, 40]$ & $\rwThirtyFiveNRwFlex$ & $\rwThirtyFiveNHalfRwFlex$ & $\rwThirtyFiveNRwGauss$ & $\rwThirtyFiveNHalfRwGauss$ & $\rwThirtyFiveNPe$ & $\rwThirtyFiveNHalfPe$ \\
-        $[45, 75]$ & $\rwSixtyNRwFlex$ & $\rwSixtyNHalfRwFlex$ & $\rwSixtyNRwGauss$ & $\rwSixtyNHalfRwGauss$ & $\rwSixtyNPe$ & $\rwSixtyNHalfPe$ \\
+        $[8, 12]$ & & $\rwTenNRwFlex$ & $\rwTenNHalfRwFlex$ & & $\rwTenNRwGauss$ & $\rwTenNHalfRwGauss$ & & $\rwTenNPe$ & $\rwTenNHalfPe$ \\
+        $[15, 25]$ & & $\rwTwentyNRwFlex$ & $\rwTwentyNHalfRwFlex$ & & $\rwTwentyNRwGauss$ & $\rwTwentyNHalfRwGauss$ & & $\rwTwentyNPe$ & $\rwTwentyNHalfPe$ \\
+        $[30, 40]$ & & $\rwThirtyFiveNRwFlex$ & $\rwThirtyFiveNHalfRwFlex$ & & $\rwThirtyFiveNRwGauss$ & $\rwThirtyFiveNHalfRwGauss$ & & $\rwThirtyFiveNPe$ & $\rwThirtyFiveNHalfPe$ \\
+        $[45, 75]$ & & $\rwSixtyNRwFlex$ & $\rwSixtyNHalfRwFlex$ & & $\rwSixtyNRwGauss$ & $\rwSixtyNHalfRwGauss$ & & $\rwSixtyNPe$ & $\rwSixtyNHalfPe$ \\
     \end{tabular}
     \end{ruledtabular}
 \end{table}
@@ -348,21 +349,21 @@ The models are written in \textsc{JAX} and \textsc{NumPyro}~\cite{Phan:2019numpy
     \caption{\red{Convergence and Monte Carlo systematics for both spin models: split $\hat{R}$ (largest over a quantity's components), bulk effective sample size (smallest over components) out of 2000 posterior samples, and $\sigma_{\rm syst}/\sigma_{\rm stat}$ (Sec.~\ref{sm: mc syst}). Hyperparameters: the redshift index $\lambda$, and the amplitude, smoothness and ranges of the mass field. Reported quantities: the locations $\mu$ of the four peaks ($\hat{R}$ and ESS from the joint fits, $\sigma_{\rm syst}/\sigma_{\rm stat}$ from the 1D fits of Table~I of the main text) and the $m_1$-averaged width of $\chieff$ at $q = 0.35$ and $0.85$.}}
     \label{tab: convergence}
     \begin{ruledtabular}
-    \begin{tabular}{l|ccc|ccc}
-        & \multicolumn{3}{c|}{\flexiblespins} & \multicolumn{3}{c}{\gaussianspins} \\
-        Quantity & $\hat{R}$ & ESS & $\sigma_{\rm syst}/\sigma_{\rm stat}$ & $\hat{R}$ & ESS & $\sigma_{\rm syst}/\sigma_{\rm stat}$ \\
+    \begin{tabular}{lVcccVccc}
+        & & \multicolumn{3}{c}{\flexiblespins} & & \multicolumn{3}{c}{\gaussianspins} \\
+        Quantity & & $\hat{R}$ & ESS & $\sigma_{\rm syst}/\sigma_{\rm stat}$ & & $\hat{R}$ & ESS & $\sigma_{\rm syst}/\sigma_{\rm stat}$ \\
         \hline
-        $\lambda$ & $\convLambRhatFlex$ & $\convLambEssFlex$ & & $\convLambRhatGauss$ & $\convLambEssGauss$ & \\
-        $\ln s_{\rm mass}$ & $\convAmpRhatFlex$ & $\convAmpEssFlex$ & & $\convAmpRhatGauss$ & $\convAmpEssGauss$ & \\
-        $\ln \nu_{\rm mass}$ & $\convNuRhatFlex$ & $\convNuEssFlex$ & & $\convNuRhatGauss$ & $\convNuEssGauss$ & \\
-        $\ln \ell_{\rm mass}$ & $\convRangeRhatFlex$ & $\convRangeEssFlex$ & & $\convRangeRhatGauss$ & $\convRangeEssGauss$ & \\
-        $\ln \mathcal{L}$ & $\convLnLRhatFlex$ & $\convLnLEssFlex$ & & $\convLnLRhatGauss$ & $\convLnLEssGauss$ & \\
-        $\mu_{\featTen}$ & $\convPeakTenRhatFlex$ & $\convPeakTenEssFlex$ & $\convPeakTenSystFlex$ & $\convPeakTenRhatGauss$ & $\convPeakTenEssGauss$ & $\convPeakTenSystGauss$ \\
-        $\mu_{\featTwenty}$ & $\convPeakTwentyRhatFlex$ & $\convPeakTwentyEssFlex$ & $\convPeakTwentySystFlex$ & $\convPeakTwentyRhatGauss$ & $\convPeakTwentyEssGauss$ & $\convPeakTwentySystGauss$ \\
-        $\mu_{\featThirtyFive}$ & $\convPeakThirtyFiveRhatFlex$ & $\convPeakThirtyFiveEssFlex$ & $\convPeakThirtyFiveSystFlex$ & $\convPeakThirtyFiveRhatGauss$ & $\convPeakThirtyFiveEssGauss$ & $\convPeakThirtyFiveSystGauss$ \\
-        $\mu_{\featSixty}$ & $\convPeakSixtyRhatFlex$ & $\convPeakSixtyEssFlex$ & $\convPeakSixtySystFlex$ & $\convPeakSixtyRhatGauss$ & $\convPeakSixtyEssGauss$ & $\convPeakSixtySystGauss$ \\
-        $\sigma_{\chieff}(q = 0.35)$ & $\convSdQLoRhatFlex$ & $\convSdQLoEssFlex$ & $\convSdQLoSystFlex$ & $\convSdQLoRhatGauss$ & $\convSdQLoEssGauss$ & $\convSdQLoSystGauss$ \\
-        $\sigma_{\chieff}(q = 0.85)$ & $\convSdQHiRhatFlex$ & $\convSdQHiEssFlex$ & $\convSdQHiSystFlex$ & $\convSdQHiRhatGauss$ & $\convSdQHiEssGauss$ & $\convSdQHiSystGauss$ \\
+        $\lambda$ & & $\convLambRhatFlex$ & $\convLambEssFlex$ & & & $\convLambRhatGauss$ & $\convLambEssGauss$ & \\
+        $\ln s_{\rm mass}$ & & $\convAmpRhatFlex$ & $\convAmpEssFlex$ & & & $\convAmpRhatGauss$ & $\convAmpEssGauss$ & \\
+        $\ln \nu_{\rm mass}$ & & $\convNuRhatFlex$ & $\convNuEssFlex$ & & & $\convNuRhatGauss$ & $\convNuEssGauss$ & \\
+        $\ln \ell_{\rm mass}$ & & $\convRangeRhatFlex$ & $\convRangeEssFlex$ & & & $\convRangeRhatGauss$ & $\convRangeEssGauss$ & \\
+        $\ln \mathcal{L}$ & & $\convLnLRhatFlex$ & $\convLnLEssFlex$ & & & $\convLnLRhatGauss$ & $\convLnLEssGauss$ & \\
+        $\mu_{\featTen}$ & & $\convPeakTenRhatFlex$ & $\convPeakTenEssFlex$ & $\convPeakTenSystFlex$ & & $\convPeakTenRhatGauss$ & $\convPeakTenEssGauss$ & $\convPeakTenSystGauss$ \\
+        $\mu_{\featTwenty}$ & & $\convPeakTwentyRhatFlex$ & $\convPeakTwentyEssFlex$ & $\convPeakTwentySystFlex$ & & $\convPeakTwentyRhatGauss$ & $\convPeakTwentyEssGauss$ & $\convPeakTwentySystGauss$ \\
+        $\mu_{\featThirtyFive}$ & & $\convPeakThirtyFiveRhatFlex$ & $\convPeakThirtyFiveEssFlex$ & $\convPeakThirtyFiveSystFlex$ & & $\convPeakThirtyFiveRhatGauss$ & $\convPeakThirtyFiveEssGauss$ & $\convPeakThirtyFiveSystGauss$ \\
+        $\mu_{\featSixty}$ & & $\convPeakSixtyRhatFlex$ & $\convPeakSixtyEssFlex$ & $\convPeakSixtySystFlex$ & & $\convPeakSixtyRhatGauss$ & $\convPeakSixtyEssGauss$ & $\convPeakSixtySystGauss$ \\
+        $\sigma_{\chieff}(q = 0.35)$ & & $\convSdQLoRhatFlex$ & $\convSdQLoEssFlex$ & $\convSdQLoSystFlex$ & & $\convSdQLoRhatGauss$ & $\convSdQLoEssGauss$ & $\convSdQLoSystGauss$ \\
+        $\sigma_{\chieff}(q = 0.85)$ & & $\convSdQHiRhatFlex$ & $\convSdQHiEssFlex$ & $\convSdQHiSystFlex$ & & $\convSdQHiRhatGauss$ & $\convSdQHiEssGauss$ & $\convSdQHiSystGauss$ \\
     \end{tabular}
     \end{ruledtabular}
 \end{table}
