@@ -1226,12 +1226,17 @@ def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
         ax_t.text(0.03, 0.93, RUNS[run], transform=ax_t.transAxes, va='top', ha='left',
                   bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
         # colour bar over the excluded m2 < MIN_M corner (lower left), ticks and label above it
-        cax = ax_m.inset_axes([0.05, 0.07, 0.36, 0.045])
+        # on a rounded, 80% opaque box as Fig. 1 (user, 2026-12-02); bar shifted in so the 0.03 label clears the box edge
+        from matplotlib.patches import FancyBboxPatch
+        ax_m.add_patch(FancyBboxPatch((0.035, 0.035), 0.44, 0.27, boxstyle='round,pad=0.008,rounding_size=0.02',
+                                      transform=ax_m.transAxes, facecolor=(1, 1, 1, 0.8), edgecolor='k', lw=0.5,
+                                      zorder=4.5))
+        cax = ax_m.inset_axes([0.09, 0.075, 0.33, 0.045])
         cb = fig.colorbar(pc, cax=cax, orientation='horizontal')
         cb.set_ticks((0.03, 0.1, 0.5), labels=['$0.03$', '$0.1$', '$0.5$']); cb.ax.minorticks_off()
         cb.ax.tick_params(direction='out', labelsize=6, pad=1, length=2)
         cb.ax.xaxis.set_ticks_position('top'); cb.ax.xaxis.set_label_position('top')
-        cb.set_label(r'$\sigma_{\chi_\mathrm{eff}}(m_1, q)$', fontsize=6.5, labelpad=1.5)
+        cb.set_label(r'$\sigma_{\chi_\mathrm{eff}}(m_1, q)$', fontsize=6.5, labelpad=4)
     line = lambda c, ls='-', lw=0.8: Line2D([], [], color=c, lw=lw, ls=ls)
     handles = ([(Patch(color='0.5', alpha=0.3, lw=0), line('k', lw=1.0))] + [line(c) for c in COLS]
                + [line(c) for _, c in (SD_M1_WINDOWS if m1_slices else ())])
