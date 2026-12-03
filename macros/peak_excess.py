@@ -15,9 +15,11 @@ from the window's first bin to its last, a local power law, and take the excess
 d is the same for p(ln m1) and p(m1) (they differ by -ln m1, linear in ln m1, which the chord absorbs), and for any
 normalization of p within Q. Reported per window and q slice (macros/peak_significance.md, section 1):
 
-* the peak location m_hat (the interior bin of largest d) and height d_max = max d, per draw;
-* P_loc, the notebook's local significance: the fraction of draws with d > 0 at m_star, one fixed bin, the interior bin
-  where the median of d over draws is largest (the notebook fixes a peak mass by hand instead);
+* the peak location m_loc (m_hat in the code: the interior bin of largest d) and height d_max = max d, per draw;
+* the integrated excess I = int d d(ln m1) over the window (bins x dlnm; d = 0 at both ends), and
+  P_loc = P(I > 0), the fraction of draws with a positive integrated excess (user, 2026-12-02; it replaces the
+  notebook's fraction of draws with d > 0 at one fixed bin m_star, the interior bin of largest median d, kept in the
+  CSV as P_bin);
 * F_int, the signed integrated excess, sum over the window's bins of (p - exp(chord)) / sum of p, and P(F_int > 0).
 
 These are posterior probabilities, not p-values: a featureless density with noise gives d > 0 about half the time,
@@ -27,11 +29,9 @@ Two departures from the notebook:
 
 * The chord joins bin centres. The notebook pairs bin edges with the column of the bin to their left, so its excess
   is exactly 0 in the window's first bin; here both end bins sit on the chord and the interior bins carry the excess.
-* m2 > 3 Msun empties part of the low-m1 end at low q (for 0.3 < q < 0.65, every q in the range is allowed only for
-  m1 > 10 Msun). In the q bands, a bin is kept only if the cut leaves all its q bins in Q, i.e. m1 q_min >= 3 Msun, so
-  the cut cannot make a rising edge; the window used is printed and written to the CSV, and flagged where it was
-  shortened. Over all q the cut is part of the population at every m1 (q < 3 / m1 is always removed), so all bins are
-  kept there, as in the notebook's marginal; its excess at the low-mass end includes the cut's shape.
+* Every bin of the window is kept, with p summed over the whole q range Q where m2 > 3 Msun allows it (user,
+  2026-12-02: the cut's shape at the low-m1 end of the low-q band is accepted; it enters the prior too). Until then,
+  q-band bins were dropped unless the cut left all their q bins; no own-q window was affected, only grid panels.
 
 The fit figures (user, 2026-10-26) put the joint (m1, q) Gaussian + power-law fits of macros/joint_fits.py (per draw,
 results/post_processing/<run>_joint_fits.npz) through the same chord subtraction: each draw's fitted density is
@@ -39,7 +39,8 @@ integrated over the panel's q slice (truncated Gaussians in q, analytic), evalua
 chord subtracted; draws without a fitted peak are left out.
 
 Also (user, 2026-10-30, draft TODOs): PLocPrior, P_loc under the mass field's empirical-Bayes prior
-(prior_fits.prior_p_mass: each posterior draw's kernel parameters, fresh white noise) at the posterior's m_star bin;
+(prior_fits.prior_p_mass: each posterior draw's kernel parameters, fresh white noise), with LocPrior and IntPrior the
+prior's m_loc and I (user, 2026-12-02);
 PLocAllQ, P_loc over all q (each peak's window in the 'all' slice, its own m_star); and the events in each peak's
 count window (EVENT_WINDOWS, with q in its own range): NEvents, those whose PE medians of m1 and q lie in it, and
 NEventsPE, the sum over events of the fraction of their PE samples in it (the PE prior, not population-reweighted).
@@ -88,8 +89,7 @@ def slice_density(p_mass, q_range):
     """p(ln m1, q in Q) per draw, (draws, Bm), and the m1 bins where m2 > 3 Msun leaves every q bin of Q."""
     sel = (A.q_c >= q_range[0] - 1e-9) & (A.q_c <= q_range[1] + 1e-9)
     p = p_mass[:, :, sel].sum(2).astype(float) * A.dq
-    full = A.m_c * A.q_c[sel].min() >= A.MIN_M if q_range[0] > 0 else np.ones(A.B, bool)   # see the docstring
-    return p, full
+    return p, np.ones(A.B, bool)                                      # every bin kept (see the docstring)
 
 
 def excess(p, full, window):
@@ -108,8 +108,9 @@ def excess(p, full, window):
     j_star = 1 + int(np.argmax(np.median(inner, axis=0)))
     pw = p[:, idx]
     F = (pw - np.exp(chord)).sum(1) / pw.sum(1)
+    I = d.sum(1) * A.dlnm                                             # integrated excess, int d d(ln m1)
     return dict(idx=idx, m=A.m_c[idx], d=d, m_hat=A.m_c[idx][j], height=inner.max(1), m_star=A.m_c[idx][j_star],
-                P_loc=float(np.mean(d[:, j_star] > 0)), F=F, P_F=float(np.mean(F > 0)),
+                I=I, P_loc=float(np.mean(I > 0)), P_bin=float(np.mean(d[:, j_star] > 0)), F=F, P_F=float(np.mean(F > 0)),
                 window_used=(float(A.m_c[idx[0]]), float(A.m_c[idx[-1]])),
                 shortened=bool(A.m_c[idx[0]] > A.m_c[(A.m_c >= window[0]) & (A.m_c <= window[1])][0]))
 
@@ -131,7 +132,11 @@ def compute(runs):
             if e is not None:
                 p, _ = slice_density(prior, qr)
                 d = excess_at(p, e['idx'])
-                e['P_loc_prior'] = float(np.mean(d[:, list(e['idx']).index(int(np.flatnonzero(A.m_c == e['m_star'])[0]))] > 0))
+                I = d.sum(1) * A.dlnm
+                e['P_loc_prior'] = float(np.mean(I > 0))
+                e['I_prior'] = I
+                e['m_hat_prior'] = A.m_c[e['idx']][1 + np.argmax(d[:, 1:-1], axis=1)]
+                e['P_bin_prior'] = float(np.mean(d[:, list(e['idx']).index(int(np.flatnonzero(A.m_c == e['m_star'])[0]))] > 0))
         del prior
     return out
 
@@ -185,19 +190,25 @@ def table(res):
                 rows.append(dict(row, note='fewer than 3 bins left by m2 > 3 Msun'))
                 continue
             q = lambda v: np.percentile(v, [50, 5, 95])
-            mh, ht, F = q(e['m_hat']), q(e['height']), q(e['F'])
+            mh, ht, F, I = q(e['m_hat']), q(e['height']), q(e['F']), q(e['I'])
+            pr = {}
+            if 'I_prior' in e:
+                Ip, mp = q(e['I_prior']), q(e['m_hat_prior'])
+                pr = dict(P_loc_prior=e['P_loc_prior'], P_bin_prior=e['P_bin_prior'], I_prior=Ip[0], I_prior_lo=Ip[1],
+                          I_prior_hi=Ip[2], m_hat_prior=mp[0], m_hat_prior_lo=mp[1], m_hat_prior_hi=mp[2])
             rows.append(dict(row, window_used=tuple(round(v, 2) for v in e['window_used']), shortened=e['shortened'],
                              m_hat=mh[0], m_hat_lo=mh[1], m_hat_hi=mh[2], height=ht[0], height_lo=ht[1], height_hi=ht[2],
-                             m_star=round(float(e['m_star']), 2), P_loc=e['P_loc'], F_int=F[0], F_int_lo=F[1],
-                             F_int_hi=F[2], P_F_int=e['P_F'], note=''))
+                             m_star=round(float(e['m_star']), 2), P_loc=e['P_loc'], P_bin=e['P_bin'], I=I[0], I_lo=I[1],
+                             I_hi=I[2], F_int=F[0], F_int_lo=F[1], F_int_hi=F[2], P_F_int=e['P_F'], **pr, note=''))
     return pd.DataFrame(rows)
 
 
 def macros(res):
     lines = ['% Excess over a local power law (chord in ln m1, ln p) in the fit windows, each peak in its own q range '
              '(macros/peak_excess.py)',
-             '% PLoc: P(excess > 0) at the bin of largest median excess; Height: max excess (natural log), median and '
-             '90%; Loc: its m1; FInt: signed integrated excess fraction; PFInt: P(FInt > 0)']
+             '% PLoc: P(I > 0), I = int (excess) d ln m1 over the window; Int: I, median and 90%; Height: max excess '
+             '(natural log); Loc: its m1 (m_loc); Prior: under the empirical-Bayes prior; FInt: signed integrated excess '
+             'fraction; PFInt: P(FInt > 0)']
     for run, R in res.items():
         suffix = RUN_NAMES.get(run, run.replace('_', ''))
         lines.append(f'% {run}')
@@ -210,10 +221,13 @@ def macros(res):
             lines += [rf'\newcommand{{\peak{tex}ExcessPLoc{suffix}}}{{{pct(e["P_loc"])}}}',
                       rf'\newcommand{{\peak{tex}ExcessHeight{suffix}}}{{{fmt(e["height"])}}}',
                       rf'\newcommand{{\peak{tex}ExcessLoc{suffix}}}{{{fmt(e["m_hat"], MASS_DEC)}}}',
+                      rf'\newcommand{{\peak{tex}ExcessInt{suffix}}}{{{fmt(e["I"])}}}',
                       rf'\newcommand{{\peak{tex}ExcessFInt{suffix}}}{{{fmt(e["F"])}}}',
                       rf'\newcommand{{\peak{tex}ExcessPFInt{suffix}}}{{{pct(e["P_F"])}}}']
             if 'P_loc_prior' in e:
-                lines.append(rf'\newcommand{{\peak{tex}ExcessPLocPrior{suffix}}}{{{pct(e["P_loc_prior"])}}}')
+                lines += [rf'\newcommand{{\peak{tex}ExcessPLocPrior{suffix}}}{{{pct(e["P_loc_prior"])}}}',
+                          rf'\newcommand{{\peak{tex}ExcessIntPrior{suffix}}}{{{fmt(e["I_prior"])}}}',
+                          rf'\newcommand{{\peak{tex}ExcessLocPrior{suffix}}}{{{fmt(e["m_hat_prior"], MASS_DEC)}}}']
             a = R[(name, 'all')]
             if a is not None:
                 lines.append(rf'\newcommand{{\peak{tex}ExcessPLocAllQ{suffix}}}{{{pct(a["P_loc"])}}}')
@@ -415,8 +429,8 @@ def main(runs):
     os.makedirs(os.path.dirname(CSV), exist_ok=True)
     df.to_csv(CSV, index=False)
     print(f'wrote {CSV}')
-    cols = ['run', 'peak', 'q_slice', 'window_used', 'shortened', 'm_star', 'P_loc', 'height', 'm_hat', 'F_int',
-            'P_F_int', 'note']
+    cols = ['run', 'peak', 'q_slice', 'm_star', 'P_loc', 'P_loc_prior', 'P_bin', 'P_bin_prior', 'I', 'I_prior',
+            'height', 'm_hat', 'm_hat_lo', 'm_hat_hi', 'm_hat_prior', 'm_hat_prior_lo', 'm_hat_prior_hi', 'note']
     with np.printoptions(precision=3):
         print(df[[c for c in cols if c in df]].to_string(index=False, float_format=lambda v: f'{v:.3f}'))
     macros(res)
