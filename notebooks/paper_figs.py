@@ -1483,15 +1483,64 @@ def corr_map_figure(R, core):
     return fig
 
 
+def m1_cdf(r, q_range):
+    """(draws, Bm + 1) CDF of p(m1 | q in q_range) at the ln m1 bin edges (windowed mass field)."""
+    t = (A.q_c >= q_range[0]) & (A.q_c <= q_range[1])
+    p = r.p_mass[:, :, t].astype(float).sum(2)
+    c = np.concatenate([np.zeros((len(p), 1)), np.cumsum(p, 1)], 1)
+    return c / c[:, -1:]
+
+
+def m1_cdf_figure(R):
+    """CDFs of the primary mass over all q and in the two mass ratio ranges, on a probit axis (Phi^-1 of the CDF;
+    user, 2026-12-03): the first run's median and 90% (bands; all q as lines), the second run's median dashed."""
+    from matplotlib.scale import FuncScale
+    from scipy.special import ndtr, ndtri
+    runs = list(R)
+    fig, ax = plt.subplots(figsize=(ONE_COL, 2.6))
+    m = np.exp(A.lnm_edges)
+    eps = 1e-6
+    fwd = lambda y: ndtri(np.clip(y, eps, 1 - eps))
+    ax.set_yscale(FuncScale(ax, (fwd, ndtr)))
+    curves = [((0., 1.), 'k', r'all $q$')] + [(qr, c, n) for qr, c, n in zip(A.SUMMARY_Q_RANGES, COLS, Q_NAMES)]
+    handles, names = [], []
+    for qr, c, name in curves:
+        lo, md, hi = np.percentile(m1_cdf(R[runs[0]], qr), [5, 50, 95], axis=0)
+        if c == 'k':
+            for y in (lo, hi):
+                ax.plot(m, y, color=c, lw=0.7)
+        else:
+            ax.fill_between(m, lo, hi, color=c, alpha=0.3, lw=0)
+        ax.plot(m, md, color=c, lw=1.0)
+        if len(runs) > 1:
+            ax.plot(m, np.median(m1_cdf(R[runs[1]], qr), 0), color=c, lw=0.8, ls='--')
+        handles.append((Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) if c != 'k'
+                       else Line2D([], [], color='k', lw=0.7))
+        names.append(name)
+    if len(runs) > 1:
+        handles.append(Line2D([], [], color='0.4', lw=0.8, ls='--')); names.append(f'{RUNS[runs[1]]}, median')
+    ticks = [0.01, 0.1, 0.5, 0.9, 0.99, 0.999, 0.9999]
+    ax.set_yticks(ticks, [f'${t:g}$' for t in ticks]); ax.minorticks_off()
+    ax.set_ylim(0.01, 0.9999)
+    ax.set_xscale('log'); ax.set_xlim(M_MIN, 200.)
+    ax.set_xticks([5, 10, 20, 50, 100, 200], ['$5$', '$10$', '$20$', '$50$', '$100$', '$200$'])
+    ax.grid(True, which='major', **{k: v for k, v in GRID.items() if k != 'zorder'})
+    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_ylabel(r'$P(< m_1 \mid q)$')
+    ax.legend(handles, names, loc='lower right', **LEG)
+    fig.tight_layout()
+    return fig
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', nargs='?', default='all', choices=('mass', 'massalt', 'chi', 'chip', 'chiq', 'chiqm', 'corr', 'm2', 'm2fix', 'm1m2', 'm2q', 'spin', 'book', 'remnant', 'talk', 'qratio', 'all'))
+    ap.add_argument('what', nargs='?', default='all', choices=('mass', 'massalt', 'chi', 'chip', 'chiq', 'chiqm', 'corr', 'm2', 'm2fix', 'm1m2', 'm2q', 'spin', 'book', 'remnant', 'talk', 'qratio', 'cdf', 'all'))
     ap.add_argument('--core', action='store_true')
     ap.add_argument('--prior', action='store_true', help='chi / chip: overlay the spin prior (macros/spin_prior.py)')
     ap.add_argument('--lvk', action='store_true', help='chiq: overlay the GWTC-5 chi_eff | q models (lvk_chi_q)')
     ap.add_argument('--mean-asinh', type=float, default=0.03)
     args = ap.parse_args()
-    need = {'mass': list(RUNS), 'massalt': list(RUNS)[:1], 'chi': list(RUNS), 'chip': list(RUNS), 'chiq': list(RUNS), 'chiqm': list(RUNS), 'corr': list(RUNS), 'm2': list(RUNS), 'm2fix': list(RUNS), 'm1m2': list(RUNS), 'm2q': list(RUNS), 'remnant': list(RUNS), 'qratio': list(RUNS), 'talk': list(RUNS)[:1],
+    need = {'mass': list(RUNS), 'massalt': list(RUNS)[:1], 'chi': list(RUNS), 'chip': list(RUNS), 'chiq': list(RUNS), 'chiqm': list(RUNS), 'corr': list(RUNS), 'm2': list(RUNS), 'm2fix': list(RUNS), 'm1m2': list(RUNS), 'm2q': list(RUNS), 'remnant': list(RUNS), 'qratio': list(RUNS), 'cdf': list(RUNS), 'talk': list(RUNS)[:1],
             'all': list(RUNS)}.get(args.what, [])
     R = {run: A.load_light(run) for run in need}
     import pixelpop  # noqa: F401  (its import resets matplotlib's rcParams; import it before the style)
@@ -1519,6 +1568,8 @@ def main():
         plt.rcParams.update(SMALL_RC)
     if args.what in ('book', 'all'):
         plot_style.save(bookkeeping_figure(), 'peak_bookkeeping')
+    if args.what == 'cdf':
+        plot_style.save(m1_cdf_figure(R), 'mass_m1_cdf_probit')
     if args.what in ('qratio', 'all'):
         plot_style.save(q_ratio_figure(R), 'chi_eff_sd_q_ratio_m1_core')
         plot_style.save(sd_map_figure(R), 'chi_eff_sd_map_m1_q_core')
