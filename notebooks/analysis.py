@@ -931,6 +931,13 @@ def spin_region_figure_paper(R, m_regions, q_regions=REGION_Q[::-1], s=0.78, r=0
             img = np.where(med[(mr, qr)] > 0, med[(mr, qr)], np.nan)
             pcm = ax_m.pcolormesh(e_edges, p_edges, img.T, norm=LogNorm(vmin=vmin, vmax=vmax), cmap='inferno',
                                   shading='flat', rasterized=True)
+            # the unphysical (chi_eff, chi_p) region in grey, bounded by chi_p_max at the region's largest q (as the
+            # letter's Fig. 2, paper_figs.marginal_block; user, 2026-12-03)
+            # (model.chi_p_max inline: importing model imports pixelpop, which resets the rcParams' usetex)
+            q_top = q_edges[1:][(q_c >= qr[0]) & (q_c <= qr[1])].max()
+            eg = np.linspace(-1., 1., 2001)
+            x = np.clip((1 + q_top) * np.abs(eg) - q_top, 0., 1.)
+            ax_m.fill_between(eg, np.sqrt(1 - x ** 2), 1.01, color='0.65', lw=0, zorder=1.5)
             ax_m.set_xlim(*REGION_CHI_EFF_RANGE); ax_m.set_ylim(0, 1)
             for j, c in zip(ip, cs):
                 ax_m.axhline(p_c[j], color=c, lw=0.6, ls='--')
