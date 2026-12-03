@@ -46,6 +46,7 @@
 \inputmacros{spin_ranges}
 \inputmacros{cut_compare}
 \inputmacros{convergence}
+\inputmacros{m1_percentiles}
 
 % math macros
 \newcommand{\Msun}{\ensuremath{\mathrm{M}_{\odot}}}
@@ -280,6 +281,18 @@ The prior is stationary in $(\ln m_1, q)$, but the $q > (3\,\Msun)/m_1$ constrai
     \end{tabular}
     \end{ruledtabular}
 \end{table}
+
+\subsection{The upper end of the mass spectrum}
+\label{sm: upper end}
+
+\red{Figure~\ref{fig: m1 cdf} shows the cumulative distribution of $m_1$ over all mass ratios and in the two mass ratio ranges, on a probit axis that resolves both tails, and the posteriors of its upper percentiles. Near equal masses the merger rate nearly vanishes above the $\featThirtyFive\,\Msun$ peak: for $q \in [0.8, 1]$, 99\% of mergers have $m_1 < \mOnePctNinetyNineHiFlex\,\Msun$ ($\mOnePctNinetyNineHiGauss\,\Msun$ for the \gaussianspins model), against $\mOnePctNinetyNineLoFlex\,\Msun$ ($\mOnePctNinetyNineLoGauss\,\Msun$) for $q \in [0.3, 0.65]$ and $\mOnePctNinetyNineAllFlex\,\Msun$ ($\mOnePctNinetyNineAllGauss\,\Msun$) over all mass ratios. The 99.9th percentiles keep the same order, $\mOnePctNinetyNineNineHiFlex$, $\mOnePctNinetyNineNineLoFlex$ and $\mOnePctNinetyNineNineAllFlex\,\Msun$, but are broader, and the 99.99th percentiles are set by the prior. Under the empirical-Bayes prior every percentile spans most of the $m_1$ range. A near-equal-mass binary above $\sim 45\,\Msun$ needs two \acp{BH} in the pair-instability gap, while an unequal-mass binary needs only its primary there (main text).}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{draft/plots/mass_m1_cdf_percentiles.pdf}
+    \caption{\red{Top: the cumulative distribution $P(< m_1 \mid q)$ of the primary mass over all mass ratios (black, 90\%) and for $0.3 < q < 0.65$ (blue) and $0.8 < q < 1$ (orange; median and 90\%), on a probit axis ($\Phi^{-1}$ of the cumulative probability), for the \flexiblespins model. Below: the posteriors of the masses below which 99\%, 99.9\% and 99.99\% of mergers lie, in the same colours, and their empirical-Bayes prior over all mass ratios (grey; its pile-up at the upper edge of the $m_1$ grid is cut off).}}
+    \label{fig: m1 cdf}
+\end{figure}
 
 \section{The spin distribution}
 \label{sm: spins}
