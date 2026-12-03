@@ -40,7 +40,8 @@ chord subtracted; draws without a fitted peak are left out.
 
 Also (user, 2026-10-30, draft TODOs): PLocPrior, P_loc under the mass field's empirical-Bayes prior
 (prior_fits.prior_p_mass: each posterior draw's kernel parameters, fresh white noise), with LocPrior and IntPrior the
-prior's m_loc and I (user, 2026-12-02);
+prior's m_loc and I, and Odds, the posterior-to-prior odds ratio for I > 0 against I < 0 (q_contrast.sign_bf;
+user, 2026-12-02);
 PLocAllQ, P_loc over all q (each peak's window in the 'all' slice, its own m_star); and the events in each peak's
 count window (EVENT_WINDOWS, with q in its own range): NEvents, those whose PE medians of m1 and q lie in it, and
 NEventsPE, the sum over events of the fraction of their PE samples in it (the PE prior, not population-reweighted).
@@ -231,7 +232,9 @@ def macros(res):
                       rf'\newcommand{{\peak{tex}ExcessFInt{suffix}}}{{{fmt(e["F"])}}}',
                       rf'\newcommand{{\peak{tex}ExcessPFInt{suffix}}}{{{pct(e["P_F"])}}}']
             if 'P_loc_prior' in e:
+                from q_contrast import sign_bf
                 lines += [rf'\newcommand{{\peak{tex}ExcessPLocPrior{suffix}}}{{{pct(e["P_loc_prior"])}}}',
+                          rf'\newcommand{{\peak{tex}ExcessOdds{suffix}}}{{{sign_bf(e["I"], e["I_prior"])}}}',
                           rf'\newcommand{{\peak{tex}ExcessIntPrior{suffix}}}{{{nozero(fmt(e["I_prior"]))}}}',
                           rf'\newcommand{{\peak{tex}ExcessLocPrior{suffix}}}{{{fmt(e["m_hat_prior"], MASS_DEC)}}}']
             a = R[(name, 'all')]
