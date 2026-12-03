@@ -1228,10 +1228,10 @@ def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
         # colour bar over the excluded m2 < MIN_M corner (lower left), ticks and label above it
         # on a rounded, 80% opaque box as Fig. 1 (user, 2026-12-02); bar shifted in so the 0.03 label clears the box edge
         from matplotlib.patches import FancyBboxPatch
-        ax_m.add_patch(FancyBboxPatch((0.035, 0.035), 0.44, 0.27, boxstyle='round,pad=0.008,rounding_size=0.02',
+        ax_m.add_patch(FancyBboxPatch((0.035, 0.035), 0.45, 0.235, boxstyle='round,pad=0.008,rounding_size=0.02',
                                       transform=ax_m.transAxes, facecolor=(1, 1, 1, 0.8), edgecolor='k', lw=0.5,
                                       zorder=4.5))
-        cax = ax_m.inset_axes([0.09, 0.075, 0.33, 0.045])
+        cax = ax_m.inset_axes([0.115, 0.07, 0.29, 0.045])
         cb = fig.colorbar(pc, cax=cax, orientation='horizontal')
         cb.set_ticks((0.03, 0.1, 0.5), labels=['$0.03$', '$0.1$', '$0.5$']); cb.ax.minorticks_off()
         cb.ax.tick_params(direction='out', labelsize=6, pad=1, length=2)
