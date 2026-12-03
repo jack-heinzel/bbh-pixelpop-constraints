@@ -203,6 +203,12 @@ def table(res):
     return pd.DataFrame(rows)
 
 
+def nozero(s):
+    """'-0.0^{...}' -> '0.0^{...}' (a median that rounds to zero carries no sign)."""
+    import re
+    return re.sub(r'^-(0(?:\.0+)?)(?=\^|$)', r'\1', s)
+
+
 def macros(res):
     lines = ['% Excess over a local power law (chord in ln m1, ln p) in the fit windows, each peak in its own q range '
              '(macros/peak_excess.py)',
@@ -221,12 +227,12 @@ def macros(res):
             lines += [rf'\newcommand{{\peak{tex}ExcessPLoc{suffix}}}{{{pct(e["P_loc"])}}}',
                       rf'\newcommand{{\peak{tex}ExcessHeight{suffix}}}{{{fmt(e["height"])}}}',
                       rf'\newcommand{{\peak{tex}ExcessLoc{suffix}}}{{{fmt(e["m_hat"], MASS_DEC)}}}',
-                      rf'\newcommand{{\peak{tex}ExcessInt{suffix}}}{{{fmt(e["I"])}}}',
+                      rf'\newcommand{{\peak{tex}ExcessInt{suffix}}}{{{nozero(fmt(e["I"]))}}}',
                       rf'\newcommand{{\peak{tex}ExcessFInt{suffix}}}{{{fmt(e["F"])}}}',
                       rf'\newcommand{{\peak{tex}ExcessPFInt{suffix}}}{{{pct(e["P_F"])}}}']
             if 'P_loc_prior' in e:
                 lines += [rf'\newcommand{{\peak{tex}ExcessPLocPrior{suffix}}}{{{pct(e["P_loc_prior"])}}}',
-                          rf'\newcommand{{\peak{tex}ExcessIntPrior{suffix}}}{{{fmt(e["I_prior"])}}}',
+                          rf'\newcommand{{\peak{tex}ExcessIntPrior{suffix}}}{{{nozero(fmt(e["I_prior"]))}}}',
                           rf'\newcommand{{\peak{tex}ExcessLocPrior{suffix}}}{{{fmt(e["m_hat_prior"], MASS_DEC)}}}']
             a = R[(name, 'all')]
             if a is not None:
