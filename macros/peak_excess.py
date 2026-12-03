@@ -22,10 +22,11 @@ normalization of p within Q. Reported per window and q slice (macros/peak_signif
   CSV as P_bin);
 * F_int, the signed integrated excess, sum over the window's bins of (p - exp(chord)) / sum of p, and P(F_int > 0).
 
-* P_peak (user, 2026-12-02: the End Matter's rise-then-fall question, on the same windows, density and prior): the
-  window split into three equal parts in ln m1, R_k the mean rate per Msun in each (integral of p(m1 | q in Q) dm1 over
-  the part / its width in Msun, bins weighted by the fraction of their ln m1 width inside), and
-  P_peak = P(R_mid > R_lo and R_mid > R_hi). Unlike d, this depends on the measure: it is a maximum of dR/dm1.
+* P_peak (user, 2026-12-02: the End Matter's rise-then-fall question, on the same density and prior): the thirds in
+  ln m1 of a hand-chosen window close to centred on the feature (PEAK_WINDOWS: the fit windows, except 10 Msun, whose
+  [5, 15] centres at 8.7, and 33 Msun, [25, 40] at 31.6; not the fitted mu, user). R_k is the mean rate
+  per Msun in each (integral of p(m1 | q in Q) dm1 over the piece / its width in Msun, bins weighted by the fraction of
+  their ln m1 width inside), and P_peak = P(R_mid > R_lo and R_mid > R_hi). Unlike d, this depends on the measure: it is a maximum of dR/dm1.
   The chord excess is positive for a steepening power law too, so P_loc asks 'a feature?', P_peak 'a local maximum?'.
 
 These are posterior probabilities, not p-values: a featureless density with noise gives d > 0 about half the time,
@@ -99,6 +100,10 @@ def slice_density(p_mass, q_range):
     return p, np.ones(A.B, bool)                                      # every bin kept (see the docstring)
 
 
+# P_peak windows, close to centred in ln m1 on the features (centres 9.5, 21.2, 32.9, 63.2 Msun; user, 2026-12-02)
+PEAK_WINDOWS = {'10': (6., 15.), '35': (27., 40.), '20': (15., 30.), '60': (40., 100.)}
+
+
 def thirds(window):
     """The window split into three equal parts in ln m1 (Msun)."""
     e = np.exp(np.linspace(*np.log(window), 4))
@@ -119,7 +124,7 @@ def is_peak(p, window):
     return (r[:, 1] > r[:, 0]) & (r[:, 1] > r[:, 2])
 
 
-def excess(p, full, window):
+def excess(p, full, window, peak_window=None):
     """Chord excess in one m1 window: dict with the bins used and the per-draw statistics (see the module docstring)."""
     idx = np.flatnonzero((A.m_c >= window[0]) & (A.m_c <= window[1]) & full)
     if len(idx) < 3:
@@ -137,7 +142,7 @@ def excess(p, full, window):
     F = (pw - np.exp(chord)).sum(1) / pw.sum(1)
     I = d.sum(1) * A.dlnm                                             # integrated excess, int d d(ln m1)
     return dict(idx=idx, m=A.m_c[idx], d=d, m_hat=A.m_c[idx][j], height=inner.max(1), m_star=A.m_c[idx][j_star],
-                I=I, P_loc=float(np.mean(I > 0)), peak=is_peak(p, window), P_peak=float(np.mean(is_peak(p, window))), P_bin=float(np.mean(d[:, j_star] > 0)), F=F, P_F=float(np.mean(F > 0)),
+                I=I, P_loc=float(np.mean(I > 0)), peak=is_peak(p, peak_window or window), P_peak=float(np.mean(is_peak(p, peak_window or window))), P_bin=float(np.mean(d[:, j_star] > 0)), F=F, P_F=float(np.mean(F > 0)),
                 window_used=(float(A.m_c[idx[0]]), float(A.m_c[idx[-1]])),
                 shortened=bool(A.m_c[idx[0]] > A.m_c[(A.m_c >= window[0]) & (A.m_c <= window[1])][0]))
 
@@ -151,7 +156,7 @@ def compute(runs):
         for qs, qr in Q_SLICES.items():
             p, full = slice_density(p_mass, qr)
             for name, (_, win, _) in PEAKS.items():
-                out[run][(name, qs)] = excess(p, full, win)
+                out[run][(name, qs)] = excess(p, full, win, PEAK_WINDOWS[name])
         del p_mass
         prior = prior_p_mass(load_hyper(run))
         for name, (qr, win, _) in PEAKS.items():
@@ -161,7 +166,7 @@ def compute(runs):
                 d = excess_at(p, e['idx'])
                 I = d.sum(1) * A.dlnm
                 e['P_loc_prior'] = float(np.mean(I > 0))
-                e['peak_prior'] = is_peak(p, win)
+                e['peak_prior'] = is_peak(p, PEAK_WINDOWS[name])
                 e['P_peak_prior'] = float(np.mean(e['peak_prior']))
                 a = out[run][(name, 'all')]
                 if a is not None:
@@ -169,7 +174,7 @@ def compute(runs):
                     da = excess_at(pa, a['idx'])
                     a['I_prior'] = da.sum(1) * A.dlnm
                     a['P_loc_prior'] = float(np.mean(a['I_prior'] > 0))
-                    a['peak_prior'] = is_peak(pa, win)
+                    a['peak_prior'] = is_peak(pa, PEAK_WINDOWS[name])
                     a['P_peak_prior'] = float(np.mean(a['peak_prior']))
                 e['I_prior'] = I
                 e['m_hat_prior'] = A.m_c[e['idx']][1 + np.argmax(d[:, 1:-1], axis=1)]
@@ -287,10 +292,10 @@ def macros(res):
                 lines.append(rf'\newcommand{{\peak{tex}ExcessPLocAllQ{suffix}}}{{{pct(a["P_loc"])}}}')
                 lines.append(rf'\newcommand{{\peak{tex}ExcessPPeakAllQ{suffix}}}{{{pct(a["P_peak"])}}}')
                 if 'peak_prior' in a:
-                    lines += [rf'\newcommand{{\peak{tex}ExcessPLocPriorAllQ{suffix}}}{{{pct(a["P_loc_prior"])}}}',
-                              rf'\newcommand{{\peak{tex}ExcessOddsAllQ{suffix}}}{{{sign_bf(a["I"], a["I_prior"])}}}',
-                              rf'\newcommand{{\peak{tex}ExcessPPeakPriorAllQ{suffix}}}{{{pct(a["P_peak_prior"])}}}',
-                              rf'\newcommand{{\peak{tex}ExcessPeakOddsAllQ{suffix}}}{{{sign_bf(a["peak"] - 0.5, a["peak_prior"] - 0.5)}}}']
+                    lines += [rf'\newcommand{{\peak{tex}ExcessPLocAllQPrior{suffix}}}{{{pct(a["P_loc_prior"])}}}',
+                              rf'\newcommand{{\peak{tex}ExcessAllQOdds{suffix}}}{{{sign_bf(a["I"], a["I_prior"])}}}',
+                              rf'\newcommand{{\peak{tex}ExcessPPeakAllQPrior{suffix}}}{{{pct(a["P_peak_prior"])}}}',
+                              rf'\newcommand{{\peak{tex}ExcessPeakAllQOdds{suffix}}}{{{sign_bf(a["peak"] - 0.5, a["peak_prior"] - 0.5)}}}']
     lines.append(f'% events in m1 windows {EVENT_WINDOWS} Msun, q in each peak\'s own range: NEvents by PE medians, '
                  'NEventsPE the summed PE fractions')
     for name, (n_med, n_pe) in event_counts().items():
