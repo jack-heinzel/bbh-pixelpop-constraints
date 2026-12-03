@@ -657,6 +657,7 @@ def event_chip(d, lib, i, n=5000, seed=2):
     return out
 
 
+SHOW_BITS = False   # per-event chi_p information in bits on the SM figures: off (user, 2026-12-02, not discussed in the paper)
 # Spinformation (Plunkett, Heinzel, Wolfe, Gerosa & Vitale 2026, arXiv:2610.18973), Table 1: KL_p, KL_eff [bits] of
 # the GWTC-5 BBHs with KL_p > 0.25 (component-spin information beyond (chi_eff, chi_p) and beyond chi_eff alone), plus
 # GW250114 from their text (KL_p = 0.08, ~2.2 bits beyond chi_eff). By the chain rule, KL_eff - KL_p ~ the information
@@ -891,7 +892,7 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
         if x2 > 0:
             ax.axvline(np.sqrt(x2), color='k', ls=':', lw=0.8)
         name = short_name(d['names'][i])
-        kl = next((f'\n{v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '')
+        kl = next((f'\n{v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '') if SHOW_BITS else ''
         ax.text(0.97, 0.95, name.split('_')[0] + '\n' + rf'$P = {Pbar[i, k]:.2f}$' + rank_note(Pbar, k, i, n) + '\n'
                 + rf'$\chi_\mathrm{{eff}} = {ce:.2f}$' + '\n' + rf'$q = {qq:.2f}$' + kl, transform=ax.transAxes,
                 ha='right', va='top', fontsize=5.3, bbox=dict(fc='w', ec='none', alpha=0.8, pad=1), zorder=10)
@@ -933,7 +934,7 @@ def chip_features_figure(d, Pbar, label, n=3, lib=None):
             x2 = CHI_F ** 2 - ((1 + qq) * ce) ** 2
             if x2 > 0:
                 ax.axvline(np.sqrt(x2), color='k', ls=':', lw=0.8)
-            kl = next((f', {v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '')
+            kl = next((f', {v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '') if SHOW_BITS else ''
             ax.text(0.97, 0.95, short_name(d['names'][i]) + '\n'
                     + rf'${fx[f]}\,\textrm{{M}}_\odot$, $P = {Pbar[i, k]:.2f}$' + kl + '\n'
                     + rf'$\chi_\mathrm{{eff}} = {ce:.2f}$, $q = {qq:.2f}$', transform=ax.transAxes, ha='right',
@@ -974,7 +975,7 @@ def chip_members_2d_figure(d, Pbar, label, feature='20', n=10):
         ce = np.linspace(-CHI_F, CHI_F, 400) / (1 + qq)
         ax.plot(ce, np.sqrt(np.maximum(CHI_F ** 2 - ((1 + qq) * ce) ** 2, 0)), 'k--', lw=0.7)
         name = short_name(d['names'][i])
-        kl = next((f'\n{v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '')
+        kl = next((f'\n{v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '') if SHOW_BITS else ''
         ax.text(0.03, 0.95, name.split('_')[0] + '\n' + rf'$P = {Pbar[i, k]:.2f}$' + rank_note(Pbar, k, i, n) + '\n'
                 + rf'$q = {qq:.2f}$' + kl, transform=ax.transAxes, ha='left', va='top', fontsize=5.3,
                 bbox=dict(fc='w', ec='none', alpha=0.8, pad=1), zorder=10)
