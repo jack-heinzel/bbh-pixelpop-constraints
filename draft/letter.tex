@@ -1,3 +1,4 @@
+\ifdefined\combinedpdf\else  % combined.tex inputs this file without its preamble
 \documentclass[%
     aps,
     prl,
@@ -10,95 +11,12 @@
     amsmath,amssymb,
 ]{revtex4-2}
 
-% \bibliographystyle{apsrev4-1}
-
-% \usepackage{widetext}
-\usepackage{graphicx}
-\usepackage{tabularx}
-\usepackage{dcolumn}
-\usepackage{bm}
-\usepackage{bold-extra}
-\usepackage[ruled,vlined]{algorithm2e}
-
-\usepackage[dvipsnames]{xcolor}
-\usepackage[hidelinks]{hyperref}
-\usepackage{acronym}
-\usepackage{physics}
-\usepackage{orcidlink}
-\usepackage{xspace}
-\usepackage{datatool}
-
-\graphicspath{{plots}{plots/posterior_samples}{plots/prior_samples}}
-
-
-\input{acronyms}
-
-% numbers: copies of ../macros/*.tex (notebooks/draft_figures.sh macros); use in math mode, e.g. $\peakTenMuFlex\,\Msun$.
-% Found from draft/ or from the repository root.
-\newcommand{\inputmacros}[1]{\IfFileExists{macros/#1.tex}{\input{macros/#1}}{\input{draft/macros/#1}}}
-\inputmacros{peak_fits}
-\inputmacros{joint_fits}
-\inputmacros{peak_pairs}
-\inputmacros{peak_excess}
-\inputmacros{m1_percentiles}
-\inputmacros{q_contrast}
-\inputmacros{peak_odds}
-\inputmacros{chi_q_broadening}
-\inputmacros{peak_spins}
-\inputmacros{spin_ranges}
-
-% math macros
-\newcommand{\Msun}{\ensuremath{\mathrm{M}_{\odot}}}
-\newcommand{\chieff}{\ensuremath{\chi_{\mathrm{eff}}}}
-\newcommand{\chip}{\ensuremath{\chi_{\mathrm{p}}}}
-\newcommand{\twoGoneG}{\ac{2G1G}\xspace}
-\newcommand{\mchirp}{\ensuremath{\mathcal{M}_c}}
-\newcommand{\peryear}{\ensuremath{\,\mathrm{yr}^{-1}}}
-
-\newcommand{\red}[1]{{\color{Red} #1}}
-\newcommand{\todo}[1]{{\color{Blue}\bf TODO: #1}}
-\newcommand{\jh}[1]{{\color{orange}JH: #1}}
-\newcommand{\mm}[1]{{\color{ForestGreen}MM: #1}}
-\newcommand{\comment}[1]{}
-
-\newcommand{\PixelPop}{\textsc{PixelPop}\xspace}
-\newcommand{\gwpopulation}{\textsc{GWPopulation}\xspace}
-\newcommand{\BrokenPowerlawTwoPeaks}{\textsc{Broken Powerlaw Plus Two Peaks}\xspace}
-\newcommand{\flexiblespins}{\textsc{Flexible}\xspace}
-\newcommand{\gaussianspins}{\textsc{Gaussian}\xspace}
-
-% feature labels: approximate measured locations (m1 in Msun); macro names keep the old round numbers
-\newcommand{\featTen}{10}
-\newcommand{\featTwenty}{21}
-\newcommand{\featThirtyFive}{33}
-\newcommand{\featSixty}{59}
-
-
-\newcommand{\heading}[1]{\textbf{\textit{#1}}}
-
-\newcolumntype{V}{@{\hspace{\tabcolsep}}>{\vline}c@{\hspace{\tabcolsep}}}  % a centred vertical rule in ruledtabular (an empty column per row)
+\IfFileExists{preamble.tex}{\input{preamble}}{\input{draft/preamble}}
 \begin{document}
+\fi
 
-\title{
-Mass--spin peaks and correlations revealed in the black-hole merger population}
-% \\\jh{title sucks, tbd}
-% \\\mm{Spit balling:
-% \\Mass--spin peaks and correlations revealed in the black-hole merger population
-% \\Multidimensional nonparametric models reveal peaks and correlations over mass and spin in the population of black-hole mergers
-% \\\textsc{PixelPop} reveals detailed mass--spin structure in the black-hole merger population
-% \\Or something that highlights the main astro conclusions" hierarchical mergers, or potential inconsistency of some of the mass features with hierarchical mergers
-% }
-% }
-
-\author{Jack Heinzel\,\orcidlink{0000-0002-5794-821X}}
-\affiliation{Center for Computational Astrophysics, Flatiron Institute, 162 5th Ave, New York, NY
-10010}
-\email{jheinzel@flatironinstitute.org}
-
-\author{Matthew Mould\,\orcidlink{0000-0001-5460-2910}}
-\affiliation{Nottingham Centre of Gravity \& School of Mathematical Sciences,\\University of Nottingham, University Park, Nottingham, NG7 2RD, United Kingdom}
-
-\author{friends}
+\title{\papertitle}
+\paperauthors
 
 \date{\today}
 
@@ -352,7 +270,7 @@ The origin of the $\featThirtyFive\,\Msun$ peak is unknown. A pile-up from pulsa
 
 % \jh{I think we need to qualify this more, especially for 20M. Like there's some weirdness there and it's not impossible that 20Ms are 1G stellar remnants. I just don't know of a paper that shows how to make these}
 
-Since we do not expect stellar evolution can make \acp{BH} of mass $\gtrsim 45\,\Msun$ due to the pair-instability mechanism \cite{}, it lends credence that the $\sim \featSixty\,\Msun$ primaries are not of stellar origin. A natural interpretation is of hierarchical \twoGoneG mergers, and our results are consistent with \twoGoneG across a variety of tests: the spins are consistent with the expectations in both $\chieff$ and $\chip$, and the mass of the $\featSixty\,\Msun$ feature is consistent with the masses of the $\featThirtyFive\,\Msun$ remnants. At higher masses, stellar collisions in young clusters~\cite{DiCarlo:2019fcq, Kremer:2020wtp} and gas accretion in \ac{AGN} disks~\cite{Tagawa:2020qll} can form \acp{BH} in the pair-instability gap without a previous \ac{BBH} merger, but neither naturally explains why the primaries are about twice the mass of the $\sim \featThirtyFive\,\Msun$ peak.
+Since we do not expect stellar evolution can make \acp{BH} of mass $\gtrsim 45\,\Msun$ due to the pair-instability mechanism~\cite{Barkat:1967zz, Heger:2001cd, Belczynski:2016jno, Woosley:2016hmi, Marchant:2018kun, Farmer:2019jed}, it lends credence that the $\sim \featSixty\,\Msun$ primaries are not of stellar origin. A natural interpretation is of hierarchical \twoGoneG mergers, and our results are consistent with \twoGoneG across a variety of tests: the spins are consistent with the expectations in both $\chieff$ and $\chip$, and the mass of the $\featSixty\,\Msun$ feature is consistent with the masses of the $\featThirtyFive\,\Msun$ remnants. At higher masses, stellar collisions in young clusters~\cite{DiCarlo:2019fcq, Kremer:2020wtp} and gas accretion in \ac{AGN} disks~\cite{Tagawa:2020qll} can form \acp{BH} in the pair-instability gap without a previous \ac{BBH} merger, but neither naturally explains why the primaries are about twice the mass of the $\sim \featThirtyFive\,\Msun$ peak.
 
 \jh{I am the least confident about this paragraph}
 The unequal-mass feature at $\featTwenty\,\Msun$ is harder to explain, in part because the hierarchical merger hypothesis does not fit as cleanly: the primary masses are larger than expected for $\sim \featTen\,\Msun$ \ac{BBH} remnants, and the mean $\chip$ is smaller than expected for \twoGoneG. This does not \textit{rule out} the hierarchical merger hypothesis for $\sim \featTwenty\,\Msun$ binaries -- perhaps there are some even higher generation mergers that pull the mean mass upwards. There is also no \textit{requirement} that a \twoGoneG merger at $\sim\featTwenty\,\Msun$ be assembled from $\sim10+10\,\Msun$ remnants, and our too-low $\chip$, while a source of mild tension, is still a tentative measurement. Theoretical predictions for $\sim \featTwenty\,\Msun$ \acp{BBH} also span field and cluster channels. Isolated binaries rarely form unequal-mass binaries with a spinning primary unless accretion onto \acp{BH} is highly super-Eddington~\cite{Zevin:2022wrw}, in which case $\chieff$ is large and \textit{positive}~\cite{Briel:2026qas}, unlike the broad distributions centered near zero that we find at $\featTwenty$. Triples can favor unequal masses~\cite{Su:2021ogc, Martinez:2021tmr} and can tilt spins into the orbital plane, giving $\chieff \approx 0$~\cite{Antonini:2017tgo, Liu:2019gdc}, but they do not by themselves produce large spin magnitudes~\cite{LIGOScientific:2025brd}, so they would give a narrower $\chieff$ distribution. More recently, some stellar models predict a second \ac{BH} mass peak near $\sim$16 $\Msun$, with a possible gap between $\sim$10--12 $\Msun$~\cite{Woosley:2019nnp, Schneider:2023mxe}, and the merger rate rises again above $\sim$16 $\Msun$~\cite{Legred:2026oiz}. Such \acp{BH} could make up the $\featTwenty\,\Msun$ feature, but it is not clear again how their spin magnitudes would become large. It is possible that some \textit{superposition} of channels contribute \acp{BBH} at $\sim\featTwenty\,\Msun$ \cite[e.g.,][]{}, for instance, some overlapping contribution of \twoGoneG mergers and of \acp{BBH} with isolated binary progenitors. These might explain the \textit{qualitative} similarity with a hierarchical merger scenario, but also the quantitative tension (in the comparison to $\featTen\,\Msun$ remnant masses and in the typical $\chip$). 
@@ -421,4 +339,5 @@ This structure appears in the width of the $\chieff$ distribution after \textit{
 
 \bibliography{draft/main}
 
+\ifdefined\combinedpdf\expandafter\endinput\fi
 \end{document}

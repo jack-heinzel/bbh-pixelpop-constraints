@@ -1,0 +1,24 @@
+% Letter + Supplemental Material in one PDF. letter.tex and supplemental.tex skip their own preambles when
+% \combinedpdf is defined; all three share preamble.tex (macros, title, authors). One reference list, after
+% the letter's End Matter; the SM restarts in one column with S-numbered sections, equations, figures and tables.
+\def\combinedpdf{}
+\documentclass[%
+    aps,
+    prl,
+    reprint,
+    superscriptaddress,
+    nolongbibliography,
+    nobibnotes,
+    nofootinbib,
+    linenumbers,
+    amsmath,amssymb,
+]{revtex4-2}
+
+\IfFileExists{preamble.tex}{\input{preamble}}{\input{draft/preamble}}
+
+\begin{document}
+
+\IfFileExists{letter.tex}{\input{letter}}{\input{draft/letter}}
+\IfFileExists{supplemental.tex}{\input{supplemental}}{\input{draft/supplemental}}
+
+\end{document}
