@@ -1532,6 +1532,50 @@ def m1_cdf_figure(R):
     return fig
 
 
+def m1_quantiles(cdf, levels):
+    """(draws, len(levels)) m1 at the CDF levels (from m1_cdf; linear in ln m1 within a bin)."""
+    return np.exp(np.stack([np.interp(levels, c, A.lnm_edges) for c in cdf]))
+
+
+def m1_percentile_figure(R, levels=(0.99, 0.999, 0.9999)):
+    """Posteriors of the upper percentiles of p(m1 | q) (user, 2026-12-03): one panel per level, the first run's
+    posterior (filled) and the second run's (step) for all q and the two q ranges, with the first run's
+    empirical-Bayes prior (grey, all q; the q ranges' priors are alike)."""
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'macros'))
+    from prior_fits import load_hyper, prior_p_mass
+    runs = list(R)
+    curves = [((0., 1.), 'k', r'all $q$')] + [(qr, c, n) for qr, c, n in zip(A.SUMMARY_Q_RANGES, COLS, Q_NAMES)]
+    post = {run: {qr: m1_quantiles(m1_cdf(R[run], qr), levels) for qr, _, _ in curves} for run in runs}
+
+    class _P:                                   # m1_cdf needs only .p_mass
+        p_mass = prior_p_mass(load_hyper(runs[0]))
+    prior = m1_quantiles(m1_cdf(_P, (0., 1.)), levels)
+    bins = np.linspace(np.log(20.), np.log(200.), 61)              # every percentile here is above 20 Msun
+    fig, axes = plt.subplots(1, len(levels), figsize=(TWO_COL, 2.0), sharey=False)
+    for k, (ax, lev) in enumerate(zip(axes, levels)):
+        ax.hist(np.log(prior[:, k]), bins, density=True, color='0.85', lw=0, zorder=0)
+        for qr, c, _ in curves:
+            x = np.log(post[runs[0]][qr][:, k])
+            if c == 'k':
+                ax.hist(x, bins, density=True, histtype='step', color='k', lw=1.0, zorder=3)
+            else:
+                ax.hist(x, bins, density=True, color=c, alpha=0.45, lw=0, zorder=2)
+            if len(runs) > 1:
+                ax.hist(np.log(post[runs[1]][qr][:, k]), bins, density=True, histtype='step', color=c, lw=0.8,
+                        ls='--', zorder=4)
+        t = [20, 30, 50, 100, 200]
+        ax.set_xticks(np.log(t), [f'${v:g}$' for v in t]); ax.set_xlim(bins[0], bins[-1])
+        ax.set_yticks([])
+        ax.set_xlabel(rf'$m_{{1,\,{100 * lev:g}\%}}\,[\textrm{{M}}_\odot]$')
+    h = ([Patch(color='0.85', lw=0), Line2D([], [], color='k', lw=1.0)]
+         + [Patch(color=c, alpha=0.45, lw=0) for c in COLS] + [Line2D([], [], color='0.4', lw=0.8, ls='--')])
+    n = (['prior (all $q$)', r'all $q$'] + Q_NAMES + [f'{RUNS[runs[1]]}' if len(runs) > 1 else ''])
+    fig.legend(h[:len(n)], n, loc='upper center', ncol=len(n), bbox_to_anchor=(0.5, 1.0), **LEG)
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight()))
+    return fig
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('what', nargs='?', default='all', choices=('mass', 'massalt', 'chi', 'chip', 'chiq', 'chiqm', 'corr', 'm2', 'm2fix', 'm1m2', 'm2q', 'spin', 'book', 'remnant', 'talk', 'qratio', 'cdf', 'all'))
@@ -1570,6 +1614,7 @@ def main():
         plot_style.save(bookkeeping_figure(), 'peak_bookkeeping')
     if args.what == 'cdf':
         plot_style.save(m1_cdf_figure(R), 'mass_m1_cdf_probit')
+        plot_style.save(m1_percentile_figure(R), 'mass_m1_percentiles')
     if args.what in ('qratio', 'all'):
         plot_style.save(q_ratio_figure(R), 'chi_eff_sd_q_ratio_m1_core')
         plot_style.save(sd_map_figure(R), 'chi_eff_sd_map_m1_q_core')
