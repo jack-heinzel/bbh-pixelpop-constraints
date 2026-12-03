@@ -1576,6 +1576,88 @@ def m1_percentile_figure(R, levels=(0.99, 0.999, 0.9999)):
     return fig
 
 
+def m1_cdf_combined_figure(R, levels=(0.99, 0.999, 0.9999)):
+    """m1_cdf_figure above the posteriors of the upper percentiles of p(m1 | q) (as m1_percentile_figure), one small
+    row per level, on the same m1 axis (user, 2026-12-03)."""
+    import sys
+    from matplotlib.scale import FuncScale
+    from scipy.special import ndtr, ndtri
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'macros'))
+    from prior_fits import load_hyper, prior_p_mass
+    runs = list(R)
+    curves = [((0., 1.), 'k', r'all $q$')] + [(qr, c, n) for qr, c, n in zip(A.SUMMARY_Q_RANGES, COLS, Q_NAMES)]
+    cdfs = {run: {qr: m1_cdf(R[run], qr) for qr, _, _ in curves} for run in runs}
+
+    class _P:                                   # m1_cdf needs only .p_mass
+        p_mass = prior_p_mass(load_hyper(runs[0]))
+    prior = m1_quantiles(m1_cdf(_P, (0., 1.)), levels)
+    fig = plt.figure(figsize=(ONE_COL, 2.4 + 0.5 * len(levels) + 0.55))
+    gs = fig.add_gridspec(1 + len(levels), 1, height_ratios=[4.2] + [1] * len(levels), hspace=0.08,
+                          left=0.15, right=0.97, bottom=0.09, top=0.97)
+    ax = fig.add_subplot(gs[0])
+    m = np.exp(A.lnm_edges)
+    eps = 1e-6
+    ax.set_yscale(FuncScale(ax, (lambda y: ndtri(np.clip(y, eps, 1 - eps)), ndtr)))
+    handles, names = [], []
+    for qr, c, name in curves:
+        lo, md, hi = np.percentile(cdfs[runs[0]][qr], [5, 50, 95], axis=0)
+        if c == 'k':
+            for y in (lo, hi):
+                ax.plot(m, y, color=c, lw=0.7)
+        else:
+            ax.fill_between(m, lo, hi, color=c, alpha=0.3, lw=0)
+        ax.plot(m, md, color=c, lw=1.0)
+        if len(runs) > 1:
+            ax.plot(m, np.median(cdfs[runs[1]][qr], 0), color=c, lw=0.8, ls='--')
+        handles.append((Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) if c != 'k'
+                       else Line2D([], [], color='k', lw=0.7))
+        names.append(name)
+    if len(runs) > 1:
+        handles.append(Line2D([], [], color='0.4', lw=0.8, ls='--')); names.append(f'{RUNS[runs[1]]}, median')
+    handles.append(Patch(color='0.85', lw=0)); names.append(r'prior (all $q$)')
+    ticks = [0.01, 0.1, 0.5, 0.9, 0.99, 0.999, 0.9999]
+    ax.set_yticks(ticks, [f'${t:g}$' for t in ticks]); ax.minorticks_off()
+    ax.set_ylim(0.01, 0.9999)
+    ax.set_ylabel(r'$P(< m_1 \mid q)$')
+    ax.legend(handles, names, loc='lower right', **LEG)
+    bins = np.linspace(np.log(M_MIN), np.log(200.), 81)
+    axes = [ax]
+    for k, lev in enumerate(levels):
+        a = fig.add_subplot(gs[1 + k], sharex=ax)
+        a.hist(np.log(prior[:, k]), bins, density=True, color='0.85', lw=0, zorder=0)
+        top = 0.
+        for qr, c, _ in curves:
+            x = np.log(m1_quantiles(cdfs[runs[0]][qr], [lev])[:, 0])
+            if c == 'k':
+                h = a.hist(x, bins, density=True, histtype='step', color='k', lw=0.9, zorder=3)[0]
+            else:
+                h = a.hist(x, bins, density=True, color=c, alpha=0.45, lw=0, zorder=2)[0]
+            top = max(top, h.max())
+            if len(runs) > 1:
+                a.hist(np.log(m1_quantiles(cdfs[runs[1]][qr], [lev])[:, 0]), bins, density=True, histtype='step',
+                       color=c, lw=0.7, ls='--', zorder=4)
+        a.set_ylim(0, 1.1 * top)                       # the prior's pile-up at the grid edge is clipped
+        a.set_yticks([])
+        a.set_ylabel(rf'${100 * lev:g}\%$', rotation=0, ha='right', va='center', fontsize=7)
+        axes.append(a)
+    # shared ln m1 axis: the CDF is drawn against m1, the histograms against ln m1, so use ln m1 throughout
+    for line in ax.get_lines():
+        line.set_xdata(np.log(line.get_xdata()))
+    for coll in ax.collections:
+        for path in coll.get_paths():
+            v = path.vertices; v[:, 0] = np.log(np.clip(v[:, 0], 1e-300, None))
+    t = [5, 10, 20, 50, 100, 200]
+    ax.set_xlim(np.log(M_MIN), np.log(200.))
+    for a in axes:
+        a.set_xticks(np.log(t), [f'${v:g}$' for v in t])
+        a.grid(True, axis='x', **{k: v for k, v in GRID.items() if k != 'zorder'})
+        if a is not axes[-1]:
+            a.tick_params(labelbottom=False)
+    ax.grid(True, axis='y', **{k: v for k, v in GRID.items() if k != 'zorder'})
+    axes[-1].set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    return fig
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('what', nargs='?', default='all', choices=('mass', 'massalt', 'chi', 'chip', 'chiq', 'chiqm', 'corr', 'm2', 'm2fix', 'm1m2', 'm2q', 'spin', 'book', 'remnant', 'talk', 'qratio', 'cdf', 'all'))
@@ -1615,6 +1697,7 @@ def main():
     if args.what == 'cdf':
         plot_style.save(m1_cdf_figure(R), 'mass_m1_cdf_probit')
         plot_style.save(m1_percentile_figure(R), 'mass_m1_percentiles')
+        plot_style.save(m1_cdf_combined_figure(R), 'mass_m1_cdf_percentiles')
     if args.what in ('qratio', 'all'):
         plot_style.save(q_ratio_figure(R), 'chi_eff_sd_q_ratio_m1_core')
         plot_style.save(sd_map_figure(R), 'chi_eff_sd_map_m1_q_core')
