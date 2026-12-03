@@ -229,9 +229,11 @@ For each posterior sample, we take $p(\ln m_1, q \in Q)$ in each window and draw
 \begin{figure*}
     \centering
     \includegraphics[width=\linewidth]{draft/plots/peak_excess.pdf}
-    \caption{The excess $d(m_1)$ over a local power law, per posterior sample, for every peak window (rows) in every mass ratio range (columns: all $q$, $0.3 < q < 0.65$, $0.8 < q < 1$), for the \flexiblespins (blue: 90\% and 99\%, median) and \gaussianspins (red: 90\% solid, 99\% dashed) models. Boxed: each peak's own mass ratio range.}
+    \caption{The excess $d(\ln m_1)$ over a local power law, per posterior sample, for every peak window (rows) in every mass ratio range (columns: all $q$, $0.3 < q < 0.65$, $0.8 < q < 1$), for the \flexiblespins (blue: 90\% and 99\%, median) and \gaussianspins (red: 90\% solid, 99\% dashed) models. Boxed: each peak's own mass ratio range.}
     \label{fig: excess grid}
 \end{figure*}
+
+\jh{change language, move away from "contrast", change symbol to $(\Delta q)_{10,21}$}
 
 The most direct structure in Fig.~1 of the main text is not a peak in $m_1$ but the change of the mass ratio distribution with $m_1$: near-equal masses at $\featTen$ and $\featThirtyFive\,\Msun$, unequal masses at $\featTwenty$ and $\featSixty\,\Msun$. We test it with the mean mass ratio $\langle q \rangle_W$ of the windowed $p(\ln m_1, q)$ over all allowed $q$, in the windows $W_{\featTen} = [8, 12]$, $W_{\featTwenty} = [15, 25]$, $W_{\featThirtyFive} = [28, 40]$ and $W_{\featSixty} = [50, 70]\,\Msun$, and the contrasts
 \begin{equation}
@@ -239,18 +241,19 @@ The most direct structure in Fig.~1 of the main text is not a peak in $m_1$ but 
     \Delta_{\featThirtyFive,\featTwenty} = \langle q \rangle_{W_{\featThirtyFive}} - \langle q \rangle_{W_{\featTwenty}}, \quad
     \Delta_{\featThirtyFive,\featSixty} = \langle q \rangle_{W_{\featThirtyFive}} - \langle q \rangle_{W_{\featSixty}}.
 \end{equation}
-Unlike the chord excess, these do not depend on where a window's ends fall and are insensitive to a smooth curvature of $\ln p(m_1)$. The prior is stationary in $(\ln m_1, q)$, but the $m_2 > 3\,\Msun$ cut removes more low-$q$ support in $W_{\featTen}$ than elsewhere, which offsets $\Delta_{\featTen,\featTwenty}$ to $\approx 0.07$ under the empirical-Bayes prior; the other two prior contrasts are centered within $0.03$ of zero. Table~\ref{tab: q contrast} lists $P(\Delta > 0)$ under the posterior and under the empirical-Bayes prior, and the Bayes factor for the sign of $\Delta$, $\mathcal{B}_{\pm} = [P/(1-P)]/[P^{\rm prior}/(1-P^{\rm prior})]$. All three contrasts are $\approx 0.26$--$0.33$ in both models, with $P(\Delta > 0) \geq 99\%$ and $\mathcal{B}_{\pm} \approx 10^2$--$10^3$. These rest on the 2--20 posterior samples with $\Delta < 0$ and are uncertain by a factor of $\gtrsim 2$. The windows were placed after inspecting the population, so these remain posterior probabilities rather than $p$-values.
+The prior is stationary in $(\ln m_1, q)$, but once again the $q > (3\,\Msun)/m_1$ constraint removes more low-$q$ support in $W_{\featTen}$ than elsewhere, which offsets $\Delta_{\featTen,\featTwenty}$ to $\approx 0.07$ under the empirical-Bayes prior; the other two prior contrasts are centered within $0.03$ of zero. Table~\ref{tab: q contrast} lists $P(\Delta > 0)$ under the posterior and under the empirical-Bayes prior, and the odds ratio \jh{is odds ratio right, changed from "Bayes factor" but I'm using these interchangeably?} for the sign of $\Delta$, $\mathcal{O}_{\pm} = [P/(1-P)]/[P^{\rm prior}/(1-P^{\rm prior})]$ relative to the prior. All three contrasts are $\approx 0.26$--$0.33$ in both models, with $P(\Delta > 0) \geq 99\%$ and $\mathcal{O}_{\pm} \approx 10^2$--$10^3$. These rest on the 2--20 posterior samples with $\Delta < 0$ and are uncertain by a factor of $\gtrsim 2$. The windows were placed after inspecting the population, so these remain posterior probabilities rather than $p$-values.
 
 \begin{table}
-    \caption{Mass-ratio contrasts between the peaks: $\Delta$ (median and 90\% interval), the posterior and empirical-Bayes prior probabilities that $\Delta > 0$, and $\mathcal{B}_{\pm}$, the Bayes factor for $\Delta > 0$ against $\Delta < 0$.}
+    \caption{Mass-ratio contrasts between the peaks: $\Delta$ (median and 90\% interval), the posterior and empirical-Bayes prior probabilities that $\Delta > 0$, and $\mathcal{O}_{\pm}$, the odds ratio for $\Delta > 0$ against $\Delta < 0$.}
     \label{tab: q contrast}
     \begin{ruledtabular}
     \begin{tabular}{llcccc}
-        Model & Contrast & $\Delta$ & $P(\Delta > 0)$ & $P^{\rm prior}(\Delta > 0)$ & $\mathcal{B}_{\pm}$ \\
+        Model & Contrast & $\Delta$ & $P(\Delta > 0)$ & $P^{\rm prior}(\Delta > 0)$ & $\mathcal{O}_{\pm}$ \\
         \hline
         \flexiblespins & $\Delta_{\featTen,\featTwenty}$ & $\qContrastTenTwentyMedFlex$ & $\qContrastTenTwentyPFlex\%$ & $\qContrastTenTwentyPPriorFlex\%$ & $\qContrastTenTwentyBFFlex$ \\
          & $\Delta_{\featThirtyFive,\featTwenty}$ & $\qContrastThirtyFiveTwentyMedFlex$ & $\qContrastThirtyFiveTwentyPFlex\%$ & $\qContrastThirtyFiveTwentyPPriorFlex\%$ & $\qContrastThirtyFiveTwentyBFFlex$ \\
          & $\Delta_{\featThirtyFive,\featSixty}$ & $\qContrastThirtyFiveSixtyMedFlex$ & $\qContrastThirtyFiveSixtyPFlex\%$ & $\qContrastThirtyFiveSixtyPPriorFlex\%$ & $\qContrastThirtyFiveSixtyBFFlex$ \\
+         \hline
         \gaussianspins & $\Delta_{\featTen,\featTwenty}$ & $\qContrastTenTwentyMedGauss$ & $\qContrastTenTwentyPGauss\%$ & $\qContrastTenTwentyPPriorGauss\%$ & $\qContrastTenTwentyBFGauss$ \\
          & $\Delta_{\featThirtyFive,\featTwenty}$ & $\qContrastThirtyFiveTwentyMedGauss$ & $\qContrastThirtyFiveTwentyPGauss\%$ & $\qContrastThirtyFiveTwentyPPriorGauss\%$ & $\qContrastThirtyFiveTwentyBFGauss$ \\
          & $\Delta_{\featThirtyFive,\featSixty}$ & $\qContrastThirtyFiveSixtyMedGauss$ & $\qContrastThirtyFiveSixtyPGauss\%$ & $\qContrastThirtyFiveSixtyPPriorGauss\%$ & $\qContrastThirtyFiveSixtyBFGauss$ \\
