@@ -181,7 +181,6 @@ where $\mathcal{TN}$ is a Gaussian mass ratio model, truncated on $[3\,\Msun/m_1
     \begin{ruledtabular}
     \begin{tabular}{l|ccc|ccc}
         & \multicolumn{3}{c|}{\flexiblespins} & \multicolumn{3}{c}{\gaussianspins} \\
-        \cline{2-7}
         Peak & $\mu$ (joint) & $\langle q \rangle$ (joint) & $\mu$ (1D) & $\mu$ (joint) & $\langle q \rangle$ (joint) & $\mu$ (1D) \\
         \hline
         $\featTen$ & $\jointTenMuFlex$ & $\jointTenQMeanFlex$ & $\peakTenMuFlex$ & $\jointTenMuGauss$ & $\jointTenQMeanGauss$ & $\peakTenMuGauss$ \\
@@ -271,7 +270,6 @@ The prior is stationary in $(\ln m_1, q)$, but the $q > (3\,\Msun)/m_1$ constrai
     \begin{ruledtabular}
     \begin{tabular}{l|cc|cc|cc}
         & \multicolumn{2}{c|}{\flexiblespins} & \multicolumn{2}{c|}{\gaussianspins} & \multicolumn{2}{c}{\ac{PE}} \\
-        \cline{2-7}
         $m_1$ range [$\Msun$] & $N$ & $N(P > 0.5)$ & $N$ & $N(P > 0.5)$ & $N$ & $N(P > 0.5)$ \\
         \hline
         $[8, 12]$ & $\rwTenNRwFlex$ & $\rwTenNHalfRwFlex$ & $\rwTenNRwGauss$ & $\rwTenNHalfRwGauss$ & $\rwTenNPe$ & $\rwTenNHalfPe$ \\
@@ -352,7 +350,6 @@ The models are written in \textsc{JAX} and \textsc{NumPyro}~\cite{Phan:2019numpy
     \begin{ruledtabular}
     \begin{tabular}{l|ccc|ccc}
         & \multicolumn{3}{c|}{\flexiblespins} & \multicolumn{3}{c}{\gaussianspins} \\
-        \cline{2-7}
         Quantity & $\hat{R}$ & ESS & $\sigma_{\rm syst}/\sigma_{\rm stat}$ & $\hat{R}$ & ESS & $\sigma_{\rm syst}/\sigma_{\rm stat}$ \\
         \hline
         $\lambda$ & $\convLambRhatFlex$ & $\convLambEssFlex$ & & $\convLambRhatGauss$ & $\convLambEssGauss$ & \\
