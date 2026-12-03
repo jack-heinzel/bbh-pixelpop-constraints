@@ -207,6 +207,12 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False, only90=False)
     if joint:
         pj = r.p_mass / (r.p_mass.sum((1, 2), keepdims=True) * A.dlnm * A.dq) / A.m_c[None, :, None]
         img = np.where(ok, np.median(pj, 0), np.nan); del pj
+    # cells straddling the m2 = MIN_M curve with their centre excluded have zero density, the darkest colour, which
+    # shows through along the grey curve: give them the first valid cell above them in q (user, 2026-12-02)
+    cen = A.q_c[None, :] * A.m_c[:, None] >= A.MIN_M
+    first = np.argmax(cen, 1)
+    for i in np.where(cen.any(1))[0]:
+        img[i, ok[i] & ~cen[i]] = img[i, first[i]]
     if hpd:
         P_in = hpd_membership(pq, hpd).mean(0)
     del pq
@@ -227,6 +233,7 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False, only90=False)
                            vmax=np.nanpercentile(img[vis], 99.5))
     m = np.geomspace(m_edges[0], m_edges[-1], 2000)
     a2.fill_between(m, 0., np.minimum(A.MIN_M / m, 1.), color=EXCLUDED_GREY, lw=0, zorder=1.5)
+    a2.set_facecolor(EXCLUDED_GREY)
     styles = ('-', ':')[:1 if only90 else 2]             # 90% solid, 99% dotted (user, 2026-10-30); only90: 90% only
     if hpd:
         qq = np.concatenate([[0.], A.q_c, [1.]])                     # to the q = 0, 1 edges: the set can reach them
