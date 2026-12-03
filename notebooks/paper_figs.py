@@ -1587,13 +1587,13 @@ def m1_cdf_combined_figure(R, levels=(0.99, 0.999, 0.9999)):
     class _P:                                   # m1_cdf needs only .p_mass
         p_mass = prior_p_mass(load_hyper(runs[0]))
     prior = m1_quantiles(m1_cdf(_P, (0., 1.)), levels)
-    fig = plt.figure(figsize=(ONE_COL, 2.4 + 0.5 * len(levels) + 0.55))
-    gs = fig.add_gridspec(1 + len(levels), 1, height_ratios=[4.2] + [1] * len(levels), hspace=0.08,
-                          left=0.15, right=0.97, bottom=0.09, top=0.97)
+    fig = plt.figure(figsize=(ONE_COL, 1.45 + 0.5 * len(levels) + 0.55))   # shorter CDF panel (user, 2026-12-03)
+    gs = fig.add_gridspec(1 + len(levels), 1, height_ratios=[2.6] + [1] * len(levels), hspace=0.08,
+                          left=0.15, right=0.97, bottom=0.11, top=0.97)
     ax = fig.add_subplot(gs[0])
     m = np.exp(A.lnm_edges)
     eps = 1e-6
-    ax.set_yscale(FuncScale(ax, (lambda y: ndtri(np.clip(y, eps, 1 - eps)), ndtr)))
+    ax.set_yscale('logit', nonpositive='clip')      # inverse sigmoid, ln[P / (1 - P)] (user, 2026-12-03; was probit)
     handles, names = [], []
     for qr, c, name in curves:
         lo, md, hi = np.percentile(cdfs[runs[0]][qr], [5, 50, 95], axis=0)
