@@ -264,6 +264,113 @@ def edges_panel(ax, res, label, alpha=0.05, lw=0.3):
     ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
 
 
+def chaikin(xy, n=2):
+    """Chaikin corner cutting (n passes): replaces each corner by two points 1/4 and 3/4 along its edges, turning
+    pixel staircases into smooth lines. Closed loops (first point = last) stay closed."""
+    closed = len(xy) > 2 and np.allclose(xy[0], xy[-1])
+    for _ in range(n):
+        if len(xy) < 3:
+            break
+        a, b = xy[:-1], xy[1:]
+        new = np.empty((2 * len(a), 2))
+        new[0::2] = 0.75 * a + 0.25 * b
+        new[1::2] = 0.25 * a + 0.75 * b
+        xy = np.vstack([new, new[:1]]) if closed else np.vstack([xy[:1], new, xy[-1:]])
+    return xy
+
+
+def boundary_lines(lab, mask, x, y, n_smooth=2):
+    """Smoothed boundaries between features in one label map: for feature j, the marching-squares 0.5 contour of its
+    indicator with quads touching a lower label or the support edge masked, so each boundary is traced once
+    (by its higher-labelled side) and the support edge not at all; then Chaikin smoothing."""
+    import contourpy
+    out = []
+    for j in range(1, int(lab.max()) + 1):
+        bad = (lab < j) & mask                                   # lower labels: their side draws nothing
+        z = np.ma.masked_array((lab == j).astype(float), ~mask)
+        # keep the j / lower boundary: treat lower labels as 0 (unmasked); drop boundaries of j with higher labels
+        # (they are traced by the higher label)
+        z = np.ma.masked_array(np.where(bad, 0., (lab == j).astype(float)), ~mask | ((lab > j) & mask))
+        gen = contourpy.contour_generator(x, y, z.T)
+        out += [chaikin(l, n_smooth) for l in gen.lines(0.5) if len(l) > 1]
+    return out
+
+
+def smooth_panel(ax, res, label, alpha=0.05, lw=0.3, n_smooth=2):
+    """Every draw's boundaries between features, smoothed (marching squares + Chaikin; user, 2026-12-04: the pixel
+    staircases looked wonky), black, alpha per draw, over the median density; median peaks in colour."""
+    import analysis as A
+    from matplotlib.collections import LineCollection
+    segs = []
+    for lab in res['labs']:
+        segs += boundary_lines(lab, res['mask'], A.lnm_c, A.q_c, n_smooth)
+    ax.add_collection(LineCollection(segs, colors='k', linewidths=lw, alpha=alpha, rasterized=True))
+    lp = np.log(np.where(res['med'] > 0, res['med'], np.nan))
+    ax.contour(A.lnm_c, A.q_c, lp.T, levels=np.nanmax(lp) - np.arange(0.5, 8, 0.75)[::-1], colors='0.6',
+               linewidths=0.3)
+    xe, ye = A.lnm_edges, A.q_edges
+    m = np.ma.masked_array(np.ones(res['mask'].shape), res['mask'])
+    ax.pcolormesh(xe, ye, m.T, cmap='Greys', vmin=0, vmax=4, lw=0, rasterized=True)   # outside the support
+    for j, c in enumerate(('C0', 'C1', 'C2', 'C3')):
+        pk = np.nanmedian(res['peaks'][:, j], 0)
+        ax.plot(np.log(pk[0]), pk[1], 'o', color=c, ms=3.5, mec='k', mew=0.3, zorder=5)
+    t = [5, 10, 20, 50, 100, 200]
+    ax.set_xlim(xe[0], xe[-1]); ax.set_ylim(0, 1)
+    ax.set_xticks(np.log(t), [f'${v:g}$' for v in t])
+    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_ylabel('$q$')
+    ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
+
+
+def boundary_probability(labs):
+    """P(a feature boundary runs along the bin): the fraction of draws in which the bin's label differs from one of
+    its four neighbours' (both inside the support)."""
+    ok = labs >= 0
+    b = np.zeros(labs.shape, bool)
+    dv = (labs[:, 1:] != labs[:, :-1]) & ok[:, 1:] & ok[:, :-1]
+    dh = (labs[:, :, 1:] != labs[:, :, :-1]) & ok[:, :, 1:] & ok[:, :, :-1]
+    b[:, 1:] |= dv; b[:, :-1] |= dv
+    b[:, :, 1:] |= dh; b[:, :, :-1] |= dh
+    return b.mean(0)
+
+
+def boundary_heatmap_panel(ax, res, label, vmax=None):
+    """Heat map of boundary_probability over the support, median density contours, median peaks (user, 2026-12-04)."""
+    import analysis as A
+    pb = np.where(res['mask'], boundary_probability(res['labs']), np.nan)
+    xe, ye = A.lnm_edges, A.q_edges
+    im = ax.pcolormesh(xe, ye, pb.T, cmap='magma_r', vmin=0, vmax=vmax or np.nanmax(pb), lw=0, rasterized=True)
+    lp = np.log(np.where(res['med'] > 0, res['med'], np.nan))
+    ax.contour(A.lnm_c, A.q_c, lp.T, levels=np.nanmax(lp) - np.arange(0.5, 8, 0.75)[::-1], colors='0.5',
+               linewidths=0.3)
+    m = np.ma.masked_array(np.ones(res['mask'].shape), res['mask'])
+    ax.pcolormesh(xe, ye, m.T, cmap='Greys', vmin=0, vmax=4, lw=0, rasterized=True)
+    for j, c in enumerate(('C0', 'C1', 'C2', 'C3')):
+        pk = np.nanmedian(res['peaks'][:, j], 0)
+        ax.plot(np.log(pk[0]), pk[1], 'o', color=c, ms=3.5, mec='k', mew=0.3, zorder=5)
+    t = [5, 10, 20, 50, 100, 200]
+    ax.set_xlim(xe[0], xe[-1]); ax.set_ylim(0, 1)
+    ax.set_xticks(np.log(t), [f'${v:g}$' for v in t])
+    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_ylabel('$q$')
+    ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
+    return im
+
+
+def boundary_heatmap_figure(res, plt, plot_style):
+    runs = list(res)
+    vmax = max(np.nanmax(boundary_probability(res[rn]['labs'])[res[rn]['mask']]) for rn in runs)
+    fig, axes = plt.subplots(1, len(runs), figsize=(7, 2.8), squeeze=False, sharey=True,
+                             gridspec_kw=dict(right=0.88))
+    for a, rn in zip(axes[0], runs):
+        im = boundary_heatmap_panel(a, res[rn], 'Gaussian' if 'gauss' in rn else 'Flexible', vmax=vmax)
+    for a in axes[0][1:]:
+        a.set_ylabel('')
+    cax = fig.add_axes([0.9, axes[0][0].get_position().y0, 0.015, axes[0][0].get_position().height])
+    fig.colorbar(im, cax=cax, label='P(boundary)')
+    plot_style.save(fig, 'watershed_mass_boundary_prob')
+
+
 if __name__ == '__main__':
     runs = sys.argv[1:] or ['ppc_gwtc5_k10', 'ppc_gwtc5_k100_gauss']
     res = {rn: analyse(rn) for rn in runs}
@@ -288,3 +395,10 @@ if __name__ == '__main__':
     for a in axes[0][1:]:
         a.set_ylabel('')
     plot_style.save(fig, 'watershed_mass_draws_edges')
+    fig, axes = plt.subplots(1, len(runs), figsize=(7, 2.8), squeeze=False, sharey=True)
+    for a, rn in zip(axes[0], runs):
+        smooth_panel(a, res[rn], 'Gaussian' if 'gauss' in rn else 'Flexible')
+    for a in axes[0][1:]:
+        a.set_ylabel('')
+    plot_style.save(fig, 'watershed_mass_draws_smooth')
+    boundary_heatmap_figure(res, plt, plot_style)
