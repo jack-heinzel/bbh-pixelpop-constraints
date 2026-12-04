@@ -132,6 +132,7 @@ def analyse(run):
     print('  median-field peaks: ' + ', '.join(f'{A.m_c[k // nq]:.1f} Msun, q {A.q_c[k % nq]:.2f}' for k in ref_markers))
 
     labp = np.zeros((4, nm * nq))                              # P(pixel in feature j)
+    labs = np.full((nd, nm * nq), -1, np.int8)                  # each draw's feature label per pixel
     top4 = np.zeros(nd, bool)                                    # diagnostic: top four by volume = the four features
     frac = np.full((nd, 4), np.nan)
     peaks = np.full((nd, 4, 2), np.nan)
@@ -148,6 +149,7 @@ def analyse(run):
         for j, k in enumerate(mk):
             sel = lab == k
             labp[j] += sel
+            labs[d, sel] = j
             frac[d, j] = pr[sel].sum() / pr.sum()
             peaks[d, j] = A.m_c[k // nq], A.q_c[k % nq]
             S = sel.reshape(nm, nq)
@@ -173,7 +175,7 @@ def analyse(run):
         for b in bands:
             s += f'; {b}: 90% m1 from {ci(rng[b][:, j, 0])} to {ci(rng[b][:, j, 1])}'
         print(s)
-    return dict(labp=labp.reshape(4, nm, nq), mask=mask, med=med, frac=frac, rng=rng, peaks=peaks)
+    return dict(labs=labs.reshape(nd, nm, nq), labp=labp.reshape(4, nm, nq), mask=mask, med=med, frac=frac, rng=rng, peaks=peaks)
 
 
 def panel(ax, res, label):
@@ -202,6 +204,66 @@ def panel(ax, res, label):
     ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
 
 
+def draws_panel(ax, res, label, alpha=0.05, lw=0.3):
+    """Every draw's four basin outlines (the 0.5 contour of each feature's indicator, not along the support mask's
+    edge), thin and faint (user, 2026-12-04), over the median density. The staircase texture is the pixel grid."""
+    import analysis as A
+    import contourpy
+    from matplotlib.collections import LineCollection
+    labs = res['labs']
+    for j, c in enumerate(('C0', 'C1', 'C2', 'C3')):
+        segs = []
+        for lab in labs:
+            z = np.ma.masked_array((lab == j).T.astype(float), ~res['mask'].T)   # no outline along the mask edge
+            gen = contourpy.contour_generator(A.lnm_c, A.q_c, z)
+            segs += [l for l in gen.lines(0.5) if len(l) > 1]
+        ax.add_collection(LineCollection(segs, colors=c, linewidths=lw, alpha=alpha, rasterized=True))
+    lp = np.log(np.where(res['med'] > 0, res['med'], np.nan))
+    ax.contour(A.lnm_c, A.q_c, lp.T, levels=np.nanmax(lp) - np.arange(0.5, 8, 0.75)[::-1], colors='k',
+               linewidths=0.3, alpha=0.6)
+    t = [5, 10, 20, 50, 100, 200]
+    ax.set_xlim(A.lnm_edges[0], A.lnm_edges[-1]); ax.set_ylim(0, 1)
+    ax.set_xticks(np.log(t), [f'${v:g}$' for v in t])
+    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_ylabel('$q$')
+    ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
+
+
+def edges_panel(ax, res, label, alpha=0.05, lw=0.3):
+    """Every draw's boundaries between features, along pixel edges, in black with alpha per draw (user,
+    2026-12-04). Each draw would add its own faint line on the same pixel edge, so each edge is drawn once with the
+    composite opacity 1 - (1 - alpha)^n, n the number of draws with a boundary there (identical rendering, small PDF).
+    Feature peaks of the median in colour."""
+    import analysis as A
+    from matplotlib.collections import LineCollection
+    labs = res['labs']
+    ok = labs >= 0
+    nv = ((labs[:, 1:] != labs[:, :-1]) & ok[:, 1:] & ok[:, :-1]).sum(0)     # edge between m1 bins i, i+1
+    nh = ((labs[:, :, 1:] != labs[:, :, :-1]) & ok[:, :, 1:] & ok[:, :, :-1]).sum(0)
+    xe, ye = A.lnm_edges, A.q_edges
+    segs, a = [], []
+    for i, j in zip(*np.nonzero(nv)):
+        segs.append([(xe[i + 1], ye[j]), (xe[i + 1], ye[j + 1])]); a.append(nv[i, j])
+    for i, j in zip(*np.nonzero(nh)):
+        segs.append([(xe[i], ye[j + 1]), (xe[i + 1], ye[j + 1])]); a.append(nh[i, j])
+    a = 1 - (1 - alpha) ** np.array(a)
+    ax.add_collection(LineCollection(segs, colors=[(0, 0, 0, x) for x in a], linewidths=lw))
+    lp = np.log(np.where(res['med'] > 0, res['med'], np.nan))
+    ax.contour(A.lnm_c, A.q_c, lp.T, levels=np.nanmax(lp) - np.arange(0.5, 8, 0.75)[::-1], colors='0.6',
+               linewidths=0.3)
+    m = np.ma.masked_array(np.ones(res['mask'].shape), res['mask'])
+    ax.pcolormesh(xe, ye, m.T, cmap='Greys', vmin=0, vmax=4, lw=0, rasterized=True)   # outside the support
+    for j, c in enumerate(('C0', 'C1', 'C2', 'C3')):
+        pk = np.nanmedian(res['peaks'][:, j], 0)
+        ax.plot(np.log(pk[0]), pk[1], 'o', color=c, ms=3.5, mec='k', mew=0.3)
+    t = [5, 10, 20, 50, 100, 200]
+    ax.set_xlim(xe[0], xe[-1]); ax.set_ylim(0, 1)
+    ax.set_xticks(np.log(t), [f'${v:g}$' for v in t])
+    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_ylabel('$q$')
+    ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
+
+
 if __name__ == '__main__':
     runs = sys.argv[1:] or ['ppc_gwtc5_k10', 'ppc_gwtc5_k100_gauss']
     res = {rn: analyse(rn) for rn in runs}
@@ -214,3 +276,15 @@ if __name__ == '__main__':
     for a in axes[0][1:]:
         a.set_ylabel('')
     plot_style.save(fig, 'watershed_mass')
+    fig, axes = plt.subplots(1, len(runs), figsize=(7, 2.8), squeeze=False, sharey=True)
+    for a, rn in zip(axes[0], runs):
+        draws_panel(a, res[rn], 'Gaussian' if 'gauss' in rn else 'Flexible')
+    for a in axes[0][1:]:
+        a.set_ylabel('')
+    plot_style.save(fig, 'watershed_mass_draws')
+    fig, axes = plt.subplots(1, len(runs), figsize=(7, 2.8), squeeze=False, sharey=True)
+    for a, rn in zip(axes[0], runs):
+        edges_panel(a, res[rn], 'Gaussian' if 'gauss' in rn else 'Flexible')
+    for a in axes[0][1:]:
+        a.set_ylabel('')
+    plot_style.save(fig, 'watershed_mass_draws_edges')
