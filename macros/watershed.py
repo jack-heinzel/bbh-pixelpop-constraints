@@ -296,14 +296,36 @@ def boundary_lines(lab, mask, x, y, n_smooth=2):
     return out
 
 
-def smooth_panel(ax, res, label, alpha=0.05, lw=0.3, n_smooth=2):
+def soft_boundary_lines(lab, mask, x, y, sigma=1.5):
+    """Boundaries of one label map after smoothing the regions: each feature's indicator is Gaussian-blurred (sigma in
+    bins; normalized by the blurred support, so the support edge does not pull it down), and the j / k boundary is the
+    zero contour of S_j - S_k, kept only in quads where j and k are the two largest S (each boundary traced once)."""
+    import contourpy
+    from scipy.ndimage import gaussian_filter
+    nl = int(lab.max()) + 1
+    w = gaussian_filter(mask.astype(float), sigma)
+    S = np.stack([gaussian_filter(((lab == j) & mask).astype(float), sigma) / np.maximum(w, 1e-12)
+                  for j in range(nl)])
+    top2 = np.argsort(-S, 0)[:2]
+    out = []
+    for j in range(nl):
+        for k in range(j + 1, nl):
+            pair = ((top2[0] == j) & (top2[1] == k)) | ((top2[0] == k) & (top2[1] == j))
+            z = np.ma.masked_array(S[j] - S[k], ~(pair & mask))
+            gen = contourpy.contour_generator(x, y, z.T)
+            out += [l for l in gen.lines(0.) if len(l) > 1]
+    return out
+
+
+def smooth_panel(ax, res, label, alpha=0.05, lw=0.3, n_smooth=2, sigma=None):
     """Every draw's boundaries between features, smoothed (marching squares + Chaikin; user, 2026-12-04: the pixel
     staircases looked wonky), black, alpha per draw, over the median density; median peaks in colour."""
     import analysis as A
     from matplotlib.collections import LineCollection
     segs = []
     for lab in res['labs']:
-        segs += boundary_lines(lab, res['mask'], A.lnm_c, A.q_c, n_smooth)
+        segs += (boundary_lines(lab, res['mask'], A.lnm_c, A.q_c, n_smooth) if sigma is None
+                 else soft_boundary_lines(lab, res['mask'], A.lnm_c, A.q_c, sigma))
     ax.add_collection(LineCollection(segs, colors='k', linewidths=lw, alpha=alpha, rasterized=True))
     lp = np.log(np.where(res['med'] > 0, res['med'], np.nan))
     ax.contour(A.lnm_c, A.q_c, lp.T, levels=np.nanmax(lp) - np.arange(0.5, 8, 0.75)[::-1], colors='0.6',
@@ -401,4 +423,10 @@ if __name__ == '__main__':
     for a in axes[0][1:]:
         a.set_ylabel('')
     plot_style.save(fig, 'watershed_mass_draws_smooth')
+    fig, axes = plt.subplots(1, len(runs), figsize=(7, 2.8), squeeze=False, sharey=True)
+    for a, rn in zip(axes[0], runs):
+        smooth_panel(a, res[rn], 'Gaussian' if 'gauss' in rn else 'Flexible', sigma=1.5)
+    for a in axes[0][1:]:
+        a.set_ylabel('')
+    plot_style.save(fig, 'watershed_mass_draws_soft')
     boundary_heatmap_figure(res, plt, plot_style)
