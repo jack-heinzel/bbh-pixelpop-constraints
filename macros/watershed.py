@@ -6,9 +6,10 @@
    holds above the meeting level, sum_pixels (p - p_saddle) / sum p, i.e. the fraction of mergers in the bump above
    the continuum it meets. In probability, so it does not depend on p versus ln p.
 2. Marker-controlled flooding (Meyer): from all markers at once, highest density first, each pixel joins the basin that
-   reaches it first, i.e. across the lowest barrier. Pixels outside the support mask stay unlabelled.
+   reaches it first, i.e. across the lowest barrier. Pixels outside the support mask (m2 < 3 Msun) stay unlabelled.
 
-Support mask: the bins holding 99.9% of the posterior median's probability (highest first).
+Support mask: every bin with p > 0, i.e. m2 > 3 Msun (user, 2026-12-04; SUPPORT < 1 instead keeps the bins holding
+that fraction of the posterior median's probability, highest first; was 0.999).
 
 The four features are defined on the posterior median: its four largest-volume maxima (volumes 0.14, 0.036, 0.0019
 after the global maximum's, then < 1e-4), flooded into four reference basins. Per draw, the markers are the draw's
@@ -37,7 +38,7 @@ sys.path.insert(0, os.path.join(ROOT, 'notebooks'))
 sys.path.insert(0, ROOT)
 
 FEATURES = ('10', '21', '33', '59')
-SUPPORT = 0.999
+SUPPORT = 1.0                          # all bins with p > 0, i.e. m2 > 3 Msun (user, 2026-12-04; was 0.999)
 
 
 def _neighbours(nx, ny):
@@ -49,7 +50,7 @@ def _neighbours(nx, ny):
     return nb
 
 
-def volumes(p, mask, nb):
+def volumes(p, mask, nb, levels=None):
     """Merge tree by volume: {peak pixel: volume at death, as a fraction of the total probability} (global maximum:
     inf)."""
     pf = p.ravel() / p.sum()
@@ -78,6 +79,8 @@ def volumes(p, mask, nb):
         keep = roots[0]
         for r in roots[1:]:
             vol[peak[r]] = s[r] - n[r] * lev
+            if levels is not None:
+                levels[peak[r]] = lev * p.sum()                  # saddle level, in p's units
             parent[r] = keep
             n[keep] += n[r]; s[keep] += s[r]
         parent[i] = keep
@@ -105,6 +108,8 @@ def flood(p, mask, markers, nb):
 
 
 def support_mask(p, frac=SUPPORT):
+    if frac >= 1:
+        return p > 0
     o = np.argsort(-p, axis=None)
     c = np.cumsum(p.ravel()[o]) / p.sum()
     mask = np.zeros(p.size, bool)
@@ -122,7 +127,8 @@ def analyse(run):
     mask = support_mask(med)
 
     # reference: the median field's four largest-volume maxima and their basins
-    v = volumes(med, mask, nb)
+    sad = {}
+    v = volumes(med, mask, nb, sad)
     vs = sorted(v.values(), reverse=True)
     ref_markers = sorted(sorted(v, key=lambda k: -v[k])[:4], key=lambda k: k // nq)
     ref = flood(med, mask, ref_markers, nb)
@@ -138,7 +144,11 @@ def analyse(run):
     peaks = np.full((nd, 4, 2), np.nan)
     bands = {'q in [0.8, 1]': (0.8, 1.0), 'q in [0.3, 0.65]': (0.3, 0.65)}
     rng = {b: np.full((nd, 4, 2), np.nan) for b in bands}
-    refb = [np.flatnonzero(ref == k) for k in ref_markers]
+    # seed regions: each median basin above the median's saddle level for that feature (its bump; the global
+    # maximum's whole basin), so a prior-driven tail bump inside a basin cannot take the seed (user, 2026-12-04)
+    mf = med.ravel()
+    refb = [np.flatnonzero((ref == k) & (mf > sad.get(k, -np.inf))) for k in ref_markers]
+    print('  seed regions (bins): ' + ', '.join(str(len(b)) for b in refb))
     for d in range(nd):
         p = P[d]
         pr = p.ravel()
@@ -361,7 +371,11 @@ def boundary_heatmap_panel(ax, res, label, vmax=None):
     import analysis as A
     pb = np.where(res['mask'], boundary_probability(res['labs']), np.nan)
     xe, ye = A.lnm_edges, A.q_edges
-    im = ax.pcolormesh(xe, ye, pb.T, cmap='magma_r', vmin=0, vmax=vmax or np.nanmax(pb), lw=0, rasterized=True)
+    import matplotlib as mpl
+    cmap = mpl.colormaps['Blues'].copy()
+    cmap.set_under('white')                                      # P < 1e-3: white (user, 2026-12-04)
+    im = ax.pcolormesh(xe, ye, pb.T, cmap=cmap, norm=mpl.colors.LogNorm(vmin=1e-3, vmax=vmax or np.nanmax(pb)),
+                       lw=0, rasterized=True)
     lp = np.log(np.where(res['med'] > 0, res['med'], np.nan))
     ax.contour(A.lnm_c, A.q_c, lp.T, levels=np.nanmax(lp) - np.arange(0.5, 8, 0.75)[::-1], colors='0.5',
                linewidths=0.3)
@@ -389,7 +403,7 @@ def boundary_heatmap_figure(res, plt, plot_style):
     for a in axes[0][1:]:
         a.set_ylabel('')
     cax = fig.add_axes([0.9, axes[0][0].get_position().y0, 0.015, axes[0][0].get_position().height])
-    fig.colorbar(im, cax=cax, label='P(boundary)')
+    fig.colorbar(im, cax=cax, label='P(boundary)', extend='min')
     plot_style.save(fig, 'watershed_mass_boundary_prob')
 
 
