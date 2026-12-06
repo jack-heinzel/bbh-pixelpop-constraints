@@ -587,9 +587,7 @@ def spin_heatmap(ax, med_f, med_g, norm, slices=False, contour=None):
         ax.contour(A.e_c, A.p_c, med_g.T, levels=hpd_levels_2d(med_g, (0.9, 0.5)), colors='c', linewidths=(0.7, 1.0),
                    linestyles=('--', '-'))
     else:                                                  # its 90% region only, in the colour ``contour``
-        import matplotlib.patheffects as pe
-        cs = ax.contour(A.e_c, A.p_c, med_g.T, levels=hpd_levels_2d(med_g, (0.9,)), colors=contour, linewidths=0.9)
-        cs.set_path_effects([pe.Stroke(linewidth=1.5, foreground='w'), pe.Normal()])
+        ax.contour(A.e_c, A.p_c, med_g.T, levels=hpd_levels_2d(med_g, (0.9,)), colors=contour, linewidths=0.9)
     if slices:
         for v, c in zip(A.REGION_CHI_P_SLICES, SLICE_COLOURS):
             ax.axhline(A.p_c[_bin(A.p_edges, v)], color=c, lw=0.8, ls='--')
