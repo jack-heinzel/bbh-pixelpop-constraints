@@ -50,3 +50,13 @@ def save(fig, name):
     fig.savefig(path, bbox_inches='tight')
     print(f'Saved {path}')
     return path
+
+
+# The two spin models, as in the paper (user/MM, 2026-12-06): names in small caps as the text's \flexiblespins and
+# \gaussianspins macros, and one colour each in every figure that shows both.
+MODEL_COLOURS = {'Flexible': 'C0', 'Gaussian': 'C3'}
+
+
+def model_name(name):
+    """'Flexible' -> r'\\textsc{Flexible}' (needs text.usetex)."""
+    return rf'\textsc{{{name}}}'

@@ -27,11 +27,11 @@ from matplotlib.patches import Rectangle
 import plot_style
 import analysis as A
 from mc_systematics import out_path
-from paper_figs import EXCLUDED_GREY, LEG, SMALL_RC, TWO_COL, COLS, Q_NAMES, m_edges
+from paper_figs import feature_masses, EXCLUDED_GREY, LEG, SMALL_RC, TWO_COL, COLS, Q_NAMES, m_edges
 from peak_fits import RUN_NAMES
 from reweight import FEATURES, FEATURE_COLOURS
 
-RUNS = {'ppc_gwtc5_k10': 'Flexible', 'ppc_gwtc5_k100_gauss': 'Gaussian'}
+RUNS = {'ppc_gwtc5_k10': plot_style.model_name('Flexible'), 'ppc_gwtc5_k100_gauss': plot_style.model_name('Gaussian')}
 VMAX = 0.5
 TICKS = (5, 10, 20, 35, 60, 100)
 MAPS = (('ln_p_m1_q', r'$\ln p(m_1, q)$'), ('mu_eff_m1_q', r'$\mu_{\chi_{\rm eff}}(m_1, q)$'),
@@ -63,7 +63,7 @@ def fill_edge(img):
 
 def maps_figure(R):
     mm = np.geomspace(m_edges[0], m_edges[-1], 2000)
-    fig, axes = plt.subplots(len(R), len(MAPS), figsize=(TWO_COL, 1.95 * len(R) + 0.5), sharex=True, sharey=True)
+    fig, axes = plt.subplots(len(R), len(MAPS), figsize=(TWO_COL, 1.95 * len(R) + 0.75), sharex=True, sharey=True)
     for row, (run, (ratio, _)) in zip(axes, R.items()):
         for ax, (key, lab) in zip(row, MAPS):
             pc = ax.pcolormesh(m_edges, A.q_edges, fill_edge(ratio[key]).T, vmin=0., vmax=VMAX, cmap='viridis',
@@ -75,48 +75,60 @@ def maps_figure(R):
         row[0].set_ylabel(rf'{RUNS[run]}' '\n' r'$q$')
     for ax in axes[-1]:
         ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
-    fig.subplots_adjust(left=0.08, right=0.9, bottom=0.1, top=0.97, wspace=0.06, hspace=0.08)
-    cax = fig.add_axes([0.915, axes[-1, -1].get_position().y0, 0.012,
-                        axes[0, -1].get_position().y1 - axes[-1, -1].get_position().y0])
-    fig.colorbar(pc, cax=cax, label=r'$\sigma_{\rm syst} / \sigma_{\rm stat}$')
+    fig.subplots_adjust(left=0.08, right=0.99, bottom=0.09, top=0.87, wspace=0.06, hspace=0.08)
+    x0, x1 = axes[0, 0].get_position().x0, axes[0, -1].get_position().x1      # colour bar above, full width
+    cax = fig.add_axes([x0 + 0.25 * (x1 - x0), 0.905, 0.5 * (x1 - x0), 0.018])
+    cb = fig.colorbar(pc, cax=cax, orientation='horizontal')
+    cax.xaxis.set_ticks_position('top'); cax.xaxis.set_label_position('top'); cax.tick_params(direction='out')
+    cb.set_label(r'$\sigma_{\rm syst} / \sigma_{\rm stat}$', labelpad=4)
     return fig
 
 
 def curves_figure(R):
-    fig, axes = plt.subplots(len(R), 3, figsize=(TWO_COL, 1.75 * len(R) + 0.55), sharey=True)
+    """One row per spin model, one column per quantity (headers above the top row): ln p(m1 | q range), the q-averaged
+    chi_eff mean and sd against m1 (all q and the two q ranges, as Fig. 1's colours), and the m1-averaged moments
+    against q (chi_eff black, chi_p purple; mean dashed, sd solid). The features' m1 windows shaded grey and labelled."""
+    from matplotlib.ticker import MultipleLocator
+    fig, axes = plt.subplots(len(R), 4, figsize=(TWO_COL, 1.6 * len(R) + 0.75), sharey=True)
     tags = [''] + [f'_q{a:g}-{b:g}' for a, b in A.SUMMARY_Q_RANGES]
     cols, names = ['k'] + COLS, ['all $q$'] + Q_NAMES
+    heads = (r'$\ln p(m_1 \mid q)$', r'$\mu_{\chi_{\rm eff}}(m_1)$, $q$-averaged',
+             r'$\sigma_{\chi_{\rm eff}}(m_1)$, $q$-averaged', r'$m_1$-averaged spin moments')
     x = A.m_c
-    for row, (run, (ratio, _)) in zip(axes, R.items()):
+    qc = 0.5 * (A.q_edges[1:] + A.q_edges[:-1])
+    for r, (row, (run, (ratio, _))) in enumerate(zip(axes, R.items())):
         for tag, c in zip(tags, cols):
-            row[0].plot(x, ratio[f'ln_p_m1{tag}'], c=c)
-            row[1].plot(x, ratio[f'mu_eff_m1{tag}'], c=c, ls='--')
-            row[1].plot(x, ratio[f'sd_eff_m1{tag}'], c=c)
-        qc = 0.5 * (A.q_edges[1:] + A.q_edges[:-1])
-        row[2].plot(qc, ratio['mu_eff_q'], c='k', ls='--')
-        row[2].plot(qc, ratio['sd_eff_q'], c='k')
-        row[2].plot(qc, ratio['mu_p_q'], c='C4', ls='--')
-        row[2].plot(qc, ratio['sd_p_q'], c='C4')
-        for ax in row[:2]:
+            for ax, key in zip(row[:3], ('ln_p_m1', 'mu_eff_m1', 'sd_eff_m1')):
+                ax.plot(x, ratio[f'{key}{tag}'], c=c, lw=0.9)
+        for key, c, ls in (('mu_eff_q', 'k', '--'), ('sd_eff_q', 'k', '-'), ('mu_p_q', 'C4', '--'),
+                           ('sd_p_q', 'C4', '-')):
+            row[3].plot(qc, ratio[key], c=c, ls=ls, lw=0.9)
+        for ax in row[:3]:
             m_axis(ax)
             for name, ((a, b), _, _) in FEATURES.items():
-                ax.axvspan(a, b, color=FEATURE_COLOURS[name], alpha=0.12, lw=0)
-        row[2].set_xlim(0, 1)
+                ax.axvspan(a, b, color='0.9', lw=0, zorder=0)
+                if r == 0 and ax is row[0]:
+                    ax.text(np.sqrt(a * b), 0.97 * VMAX, f'${feature_masses()[name]}$', ha='center', va='top', fontsize=6,
+                            color='0.35')
+        row[3].set_xlim(0, 1); row[3].xaxis.set_major_locator(MultipleLocator(0.25))
         row[0].set_ylabel(rf'{RUNS[run]}' '\n' r'$\sigma_{\rm syst} / \sigma_{\rm stat}$')
-        row[0].text(0.04, 0.95, r'$\ln p(m_1 \mid q \in \textrm{range})$', transform=row[0].transAxes, va='top')
-        row[1].text(0.04, 0.95, r'$\chi_{\rm eff}$ moments, $q$-averaged', transform=row[1].transAxes, va='top')
-        row[2].text(0.04, 0.95, r'$m_1$-averaged: $\chi_{\rm eff}$ (black), $\chi_{\rm p}$ (purple)', transform=row[2].transAxes, va='top')
+    for ax, h in zip(axes[0], heads):
+        ax.set_title(h, fontsize=7, pad=3)
     for ax in axes.flat:
-        ax.set_ylim(0, VMAX)
-    for ax in axes[-1, :2]:
+        ax.set_ylim(0, VMAX); ax.yaxis.set_major_locator(MultipleLocator(0.1))
+        ax.grid(True, axis='y', color='0.85', lw=0.4)
+    for ax in axes[-1, :3]:
         ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
-    axes[-1, 2].set_xlabel(r'$q$')
+    axes[-1, 3].set_xlabel(r'$q$')
     for ax in axes[:-1].flat:
         ax.tick_params(labelbottom=False)
-    h = [Line2D([], [], c=c, label=n) for c, n in zip(cols, names)]
-    h += [Line2D([], [], c='0.4', label='sd'), Line2D([], [], c='0.4', ls='--', label='mean')]
-    fig.legend(handles=h, loc='upper center', ncol=len(h), **LEG)
-    fig.subplots_adjust(left=0.09, right=0.99, bottom=0.1, top=0.92, wspace=0.06, hspace=0.1)
+    h = [Line2D([], [], c=c, lw=0.9) for c in cols]
+    fig.legend(h, names, loc='upper left', ncol=3, bbox_to_anchor=(0.08, 1.0), **LEG)
+    h2 = [Line2D([], [], c='k', lw=0.9), Line2D([], [], c='C4', lw=0.9), Line2D([], [], c='0.4', lw=0.9),
+          Line2D([], [], c='0.4', ls='--', lw=0.9)]
+    fig.legend(h2, [r'$\chi_{\rm eff}$', r'$\chi_{\rm p}$', 'sd', 'mean'], loc='upper right', ncol=4,
+               bbox_to_anchor=(0.995, 1.0), **LEG)
+    fig.subplots_adjust(left=0.09, right=0.99, bottom=0.1, top=0.875, wspace=0.06, hspace=0.1)
     return fig
 
 

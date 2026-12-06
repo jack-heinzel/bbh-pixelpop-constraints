@@ -954,6 +954,15 @@ def spin_region_figure_paper(R, m_regions, q_regions=REGION_Q[::-1], s=0.78, r=0
             for ax in (ax_t, ax_r):
                 ax.tick_params(which='both', labelbottom=False, labelleft=False, length=1.5)
                 ax.grid(True, which='major', color='0.85', lw=0.4); ax.set_axisbelow(True)
+            # density tick labels on the slices (JH, 2026-12-06): the top panels' on the first column, the right
+            # panels' on the last row, two decades each so they fit
+            dec = [10. ** k for k in range(int(np.ceil(np.log10(vmin))), int(np.floor(np.log10(vmax * 3))) + 1)]
+            lab = [d for d in dec if round(np.log10(d)) % 2 == 1] or dec[::2]
+            fmt = lambda v: rf'$10^{{{int(round(np.log10(v)))}}}$'
+            ax_t.set_yticks(lab, [fmt(v) for v in lab], fontsize=5.5)
+            ax_r.set_xticks(lab, [fmt(v) for v in lab], fontsize=5.5)
+            ax_t.tick_params(axis='y', labelleft=b == 0, pad=1)
+            ax_r.tick_params(axis='x', labelbottom=a == nr - 1, pad=1)
             ax_m.set_xticks((-0.5, 0, 0.5)); ax_m.set_yticks((0, 0.5, 1))
             ax_m.tick_params(direction='out', length=2, labelbottom=a == nr - 1, labelleft=b == 0)
             if a == nr - 1:

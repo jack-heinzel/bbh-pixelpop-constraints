@@ -59,7 +59,8 @@ from matplotlib.patches import Patch
 import plot_style
 import analysis as A
 
-RUNS = {'ppc_gwtc5_k10': 'Flexible', 'ppc_gwtc5_k100_gauss': 'Gaussian'}
+RUNS = {'ppc_gwtc5_k10': plot_style.model_name('Flexible'),          # small caps, as the text (MM)
+        'ppc_gwtc5_k100_gauss': plot_style.model_name('Gaussian')}
 M_MIN = 5.
 ONE_COL, TWO_COL = 3.375, 7.0                   # APS column widths [in]
 SMALL_RC = {'font.size': 8, 'axes.labelsize': 8, 'xtick.labelsize': 7, 'ytick.labelsize': 7, 'legend.fontsize': 6.5,
@@ -397,7 +398,7 @@ def m2_fixed_m1_figure(R):
     a1.set_xlabel(r'$m_2\,[\textrm{M}_\odot]$'); a1.set_ylabel(r'$p(m_2 \mid m_1)\,[\textrm{M}_\odot^{-1}]$')
     h = [(Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) for c in M1_FIXED_COLOURS]
     h += [Line2D([], [], color='k', lw=1.0), Line2D([], [], color='k', lw=1.0, ls='--')]
-    fig.legend(h, [rf'$m_1 = {m:g}\,\textrm{{M}}_\odot$' for m in M1_FIXED] + ['Flexible (90\\%)', 'Gaussian (median)'],
+    fig.legend(h, [rf'$m_1 = {m:g}\,\textrm{{M}}_\odot$' for m in M1_FIXED] + [plot_style.model_name('Flexible') + ' (90\\%)', plot_style.model_name('Gaussian') + ' (median)'],
                loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.0), **LEG)
     hi = 0
     for run, r in R.items():
@@ -586,7 +587,9 @@ def spin_heatmap(ax, med_f, med_g, norm, slices=False, contour=None):
         ax.contour(A.e_c, A.p_c, med_g.T, levels=hpd_levels_2d(med_g, (0.9, 0.5)), colors='c', linewidths=(0.7, 1.0),
                    linestyles=('--', '-'))
     else:                                                  # its 90% region only, in the colour ``contour``
-        ax.contour(A.e_c, A.p_c, med_g.T, levels=hpd_levels_2d(med_g, (0.9,)), colors=contour, linewidths=0.9)
+        import matplotlib.patheffects as pe
+        cs = ax.contour(A.e_c, A.p_c, med_g.T, levels=hpd_levels_2d(med_g, (0.9,)), colors=contour, linewidths=0.9)
+        cs.set_path_effects([pe.Stroke(linewidth=1.5, foreground='w'), pe.Normal()])
     if slices:
         for v, c in zip(A.REGION_CHI_P_SLICES, SLICE_COLOURS):
             ax.axhline(A.p_c[_bin(A.p_edges, v)], color=c, lw=0.8, ls='--')
@@ -636,7 +639,8 @@ def spin_block(fig, spec, Df, med_g, mr, qr, norm, label=True, ylabel=True, xlab
 
 EXCLUDED_GREY = '0.65'                           # outside the physical (chi_eff, chi_p) window
 GRID = dict(color='0.6', lw=0.5, alpha=0.7, zorder=3)   # Fig. 1's reference lines (mass_figure)
-FLEX_COLOUR, GAUSS_COLOUR = 'C1', 'k'             # marginal figure: flexible as Fig. 1's q ~ 1 colour; Gaussian 90% only
+FLEX_COLOUR, GAUSS_COLOUR = (plot_style.MODEL_COLOURS[k] for k in ('Flexible', 'Gaussian'))   # as every figure (MM)
+FLEX_NAME, GAUSS_NAME = (plot_style.model_name(k) for k in ('Flexible', 'Gaussian'))
 
 
 def marginal_block(fig, spec, Df, Dg, mr, qr, norm, ylabel=True, fontsize=6, xlabel=True, prefix=''):
@@ -718,8 +722,8 @@ def spin_peaks_figure(slices=False, marginals=False, grid=False):
     handles = [Line2D([], [], color='c', lw=1.0), Line2D([], [], color='c', lw=0.7, ls='--')]
     names = ['Gaussian, 50\\%', 'Gaussian, 90\\%']
     if marginals and grid:
-        fig = plt.figure(figsize=(ONE_COL, 3.75))
-        gs = fig.add_gridspec(2, 2, left=0.13, right=0.86, bottom=0.09, top=0.93, wspace=0.1, hspace=0.12)
+        fig = plt.figure(figsize=(ONE_COL, 4.05))      # colour bar below the panels (MM), so they take the full width
+        gs = fig.add_gridspec(2, 2, left=0.12, right=0.985, bottom=0.165, top=0.935, wspace=0.1, hspace=0.12)
         hi_q = [k for k, (_, qr) in enumerate(SPIN_PEAK_REGIONS) if qr[0] >= 0.8]
         lo_q = [k for k in range(len(SPIN_PEAK_REGIONS)) if k not in hi_q]
         for row, ks in enumerate((hi_q, lo_q)):
@@ -734,12 +738,13 @@ def spin_peaks_figure(slices=False, marginals=False, grid=False):
         from matplotlib.patches import Patch
         fig.legend([(Patch(color=FLEX_COLOUR, alpha=0.3, lw=0), Line2D([], [], color=FLEX_COLOUR, lw=0.8)),
                     Line2D([], [], color=GAUSS_COLOUR, lw=0.8)],
-                   ['Flexible, median and 90\\%', 'Gaussian, 90\\%'], loc='upper center', ncol=2,
+                   [FLEX_NAME + ', median and 90\\%', GAUSS_NAME + ', 90\\%'], loc='upper center', ncol=2,
                    bbox_to_anchor=(0.5, 1.0), **LEG)
-        y0, y1 = ref_lo.get_position().y0, ref_hi.get_position().y1
-        cax = fig.add_axes([0.88, y0, 0.02, y1 - y0])
-        cb = fig.colorbar(pcm, cax=cax); cb.set_label(r'$p(\chi_\mathrm{eff}, \chi_p \mid m_1, q)$', fontsize=7)
-        cb.ax.tick_params(direction='out')
+        x0, x1 = ref_lo.get_position().x0, 0.985
+        cax = fig.add_axes([x0, 0.045, x1 - x0, 0.016])
+        cb = fig.colorbar(pcm, cax=cax, orientation='horizontal')
+        cb.set_label(r'$p(\chi_\mathrm{eff}, \chi_p \mid m_1, q)$, ' + FLEX_NAME + ' median', fontsize=7, labelpad=1)
+        cb.ax.tick_params(direction='out', labelsize=6.5)
         return fig
     if marginals:
         fig = plt.figure(figsize=(TWO_COL, 2.45))
@@ -749,7 +754,7 @@ def spin_peaks_figure(slices=False, marginals=False, grid=False):
         from matplotlib.patches import Patch
         fig.legend([(Patch(color=FLEX_COLOUR, alpha=0.3, lw=0), Line2D([], [], color=FLEX_COLOUR, lw=0.8)),
                     Line2D([], [], color=GAUSS_COLOUR, lw=0.8)],
-                   ['Flexible, median and 90\\%', 'Gaussian, 90\\%'], loc='upper center', ncol=2,
+                   [FLEX_NAME + ', median and 90\\%', GAUSS_NAME + ', 90\\%'], loc='upper center', ncol=2,
                    bbox_to_anchor=(0.5, 1.0), **LEG)
     elif not slices:
         fig, axes = plt.subplots(1, len(SPIN_PEAK_REGIONS), figsize=(TWO_COL, 2.05), sharey=True)
@@ -813,7 +818,7 @@ def talk_figures(r):
                     ha='center', va='bottom' if above else 'top', fontsize=11, zorder=4, alpha=1. if on else 0.45,
                     bbox=dict(boxstyle='round,pad=0.12', fc='w', ec='none', alpha=0.85 if on else 0.4))
         fig.legend([(Patch(color=FLEX_COLOUR, alpha=0.3, lw=0), Line2D([], [], color=FLEX_COLOUR, lw=0.8)),
-                    Line2D([], [], color=GAUSS_COLOUR, lw=0.8)], ['Flexible, median and 90\\%', 'Gaussian, 90\\%'],
+                    Line2D([], [], color=GAUSS_COLOUR, lw=0.8)], [FLEX_NAME + ', median and 90\\%', GAUSS_NAME + ', 90\\%'],
                    loc='upper center', ncol=2, bbox_to_anchor=(0.75, 1.0), **LEG)
         return fig, a2
 
@@ -847,9 +852,10 @@ def talk_figures(r):
 
 
 def feature_masses():
-    """The draft's peak labels, \\featTen etc. in draft/letter.tex, keyed as peak_fits.PEAKS ('10', '35', '20', '60')."""
+    """The draft's peak labels, \\featTen etc. in draft/preamble.tex (shared by letter and SM since 2026-12-06), keyed as
+    peak_fits.PEAKS ('10', '35', '20', '60')."""
     import re
-    tex = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'draft', 'letter.tex')).read()
+    tex = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'draft', 'preamble.tex')).read()
     names = {'10': 'Ten', '20': 'Twenty', '35': 'ThirtyFive', '60': 'Sixty'}
     return {k: re.search(r'\\newcommand\{\\feat' + v + r'\}\{(\d+)', tex).group(1) for k, v in names.items()}
 
@@ -863,7 +869,7 @@ def bookkeeping_figure():
     from peak_fits import PEAKS
     post, _ = W.load()
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(ONE_COL, 4.5), gridspec_kw=dict(height_ratios=(1.3, 1)))
-    colours = {'Flexible': 'C0', 'Gaussian': 'C3'}
+    colours = dict(plot_style.MODEL_COLOURS)
     for name, (_, win, _) in PEAKS.items():
         pad = 0.3                                           # plain (unreflected) KDE: let the contours close
         X, Y = np.meshgrid(np.linspace(np.log(win[0]) - pad, np.log(win[1]) + pad, 150), np.linspace(-pad, 1 + pad, 150))
@@ -876,7 +882,7 @@ def bookkeeping_figure():
                        colors=colours[label], linewidths=(1.0, 0.7), linestyles=('-', '--'))
     m1_axis(a1, True); a1.set_xlim(4, 110)
     a1.set_xlabel(r'peak location $\mu\,[\textrm{M}_\odot]$'); a1.set_ylabel(r'mean $q$ of the peak'); a1.set_ylim(0, 1)
-    a1.legend([Line2D([], [], color=c, lw=1.0) for c in colours.values()], list(colours), loc='lower left', **LEG)
+    a1.legend([Line2D([], [], color=c, lw=1.0) for c in colours.values()], [plot_style.model_name(k) for k in colours], loc='lower left', **LEG)
     bins = np.linspace(0.6, 1.5, 46)
     pair_col = {('10', '20'): 'C2', ('35', '60'): 'C1'}
     for run, (label, _) in PP.RUN_LABELS.items():
@@ -891,7 +897,7 @@ def bookkeeping_figure():
     handles = ([Line2D([], [], color=c, lw=1.0) for c in pair_col.values()] +
                [Line2D([], [], color='0.3', lw=1.0), Line2D([], [], color='0.3', lw=1.0, ls='--')])
     f = feature_masses()
-    labels = [rf'A $= {f[lo]}$, B $= {f[hi]}\,\textrm{{M}}_\odot$' for lo, hi in pair_col] + ['Flexible', 'Gaussian']
+    labels = [rf'A $= {f[lo]}$, B $= {f[hi]}\,\textrm{{M}}_\odot$' for lo, hi in pair_col] + [FLEX_NAME, GAUSS_NAME]
     a2.set_ylim(0, 1.6 * a2.get_ylim()[1])                  # headroom: the legend above the histograms
     a2.legend(handles, labels, loc='upper right', **LEG)
     for ax, t in ((a1, '(a)'), (a2, '(b)')):

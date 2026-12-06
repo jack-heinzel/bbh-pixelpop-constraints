@@ -846,6 +846,9 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
     for ax in axes.ravel()[len(top):]:
         ax.axis('off')
     if d_gauss is not None:
+        import plot_style
+        CF, CG = plot_style.MODEL_COLOURS['Flexible'], plot_style.MODEL_COLOURS['Gaussian']   # one colour per model (MM)
+        NF, NG = plot_style.model_name('Flexible'), plot_style.model_name('Gaussian')
         # isotropic 2G primary, nonspinning secondary: chi_p = CHI_F sin(theta), cos(theta) uniform ->
         # p(chi_p) = chi_p / (CHI_F sqrt(CHI_F^2 - chi_p^2)) on [0, CHI_F), mean pi CHI_F / 4 (user, 2026-12-02)
         HIGHLIGHT = ('GW241011', 'GW241110')                # last, with heavier frames (user, 2026-12-02)
@@ -862,8 +865,8 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
             rg = d_gauss['chi_p'][i, rng.choice(d_gauss['W'].shape[1], 5000, p=d_gauss['W'][i] / d_gauss['W'][i].sum())]
             ax.axvline(np.pi * CHI_F / 4, color='0.35', ls='--', lw=0.8, zorder=1)     # the 2G+1G mean only (user, 2026-12-02)
             top_y = max(ax.hist(x, CHIP_BINS, density=True, zorder=z, **kw)[0].max() for x, z, kw in (
-                (pe, 0.5, dict(color='0.8', lw=0)), (rf, 3, dict(histtype='step', color=c, lw=1.3)),
-                (rg, 4, dict(histtype='step', color='k', lw=1.0))))
+                (pe, 0.5, dict(color='0.8', lw=0)), (rf, 3, dict(histtype='step', color=CF, lw=1.2)),
+                (rg, 4, dict(histtype='step', color=CG, lw=1.0))))
             lo, md, hi = np.percentile(d['P_box'][:, i, k], [5, 50, 95])
             ax.set_title(short_name(d['names'][i]).replace('_', r'\_') + ', '
                          + rf'$P = {md:.2f}^{{+{hi - md:.2f}}}_{{-{md - lo:.2f}}}$', fontsize=6.5, pad=5)
@@ -875,9 +878,9 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
         for j in range(max(0, len(top) - ncol), len(top)):
             axes.ravel()[j].tick_params(labelbottom=True)
             axes.ravel()[j].set_xlabel(r'$\chi_\mathrm{p}$')
-        h = [Patch(color='0.8'), Line2D([], [], color=c, lw=1.3), Line2D([], [], color='k', lw=1.0),
+        h = [Patch(color='0.8'), Line2D([], [], color=CF, lw=1.2), Line2D([], [], color=CG, lw=1.0),
              Line2D([], [], color='0.35', ls='--', lw=0.8)]
-        fig.legend(h, ['PE', 'reweighted (Flexible)', 'reweighted (Gaussian)',
+        fig.legend(h, ['PE', f'reweighted ({NF})', f'reweighted ({NG})',
                        rf'2G+1G mean, isotropic, $\chi_1 = {CHI_F:g}$'], loc='upper center', ncol=4, **LEG)
         fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight())); fig.subplots_adjust(hspace=0.45, wspace=0.05)
         return fig
@@ -923,6 +926,9 @@ def chip_features_figure(d, Pbar, label, n=3, lib=None, d_gauss=None):
     lib = lib or chip_library()
     order = sorted(FEATURES, key=lambda f: FEATURES[f][0][0])
     if d_gauss is not None:
+        import plot_style
+        CF, CG = plot_style.MODEL_COLOURS['Flexible'], plot_style.MODEL_COLOURS['Gaussian']   # one colour per model (MM)
+        NF, NG = plot_style.model_name('Flexible'), plot_style.model_name('Gaussian')
         fig, axes = plt.subplots(len(order), n, figsize=(TWO_COL, 1.35 * len(order) + 0.45), sharex=True)
         rng = np.random.default_rng(3)
         for row, f in zip(axes, order):
@@ -935,20 +941,20 @@ def chip_features_figure(d, Pbar, label, n=3, lib=None, d_gauss=None):
                                                     p=d_gauss['W'][i] / d_gauss['W'][i].sum())]
                 ax.axvline(np.pi * CHI_F / 4, color='0.35', ls='--', lw=0.8, zorder=1)
                 top_y = max(ax.hist(x, CHIP_BINS, density=True, zorder=z, **kw)[0].max() for x, z, kw in (
-                    (pe, 0.5, dict(color='0.8', lw=0)), (rf, 3, dict(histtype='step', color=c, lw=1.3)),
-                    (rg, 4, dict(histtype='step', color='k', lw=1.0))))
+                    (pe, 0.5, dict(color='0.8', lw=0)), (rf, 3, dict(histtype='step', color=CF, lw=1.2)),
+                    (rg, 4, dict(histtype='step', color=CG, lw=1.0))))
                 lo, md, hi = np.percentile(d['P_box'][:, i, k], [5, 50, 95])
                 ax.set_title(short_name(d['names'][i]).replace('_', r'\_') + ', '
                              + rf'$P = {md:.2f}^{{+{hi - md:.2f}}}_{{-{md - lo:.2f}}}$', fontsize=6.5, pad=5)
                 ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, 1.25 * top_y)
                 ax.set_xticks([0.25, 0.5, 0.75])
                 if j == 0:
-                    ax.set_ylabel(rf'${fx[f]}\,\textrm{{M}}_\odot$', color=c)
+                    ax.set_ylabel(rf'${fx[f]}\,\textrm{{M}}_\odot$')
         for ax in axes[-1]:
             ax.set_xlabel(r'$\chi_\mathrm{p}$')
-        h = [Patch(color='0.8'), Line2D([], [], color='0.4', lw=1.3), Line2D([], [], color='k', lw=1.0),
+        h = [Patch(color='0.8'), Line2D([], [], color=CF, lw=1.2), Line2D([], [], color=CG, lw=1.0),
              Line2D([], [], color='0.35', ls='--', lw=0.8)]
-        fig.legend(h, ['PE', 'reweighted (Flexible; feature colour)', 'reweighted (Gaussian)',
+        fig.legend(h, ['PE', f'reweighted ({NF})', f'reweighted ({NG})',
                        rf'2G+1G mean, isotropic, $\chi_1 = {CHI_F:g}$'], loc='upper center', ncol=4, **LEG)
         fig.tight_layout(rect=(0, 0, 1, 1 - 0.3 / fig.get_figheight())); fig.subplots_adjust(hspace=0.45, wspace=0.05)
         return fig
@@ -1045,7 +1051,7 @@ def chip(runs):
         plot_style.save(chip_features_figure(d, Pbar, MODEL_LABELS[run], lib=lib), f'reweighted_chip_features{sfx}')
         if run == 'ppc_gwtc5_k10' and 'ppc_gwtc5_k100_gauss' in RUNS:       # the SM figures: both models (user, 2026-12-01)
             dg = load('ppc_gwtc5_k100_gauss')
-            plot_style.save(chip_members_figure(d, Pbar, MODEL_LABELS[run], lib=lib, d_gauss=dg),
+            plot_style.save(chip_members_figure(d, Pbar, MODEL_LABELS[run], n=11, lib=lib, d_gauss=dg),   # fills 4 x 3
                             'reweighted_chip_members20_models')
             plot_style.save(chip_features_figure(d, Pbar, MODEL_LABELS[run], lib=lib, d_gauss=dg),
                             'reweighted_chip_features_models')

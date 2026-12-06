@@ -245,7 +245,7 @@ the expectation in Table~II of the main text. A secondary spin of $0.1$--$0.2$ r
 \begin{figure*}
     \centering
     \includegraphics[height=0.9\textheight]{draft/plots/spin_regions_flexible_T.pdf}
-    \caption{\jh{need tick labels in upper and right panels} The joint spin distribution $p(\chieff, \chip \mid m_1, q)$ for the \flexiblespins model, in each primary mass region (rows) and mass ratio range (columns); the first row and column are over all $m_1$ and all $q$. Each block: the posterior median density (color), with slices at fixed $\chip$ (top) and fixed $\chieff$ (right), median and 90\%, on the color scale's logarithmic axis, marked on the heatmap by dashed lines. Above each block, the probability of its region: $P(M)$ of the primary-mass range $M$, $P(Q)$ of the mass ratio range $Q$, and $P(Q \mid M)$ (median and 90\%).}
+    \caption{The joint spin distribution $p(\chieff, \chip \mid m_1, q)$ for the \flexiblespins model, in each primary mass region (rows) and mass ratio range (columns); the first row and column are over all $m_1$ and all $q$. Each block: the posterior median density (color), with slices at fixed $\chip$ (top) and fixed $\chieff$ (right), median and 90\%, on the color scale's logarithmic axis, marked on the heatmap by dashed lines. Above each block, the probability of its region: $P(M)$ of the primary-mass range $M$, $P(Q)$ of the mass ratio range $Q$, and $P(Q \mid M)$ (median and 90\%).}
     \label{fig: regions flexible}
 \end{figure*}
 
@@ -264,20 +264,20 @@ Figure~\ref{fig: chip events} shows the \ac{PE} and population-reweighted $\chip
 \begin{figure*}
     \centering
     \includegraphics[width=\linewidth]{draft/plots/reweighted_chip_features_models.pdf}
-    \caption{\jh{too colorful} $\chip$ of the three most probable members of each feature's region, one row per feature. Each panel shows a different event's \ac{PE} posterior (gray), and the population-reweighted posteriors with the \flexiblespins (feature color) and \gaussianspins (black) models. Dashed: the mean $\chip$ expected for a \twoGoneG binary, a second-generation primary with $\chi_1 = 0.69$, isotropically oriented, and a nonspinning secondary, $\pi\chi_1/4 \approx 0.54$. Above each panel: the event's probability $P$ of lying in the region (median and 90\% over posterior samples, \flexiblespins).}
+    \caption{$\chip$ of the three most probable members of each feature's region, one row per feature. Each panel shows a different event's \ac{PE} posterior (gray), and the population-reweighted posteriors with the \flexiblespins (\red{blue}) and \gaussianspins (\red{red}) models. Dashed: the mean $\chip$ expected for a \twoGoneG binary, a second-generation primary with $\chi_1 = 0.69$, isotropically oriented, and a nonspinning secondary, $\pi\chi_1/4 \approx 0.54$. Above each panel: the event's probability $P$ of lying in the region (median and 90\% over posterior samples, \flexiblespins).}
     \label{fig: chip events}
 \end{figure*}
 
 \subsection{The precessing spins of the \texorpdfstring{$\featTwenty\,\Msun$}{21 Msun} feature}
 \label{sm: chip 20}
 
-The $\featTwenty\,\Msun$ feature has $\mu_{\chip}$ below the $\approx 0.54$ expected of a second-generation primary (Table~II of the main text). To see qualitatively whether this is informed by the data or by the prior smoothness assumptions, Fig.~\ref{fig: chip members} shows the \ac{PE} and reweighted $\chip$ posteriors of the ten events most probably in its region ($m_1 \in [15, 30]\,\Msun$, $q \in [0.3, 0.65]$), for both spin models. In general, we note that the \ac{PE} and reweighted posterior samples are typically smaller than the expected mean $\chip$ from \twoGoneG binaries. We also show the exceptional events GW241011 and GW241110 \cite{LIGOScientific:2025brd}.  We also do not expect that the prior smoothness of the spin field leads to ``interpolating'' the small $\chip$ between the $\featTen\,\Msun$ and $\featThirtyFive\,\Msun$ features: under the empirical-Bayes prior, the difference in $\mu_{\chip}$ between the $\featTwenty\,\Msun$ feature and the $\featThirtyFive\,\Msun$ peak exceeds $0.24$ in magnitude, the rise a purely second-generation population would need, in $\spinJumpPFlex\%$ of draws for the \flexiblespins model.
+The $\featTwenty\,\Msun$ feature has $\mu_{\chip}$ below the $\approx 0.54$ expected of a second-generation primary (Table~II of the main text). To see qualitatively whether this is informed by the data or by the prior smoothness assumptions, Fig.~\ref{fig: chip members} shows the \ac{PE} and reweighted $\chip$ posteriors of the \red{eleven} events most probably in its region ($m_1 \in [15, 30]\,\Msun$, $q \in [0.3, 0.65]$), for both spin models. In general, we note that the \ac{PE} and reweighted posterior samples are typically smaller than the expected mean $\chip$ from \twoGoneG binaries. We also show the exceptional events GW241011 and GW241110 \cite{LIGOScientific:2025brd}.  We also do not expect that the prior smoothness of the spin field leads to ``interpolating'' the small $\chip$ between the $\featTen\,\Msun$ and $\featThirtyFive\,\Msun$ features: under the empirical-Bayes prior, the difference in $\mu_{\chip}$ between the $\featTwenty\,\Msun$ feature and the $\featThirtyFive\,\Msun$ peak exceeds $0.24$ in magnitude, the rise a purely second-generation population would need, in $\spinJumpPFlex\%$ of draws for the \flexiblespins model.
 We emphasize this is a tentative result, and ultimately one should perform a set of injection-recovery tests to build a null distribution and assess the p-value empirically. This is outside the scope of this work.
 
 \begin{figure*}
     \centering
     \includegraphics[width=\linewidth]{draft/plots/reweighted_chip_members20_models.pdf}
-    \caption{\jh{add one more event, since we can fit it easily} $\chip$ of the ten events most likely to belong in the $\featTwenty\,\Msun$ feature's region ($m_1 \in [15, 30]\,\Msun$, $q \in [0.3, 0.65]$ \jh{check numbers}). We also highlight the exceptional events GW241011 and GW241110 \cite{LIGOScientific:2025brd} are highlighted in darker frames. In each panel, the \ac{PE} posterior (gray), and the population-reweighted posteriors with the \flexiblespins (green) and \gaussianspins (black) models. Dashed: the mean $\chip$ expected for a \twoGoneG binary, a second-generation primary with $\chi_1 = 0.69$, isotropically oriented, and a nonspinning secondary, $\pi\chi_1/4 \approx 0.54$. Above each panel: the event's probability $P$ of lying in the region (median and 90\% over posterior samples, \flexiblespins).}
+    \caption{$\chip$ of the \red{eleven} events most likely to belong in the $\featTwenty\,\Msun$ feature's region ($m_1 \in [15, 30]\,\Msun$, $q \in [0.3, 0.65]$)\red{, and GW241011 (17th most likely)}. The exceptional events GW241011 and GW241110 \cite{LIGOScientific:2025brd} \red{(the latter among the eleven)} are highlighted in darker frames. In each panel, the \ac{PE} posterior (gray), and the population-reweighted posteriors with the \flexiblespins (\red{blue}) and \gaussianspins (\red{red}) models. Dashed: the mean $\chip$ expected for a \twoGoneG binary, a second-generation primary with $\chi_1 = 0.69$, isotropically oriented, and a nonspinning secondary, $\pi\chi_1/4 \approx 0.54$. Above each panel: the event's probability $P$ of lying in the region (median and 90\% over posterior samples, \flexiblespins).}
     \label{fig: chip members}
 \end{figure*}
 
@@ -332,14 +332,14 @@ The Monte Carlo estimates of $\hat{\mathcal{L}}_i$ and $\hat{\xi}$ make the like
 \begin{figure*}
     \centering
     \includegraphics[width=\linewidth]{draft/plots/mc_systematics_maps.pdf}
-    \caption{Monte Carlo systematics across the mass plane: $\sigma_{\rm syst}/\sigma_{\rm stat}$ of $\ln p(m_1, q)$ (left), and of the mean (middle) and standard deviation (right) of $\chieff$ in each $(m_1, q)$ bin, for the \flexiblespins (top) and \gaussianspins (bottom) models. Gray: excluded by $m_2 > 3\,\Msun$. \jh{put colorbar somewhere better}}
+    \caption{Monte Carlo systematics across the mass plane: $\sigma_{\rm syst}/\sigma_{\rm stat}$ of $\ln p(m_1, q)$ (left), and of the mean (middle) and standard deviation (right) of $\chieff$ in each $(m_1, q)$ bin, for the \flexiblespins (top) and \gaussianspins (bottom) models. Gray: excluded by $m_2 > 3\,\Msun$.}
     \label{fig: mc maps}
 \end{figure*}
 
 \begin{figure*}
     \centering
     \includegraphics[width=\linewidth]{draft/plots/mc_systematics_curves.pdf}
-    \caption{\jh{plot needs work} Monte Carlo systematics of the one-dimensional quantities: $\sigma_{\rm syst}/\sigma_{\rm stat}$ of $\ln p(m_1 \mid q \in \textrm{range})$ (left), of the $q$-averaged mean (dashed) and standard deviation (solid) of $\chieff$ against $m_1$ (middle), for all $q$ (black) and the two mass ratio ranges (colors), and of the $m_1$-averaged moments of $\chieff$ (black) and $\chip$ (purple) against $q$ (right). Shaded: the $m_1$ windows of the four features.}
+    \caption{Monte Carlo systematics of the one-dimensional quantities: $\sigma_{\rm syst}/\sigma_{\rm stat}$ of $\ln p(m_1 \mid q \in \textrm{range})$ \red{(first column), and of the $q$-averaged mean (second) and standard deviation (third) of $\chieff$ against $m_1$}, for all $q$ (black) and the two mass ratio ranges (colors), and of the $m_1$-averaged \red{means (dashed) and standard deviations (solid)} of $\chieff$ (black) and $\chip$ (purple) against $q$ \red{(last column)}. \red{Gray}: the $m_1$ windows of the four features\red{, labeled in the first panel}.}
     \label{fig: mc curves}
 \end{figure*}
 

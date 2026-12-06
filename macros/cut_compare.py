@@ -34,7 +34,7 @@ import plot_style
 import analysis as A
 from paper_figs import (GRID, LEG, SMALL_RC, TWO_COL, ext, m1_averaged_moments, m1_axis, mx, q5, vis)
 
-MODELS = {'Flex': ('ppc_gwtc5_k10', 'Flexible'), 'Gauss': ('ppc_gwtc5_k100_gauss', 'Gaussian')}
+MODELS = {'Flex': ('ppc_gwtc5_k10', r'\textsc{Flexible}'), 'Gauss': ('ppc_gwtc5_k100_gauss', r'\textsc{Gaussian}')}
 CUTS = (('Base', '', r'baseline ($N_{\mathrm{eff}, i} \geq 100$, no variance cut)', 'C0'),
         ('VarFour', '_varcut4', r'$\sigma^2_{\ln\mathcal{L}} < 4$', 'C1'),
         ('VarOne', '_varcut1', r'$\sigma^2_{\ln\mathcal{L}} < 1$', 'C3'))

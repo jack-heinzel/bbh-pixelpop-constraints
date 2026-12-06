@@ -482,7 +482,7 @@ def fit_figures(res):
             top = 1 - (0.35 if grid else 0.5) / fig.get_figheight()
             fig.tight_layout(rect=(0, 0, 1, top)); fig.subplots_adjust(hspace=0.35 if grid else 0.4, wspace=0.08)
             fig.legend(handles, names, loc='upper center', bbox_to_anchor=(0.5, 1.0), ncol=4 if grid else 2, **P.LEG)
-            plot_style.save(fig, f'peak_excess_fits_{label.lower()}' + ('' if grid else '_own_q'))
+            plot_style.save(fig, f'peak_excess_fits_{'flexible' if run == 'ppc_gwtc5_k10' else 'gaussian'}' + ('' if grid else '_own_q'))
             plt.close(fig)
 
 
