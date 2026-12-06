@@ -18,6 +18,14 @@
 \usepackage{xspace}
 \usepackage{datatool}
 
+
+\usepackage{titlesec}
+\titleformat{\section}[runin]{\itshape\bfseries}{}{0pt}{}[---]
+\titlespacing{\section}{\parindent}{\parskip}{0pt}
+\titleformat{\subsection}[runin]{\itshape}{}{0pt}{}[:]
+\titlespacing{\subsection}{\parindent}{\parskip}{1ex}
+
+
 \graphicspath{{plots}{plots/posterior_samples}{plots/prior_samples}}
 
 
@@ -75,15 +83,17 @@
 \newcolumntype{V}{@{\hspace{\tabcolsep}}>{\vline}c@{\hspace{\tabcolsep}}}  % a centred vertical rule in ruledtabular (an empty column per row)
 
 % title and authors, used by letter.tex and supplemental.tex
-\newcommand{\papertitle}{Mass--spin peaks and correlations revealed in the black-hole merger population}
+\newcommand{\papertitle}{
+Mass--spin peaks and correlations revealed in the black-hole merger population
 % \\\jh{title sucks, tbd}
-% \\\mm{Spit balling:
+% \\\mm{
+% Spit balling:
 % \\Mass--spin peaks and correlations revealed in the black-hole merger population
 % \\Multidimensional nonparametric models reveal peaks and correlations over mass and spin in the population of black-hole mergers
 % \\\textsc{PixelPop} reveals detailed mass--spin structure in the black-hole merger population
 % \\Or something that highlights the main astro conclusions" hierarchical mergers, or potential inconsistency of some of the mass features with hierarchical mergers
 % }
-% }
+}
 
 \newcommand{\paperauthors}{%
 \author{Jack Heinzel\,\orcidlink{0000-0002-5794-821X}}
