@@ -18,12 +18,14 @@
 \usepackage{xspace}
 \usepackage{datatool}
 
+\usepackage{multirow}
+
 
 \usepackage{titlesec}
-\titleformat{\section}[runin]{\itshape\bfseries}{}{0pt}{}[---]
-\titlespacing{\section}{\parindent}{\parskip}{0pt}
-\titleformat{\subsection}[runin]{\itshape}{}{0pt}{}[:]
-\titlespacing{\subsection}{\parindent}{\parskip}{1ex}
+% \titleformat{\section}[runin]{\itshape}{}{0pt}{}[---]
+% \titlespacing{\section}{\parindent}{\parskip}{0pt}
+% \titleformat{\subsection}[runin]{\itshape}{}{0pt}{}[:]
+% \titlespacing{\subsection}{\parindent}{\parskip}{1ex}
 
 
 \graphicspath{{plots}{plots/posterior_samples}{plots/prior_samples}}
@@ -51,7 +53,7 @@
 \inputmacros{convergence}
 
 % math macros
-\newcommand{\Msun}{\ensuremath{\mathrm{M}_{\odot}}}
+\newcommand{\Msun}{\ensuremath{M_{\odot}}}
 \newcommand{\chieff}{\ensuremath{\chi_{\mathrm{eff}}}}
 \newcommand{\chip}{\ensuremath{\chi_{\mathrm{p}}}}
 \newcommand{\twoGoneG}{\ac{2G1G}\xspace}
@@ -84,7 +86,7 @@
 
 % title and authors, used by letter.tex and supplemental.tex
 \newcommand{\papertitle}{
-Mass--spin peaks and correlations revealed in the black-hole merger population
+% Mass--spin peaks and correlations revealed in the black-hole merger population
 % \\\jh{title sucks, tbd}
 % \\\mm{
 % Spit balling:
@@ -92,6 +94,13 @@ Mass--spin peaks and correlations revealed in the black-hole merger population
 % \\Multidimensional nonparametric models reveal peaks and correlations over mass and spin in the population of black-hole mergers
 % \\\textsc{PixelPop} reveals detailed mass--spin structure in the black-hole merger population
 % \\Or something that highlights the main astro conclusions" hierarchical mergers, or potential inconsistency of some of the mass features with hierarchical mergers
+% We should keep iterating on titles, too generic ATM. Include: ``four dimensional'', ``high resolution'', ``flexible/agnostic/nonparametric/data-driven'', ``testing hierarchical merger interpretation'', ``black hole masses and spins''. Shorten this:
+% \\High-resolution nonparametric inference of the four-dimensional population of black-hole masses and spins tests the hierarchical-merger hypothesis
+% \\Flexible high-resolution view of four distinct groups over masses and spins in the four-dimensional population of black-hole mergers
+% \\Repeated black-hole mergers? Flexible high-resolution view of four groups in the four-dimensional population of masses and spins
+% \\Hierarchical mergers? High-resolution nonparametric view on four black-hole subpopulations
+% Hierarchical black-hole mergers? High-resolution nonparametric view of four subpopulations jointly in four mass--spin dimensions
+Equal- and unequal-mass subpopulations of binary black holes with distinct spins
 % }
 }
 
@@ -104,5 +113,5 @@ Mass--spin peaks and correlations revealed in the black-hole merger population
 \author{Matthew Mould\,\orcidlink{0000-0001-5460-2910}}
 \affiliation{Nottingham Centre of Gravity \& School of Mathematical Sciences,\\University of Nottingham, University Park, Nottingham, NG7 2RD, United Kingdom}
 
-\author{friends}
+% \author{friends}
 }

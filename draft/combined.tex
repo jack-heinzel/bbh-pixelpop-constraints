@@ -11,7 +11,8 @@
     nobibnotes,
     nofootinbib,
     linenumbers,
-    amsmath,amssymb,
+    amsmath,
+    amssymb,
 ]{revtex4-2}
 
 \IfFileExists{preamble.tex}{\input{preamble}}{\input{draft/preamble}}
@@ -19,6 +20,7 @@
 \begin{document}
 
 \IfFileExists{letter.tex}{\input{letter}}{\input{draft/letter}}
+
 \IfFileExists{supplemental.tex}{\input{supplemental}}{\input{draft/supplemental}}
 
 \end{document}
