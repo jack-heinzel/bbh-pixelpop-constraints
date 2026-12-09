@@ -95,7 +95,7 @@ def m1_axis(ax, label=True):
     ax.set_xscale('log'); ax.set_xlim(M_MIN, A.MAX_M)
     ax.set_xticks(A.SUMMARY_M_GRID, [f'${m:g}$' for m in A.SUMMARY_M_GRID])
     if label:
-        ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+        ax.set_xlabel(r'$m_1\,[M_\odot]$')
 
 
 def band_legend():
@@ -135,13 +135,14 @@ def mass_figure(r, mode=False, hpd=None, joint=False, only90=False, swap=False):
     cb = fig.colorbar(pc, cax=a2.inset_axes([x0 + 0.03, 0.07, 0.34, 0.045]), orientation='horizontal')
     if joint:
         cb.set_ticks([1e-4, 1e-3, 1e-2, 1e-1], labels=['$-4$', '$-3$', '$-2$', '$-1$']); cb.ax.minorticks_off()
-    cb.ax.tick_params(direction='out', labelsize=6, pad=1, length=2)
+    cb.ax.tick_params(which='both', direction='out', labelsize=6, pad=1, length=2)
     cb.ax.xaxis.set_ticks_position('top'); cb.ax.xaxis.set_label_position('top')
-    cb.set_label(r'$\log_{10} p(m_1, q)\,[\textrm{M}_\odot^{-1}]$' if joint else r'$p(q \mid m_1)$', fontsize=6.5, labelpad=4)
-    # ticks outward everywhere, as the heatmap and colour bar; none on the shared edge (user, 2026-12-02)
-    a1.tick_params(which='both', direction='out', bottom=False)
-    a2.tick_params(which='both', direction='out', top=False)
-    fig.tight_layout(rect=(0, 0, 1, 1 if swap else 0.955)); fig.subplots_adjust(hspace=0.05)
+    cb.set_label(r'$\log_{10} p(m_1, q)\,[M_\odot^{-1}]$' if joint else r'$p(q \mid m_1)$', fontsize=6.5, labelpad=4)
+    # ticks outward everywhere, as the heatmap and colour bar, including the shared edge (MM, 2026-12-09: out ticks
+    # back on the bottom of the top panel and the top of the bottom panel; the gap widened so they do not touch)
+    a1.tick_params(which='both', direction='out', bottom=True, labelbottom=False)
+    a2.tick_params(which='both', direction='out', top=True)
+    fig.tight_layout(rect=(0, 0, 1, 1 if swap else 0.955)); fig.subplots_adjust(hspace=0.12)
     return fig
 
 
@@ -157,7 +158,7 @@ def mass_figure_alt(r, kind='qmean'):
     lo = np.nanpercentile(np.nanpercentile(p_m, 5, 0)[vis], 2)
     hi = max(np.nanmax(np.nanpercentile(y, 95, 0)[vis]) for y in [p_m] + p_mq)
     a1.set_ylim(lo / 3, hi * 3)
-    a1.set_ylabel(r'$p(m_1)\,[\textrm{M}_\odot^{-1}]$')
+    a1.set_ylabel(r'$p(m_1)\,[M_\odot^{-1}]$')
     pq = r.p_mass / r.p_mass.sum(2, keepdims=True)
     if kind == 'qmean':
         mq = (pq * A.q_c).sum(2)
@@ -223,7 +224,7 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False, only90=False)
     lo = np.nanpercentile(np.nanpercentile(p_m, 5, 0)[vis], 2)
     hi = max(np.nanmax(np.nanpercentile(y, 95, 0)[vis]) for y in [p_m] + p_mq)
     a1.set_ylim(lo / 3, hi * 3)
-    a1.set_ylabel(r'$p(m_1)\,[\textrm{M}_\odot^{-1}]$')
+    a1.set_ylabel(r'$p(m_1)\,[M_\odot^{-1}]$')
     if joint:
         from matplotlib.colors import LogNorm
         top = np.nanpercentile(img[vis], 99.5)
@@ -312,8 +313,8 @@ def m2_figure(R):
             m1_axis(a, False)
             a.text(0.03, 0.07, RUNS[run], transform=a.transAxes, va='bottom', ha='left',
                    bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
-        ax.set_ylabel(r'$p(m)\,[\textrm{M}_\odot^{-1}]$')
-    axes[-1, 0].set_xlabel(r'$m_2\,[\textrm{M}_\odot]$'); axes[-1, 1].set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+        ax.set_ylabel(r'$p(m)\,[M_\odot^{-1}]$')
+    axes[-1, 0].set_xlabel(r'$m_2\,[M_\odot]$'); axes[-1, 1].set_xlabel(r'$m_1\,[M_\odot]$')
     axes[0, 0].set_yscale('log'); axes[0, 0].set_ylim(hi * 1e-5, hi * 3)
     fig.legend(*band_legend(), loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), **LEG)
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.17 / fig.get_figheight())); fig.subplots_adjust(hspace=0.06, wspace=0.04)
@@ -342,10 +343,10 @@ def m2_given_m1_figure(R):
             print(f'{RUNS[run]}: mode of p(m2 | {win[0]:g} < m1 < {win[1]:g}): {np.median(modes):.1f} '
                   f'({np.percentile(modes, 5):.1f}-{np.percentile(modes, 95):.1f}) Msun')
         m1_axis(ax, ax is axes[-1])
-        ax.set_ylabel(r'$p(m_2 \mid m_1)\,[\textrm{M}_\odot^{-1}]$')
+        ax.set_ylabel(r'$p(m_2 \mid m_1)\,[M_\odot^{-1}]$')
         ax.text(0.97, 0.93, RUNS[run], transform=ax.transAxes, va='top', ha='right',
                 bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
-    axes[-1].set_xlabel(r'$m_2\,[\textrm{M}_\odot]$')
+    axes[-1].set_xlabel(r'$m_2\,[M_\odot]$')
     axes[0].set_yscale('log'); axes[0].set_ylim(hi * 1e-4, hi * 3)
     handles = [(Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) for c in M1_WINDOW_COLOURS.values()]
     labels = [rf'${a:g} < m_1 < {b:g}$' for a, b in M1_WINDOWS.values()]
@@ -395,10 +396,10 @@ def m2_fixed_m1_figure(R):
     for k in ('10', '20', '35'):
         a1.axvline(float(fx[k]), color='0.6', lw=0.5, alpha=0.7, zorder=3)
     a1.set_yscale('log'); a1.set_ylim(hi * 1e-3, hi * 3)
-    a1.set_xlabel(r'$m_2\,[\textrm{M}_\odot]$'); a1.set_ylabel(r'$p(m_2 \mid m_1)\,[\textrm{M}_\odot^{-1}]$')
+    a1.set_xlabel(r'$m_2\,[M_\odot]$'); a1.set_ylabel(r'$p(m_2 \mid m_1)\,[M_\odot^{-1}]$')
     h = [(Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) for c in M1_FIXED_COLOURS]
     h += [Line2D([], [], color='k', lw=1.0), Line2D([], [], color='k', lw=1.0, ls='--')]
-    fig.legend(h, [rf'$m_1 = {m:g}\,\textrm{{M}}_\odot$' for m in M1_FIXED] + [plot_style.model_name('Flexible') + ' (90\\%)', plot_style.model_name('Gaussian') + ' (median)'],
+    fig.legend(h, [rf'$m_1 = {m:g}\,M_\odot$' for m in M1_FIXED] + [plot_style.model_name('Flexible') + ' (90\\%)', plot_style.model_name('Gaussian') + ' (median)'],
                loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.0), **LEG)
     hi = 0
     for run, r in R.items():
@@ -412,7 +413,7 @@ def m2_fixed_m1_figure(R):
             a2.plot(mx, med, color='C0', lw=1.0, ls='--')
     m1_axis(a2)
     a2.set_yscale('log'); a2.set_ylim(hi * 1e-4, hi * 3)
-    a2.set_ylabel(rf'$p(m_1 \mid {Q_HI[0]:g} < q < {Q_HI[1]:g})\,[\textrm{{M}}_\odot^{{-1}}]$')
+    a2.set_ylabel(rf'$p(m_1 \mid {Q_HI[0]:g} < q < {Q_HI[1]:g})\,[M_\odot^{{-1}}]$')
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.32 / fig.get_figheight())); fig.subplots_adjust(hspace=0.35)
     return fig
 
@@ -448,7 +449,7 @@ def m1_hi_vs_m2_lo_figure(r, label, q_slice=None):
     for t in feats:
         ax.axvline(t, color='0.6', lw=0.5, alpha=0.7, zorder=3)
     ax.set_yscale('log'); ax.set_ylim(hi * 1e-4, hi * 3)
-    ax.set_xlabel(r'$m\,[\textrm{M}_\odot]$'); ax.set_ylabel(r'$p(m)\,[\textrm{M}_\odot^{-1}]$')
+    ax.set_xlabel(r'$m\,[M_\odot]$'); ax.set_ylabel(r'$p(m)\,[M_\odot^{-1}]$')
     ax.text(0.97, 0.93, label, transform=ax.transAxes, va='top', ha='right',
             bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
     h = [(Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) for c in (COLS[1], COLS[0])]
@@ -508,12 +509,12 @@ def m1q_m2q_figure(r, label):
         ax.set_xscale('log'); ax.set_xlim(A.MIN_M, 150.); ax.set_ylim(0, 1)
         ax.set_xticks(ticks, [f'${t:g}$' for t in ticks]); ax.minorticks_off()
         ax.tick_params(which='both', direction='out')
-        ax.set_xlabel(rf'${which}\,[\textrm{{M}}_\odot]$')
+        ax.set_xlabel(rf'${which}\,[M_\odot]$')
     axes[0].set_ylabel(r'$q$')
     axes[1].text(0.97, 0.05, label, transform=axes[1].transAxes, va='bottom', ha='right',
                  bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
     h = [Line2D([], [], color='k', lw=0.8), Line2D([], [], color='k', lw=0.8, ls='--')]
-    lab = [rf'$m_1 = {m1f[0]:g}, {m1f[1]:g}\,\textrm{{M}}_\odot$', rf'$m_2 = {m2f[0]:g}, {m2f[1]:g}\,\textrm{{M}}_\odot$']
+    lab = [rf'$m_1 = {m1f[0]:g}, {m1f[1]:g}\,M_\odot$', rf'$m_2 = {m2f[0]:g}, {m2f[1]:g}\,M_\odot$']
     fig.legend(h, lab, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.0), **LEG)
     fig.tight_layout(rect=(0, 0, 0.92, 1 - 0.2 / fig.get_figheight()))
     cb = fig.colorbar(pc, cax=fig.add_axes([0.93, axes[1].get_position().y0, 0.012, axes[1].get_position().height]))
@@ -575,13 +576,17 @@ SLICE_COLOURS = ('C0', 'C3')                     # as analysis.spin_region_figur
 
 
 def region_label(mr, qr):
-    return rf'$m_1 \in [{mr[0]:g}, {mr[1]:g}]\,\textrm{{M}}_\odot$' '\n' rf'$q \in [{qr[0]:g}, {qr[1]:g}]$'
+    return rf'$m_1 \in [{mr[0]:g}, {mr[1]:g}]\,M_\odot$' '\n' rf'$q \in [{qr[0]:g}, {qr[1]:g}]$'
 
 
-def spin_heatmap(ax, med_f, med_g, norm, slices=False, contour=None):
+SPIN_CMAP_MODELS = 'Blues'     # Fig. 2 (both models): the Flexible median in its own colour, so the red Gaussian
+                               # contour reads against it (MM, 2026-12-09: red and black had poor contrast on inferno)
+
+
+def spin_heatmap(ax, med_f, med_g, norm, slices=False, contour=None, cmap='inferno'):
     """The flexible model's median p(chi_eff, chi_p) (heatmap) and the Gaussian model's 50% / 90% regions; with
     ``slices``, dashed lines at the slice values (analysis.REGION_CHI_P_SLICES, REGION_CHI_EFF_SLICES)."""
-    pcm = ax.pcolormesh(A.e_edges, A.p_edges, np.where(med_f > 0, med_f, np.nan).T, norm=norm, cmap='inferno',
+    pcm = ax.pcolormesh(A.e_edges, A.p_edges, np.where(med_f > 0, med_f, np.nan).T, norm=norm, cmap=cmap,
                         shading='flat', rasterized=True)
     if contour is None:                                    # the Gaussian's 50% / 90% regions
         ax.contour(A.e_c, A.p_c, med_g.T, levels=hpd_levels_2d(med_g, (0.9, 0.5)), colors='c', linewidths=(0.7, 1.0),
@@ -653,7 +658,7 @@ def marginal_block(fig, spec, Df, Dg, mr, qr, norm, ylabel=True, fontsize=6, xla
     ax_m, ax_t, ax_r = fig.add_subplot(sub[1, 0]), fig.add_subplot(sub[0, 0]), fig.add_subplot(sub[1, 1])
     from matplotlib.ticker import MultipleLocator
     from model import chi_p_max
-    pcm = spin_heatmap(ax_m, np.median(Df, 0), np.median(Dg, 0), norm, contour=GAUSS_COLOUR)
+    pcm = spin_heatmap(ax_m, np.median(Df, 0), np.median(Dg, 0), norm, contour=GAUSS_COLOUR, cmap=SPIN_CMAP_MODELS)
     q_top = A.q_edges[1:][(A.q_c >= qr[0]) & (A.q_c <= qr[1])].max()   # bins belong to a region by their centres
     e = np.linspace(-1., 1., 2001)
     ax_m.fill_between(e, chi_p_max(e, q_top), 1.01, color=EXCLUDED_GREY, lw=0, zorder=1.5)
@@ -663,11 +668,12 @@ def marginal_block(fig, spec, Df, Dg, mr, qr, norm, ylabel=True, fontsize=6, xla
     e_in = (A.e_c >= A.REGION_CHI_EFF_RANGE[0]) & (A.e_c <= A.REGION_CHI_EFF_RANGE[1])
     g_e, g_p = (np.percentile(Dg.sum(a) * d, [5, 95], axis=0) for a, d in ((2, A.dp), (1, A.de)))
     top_e = 1.08 * max(hi[e_in].max(), g_e[1][e_in].max())
-    ax_t.fill_between(ex, step(lo), step(hi), color=FLEX_COLOUR, alpha=0.3, lw=0)
-    ax_t.plot(ex, step(md), color=FLEX_COLOUR, lw=0.8)
+    # both models through the bin centres (MM, 2026-12-09: no mix of steps and lines)
+    ax_t.fill_between(A.e_c, lo, hi, color=FLEX_COLOUR, alpha=0.3, lw=0)
+    ax_t.plot(A.e_c, md, color=FLEX_COLOUR, lw=0.8)
     lo, md, hi = np.percentile(Df.sum(1) * A.de, [5, 50, 95], axis=0)              # p(chi_p | region)
-    ax_r.fill_betweenx(px, step(lo), step(hi), color=FLEX_COLOUR, alpha=0.3, lw=0)
-    ax_r.plot(step(md), px, color=FLEX_COLOUR, lw=0.8)
+    ax_r.fill_betweenx(A.p_c, lo, hi, color=FLEX_COLOUR, alpha=0.3, lw=0)
+    ax_r.plot(md, A.p_c, color=FLEX_COLOUR, lw=0.8)
     top_p = 1.08 * max(hi.max(), g_p[1].max())
     for y in g_e:                                           # the Gaussian is continuous: through the bin centres
         ax_t.plot(A.e_c, y, color=GAUSS_COLOUR, lw=0.6)
@@ -742,7 +748,7 @@ def spin_peaks_figure(slices=False, marginals=False, grid=False):
         cax = fig.add_axes([x0, 0.045, x1 - x0, 0.016])
         cb = fig.colorbar(pcm, cax=cax, orientation='horizontal')
         cb.set_label(r'$p(\chi_\mathrm{eff}, \chi_p \mid m_1, q)$, ' + FLEX_NAME + ' median', fontsize=7, labelpad=1)
-        cb.ax.tick_params(direction='out', labelsize=6.5)
+        cb.ax.tick_params(which='both', direction='out', labelsize=6.5)
         return fig
     if marginals:
         fig = plt.figure(figsize=(TWO_COL, 2.45))
@@ -775,7 +781,7 @@ def spin_peaks_figure(slices=False, marginals=False, grid=False):
     pos = ref.get_position()
     cax = fig.add_axes([0.935, pos.y0, 0.012, pos.height])
     cb = fig.colorbar(pcm, cax=cax); cb.set_label(r'$p(\chi_\mathrm{eff}, \chi_p \mid m_1, q)$', fontsize=7)
-    cb.ax.tick_params(direction='out')
+    cb.ax.tick_params(which='both', direction='out')
     return fig
 
 
@@ -806,7 +812,7 @@ def talk_figures(r):
         pc = mass_panels(fig, a1, a2, r)
         a1.legend(*band_legend(), loc='lower left', ncol=3, bbox_to_anchor=(0., 1.0), **LEG)
         cb = fig.colorbar(pc, cax=a2.inset_axes([1.015, 0, 0.025, 1])); cb.set_label(r'$p(q \mid m_1)$')
-        cb.ax.tick_params(direction='out')
+        cb.ax.tick_params(which='both', direction='out')
         for k, (mr, qr) in enumerate(regions):
             on = selected is None or k == selected
             a2.add_patch(Rectangle((mr[0], qr[0]), mr[1] - mr[0], qr[1] - qr[0], fill=False, ec='k',
@@ -824,7 +830,7 @@ def talk_figures(r):
         top, bot = ax_top.get_position(), ax_bot.get_position()
         cb2 = fig.colorbar(pcs, cax=fig.add_axes([0.915, bot.y0, 0.012, top.y1 - bot.y0]))
         cb2.set_label(r'$p(\chi_\mathrm{eff}, \chi_p \mid m_1, q)$, flexible median')
-        cb2.ax.tick_params(direction='out')
+        cb2.ax.tick_params(which='both', direction='out')
 
     figs = {}
     for k, ((mr, qr), f, g) in enumerate(zip(regions, np.moveaxis(Df, 1, 0), np.moveaxis(Dg, 1, 0))):
@@ -879,7 +885,7 @@ def bookkeeping_figure():
             a1.contour(np.exp(X), Y, dens(grid).reshape(X.shape), levels=sorted(W.hpd_levels(dens, xy)),
                        colors=colours[label], linewidths=(1.0, 0.7), linestyles=('-', '--'))
     m1_axis(a1, True); a1.set_xlim(4, 110)
-    a1.set_xlabel(r'peak location $\mu\,[\textrm{M}_\odot]$'); a1.set_ylabel(r'mean $q$ of the peak'); a1.set_ylim(0, 1)
+    a1.set_xlabel(r'peak location $\mu\,[M_\odot]$'); a1.set_ylabel(r'mean $q$ of the peak'); a1.set_ylim(0, 1)
     a1.legend([Line2D([], [], color=c, lw=1.0) for c in colours.values()], [plot_style.model_name(k) for k in colours], loc='lower left', **LEG)
     bins = np.linspace(0.6, 1.5, 46)
     pair_col = {('10', '20'): 'C2', ('35', '60'): 'C1'}
@@ -895,7 +901,7 @@ def bookkeeping_figure():
     handles = ([Line2D([], [], color=c, lw=1.0) for c in pair_col.values()] +
                [Line2D([], [], color='0.3', lw=1.0), Line2D([], [], color='0.3', lw=1.0, ls='--')])
     f = feature_masses()
-    labels = [rf'A $= {f[lo]}$, B $= {f[hi]}\,\textrm{{M}}_\odot$' for lo, hi in pair_col] + [FLEX_NAME, GAUSS_NAME]
+    labels = [rf'A $= {f[lo]}$, B $= {f[hi]}\,M_\odot$' for lo, hi in pair_col] + [FLEX_NAME, GAUSS_NAME]
     a2.set_ylim(0, 1.6 * a2.get_ylim()[1])                  # headroom: the legend above the histograms
     a2.legend(handles, labels, loc='upper right', **LEG)
     for ax, t in ((a1, '(a)'), (a2, '(b)')):
@@ -1152,7 +1158,7 @@ def sd_map_figure(R, core=True):
     cb = fig.colorbar(pc, ax=axes[:, 0], pad=0.02, fraction=0.05)
     cb.set_label(r'median $\sigma_{\chi_\mathrm{eff}}(m_1, q)$' + cut)
     ticks = (0.03, 0.05, 0.1, 0.2, 0.5)
-    cb.set_ticks(ticks, labels=[f'${t:g}$' for t in ticks]); cb.ax.minorticks_off(); cb.ax.tick_params(direction='out')
+    cb.set_ticks(ticks, labels=[f'${t:g}$' for t in ticks]); cb.ax.minorticks_off(); cb.ax.tick_params(which='both', direction='out')
     dark = lambda ls, c='k': Line2D([], [], color=c, lw=0.8, ls=ls)
     fig.legend([dark('-')], [r'$\langle q \rangle \mid m_1$, 90\%'], loc='upper center', ncol=1,
                bbox_to_anchor=(0.45, 1.0), **LEG)
@@ -1204,12 +1210,15 @@ def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
             ax_t.plot(mx, lo, color=col, lw=0.8); ax_t.plot(mx, hi, color=col, lw=0.8)
         # right: sd against q, marginal (filled) and per m1 window (unfilled 90%)
         sdq = lambda w=None: m1_averaged_moments(r, core, m1_range=w)['sd']
+        # through the q-bin centres, extended flat to the edges, as the m1 curves above (MM, 2026-12-09: not steps)
+        qcx = np.concatenate([[A.q_edges[0]], A.q_c, [A.q_edges[-1]]])
+        cx = lambda y: np.concatenate([[y[0]], y, [y[-1]]])
         lo, md, hi = q5(sdq())
-        ax_r.fill_betweenx(qx, st(lo), st(hi), color='0.5', alpha=0.3, lw=0); ax_r.plot(st(md), qx, color='k', lw=1.0)
+        ax_r.fill_betweenx(qcx, cx(lo), cx(hi), color='0.5', alpha=0.3, lw=0); ax_r.plot(cx(md), qcx, color='k', lw=1.0)
         for w, col in SD_M1_WINDOWS if m1_slices else ():
             has = np.any(ok[(A.m_c >= w[0]) & (A.m_c <= w[1])], 0)
             for y in q5(sdq(w))[::2]:
-                ax_r.plot(st(np.where(has, y, np.nan)), qx, color=col, lw=0.8)
+                ax_r.plot(cx(np.where(has, y, np.nan)), qcx, color=col, lw=0.8)
         for qg, L, col, ls in (lvk or {}).values():
             for y in np.percentile(L['sd'], [5, 95], 0):
                 ax_r.plot(y, qg, color=col, lw=0.9, ls=ls)
@@ -1238,7 +1247,7 @@ def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
         cax = ax_m.inset_axes([0.115, 0.07, 0.29, 0.045])
         cb = fig.colorbar(pc, cax=cax, orientation='horizontal')
         cb.set_ticks((0.03, 0.1, 0.5), labels=['$0.03$', '$0.1$', '$0.5$']); cb.ax.minorticks_off()
-        cb.ax.tick_params(direction='out', labelsize=6, pad=1, length=2)
+        cb.ax.tick_params(which='both', direction='out', labelsize=6, pad=1, length=2)
         cb.ax.xaxis.set_ticks_position('top'); cb.ax.xaxis.set_label_position('top')
         cb.set_label(r'$\sigma_{\chi_\mathrm{eff}}(m_1, q)$', fontsize=6.5, labelpad=4)
     line = lambda c, ls='-', lw=0.8: Line2D([], [], color=c, lw=lw, ls=ls)
@@ -1249,7 +1258,7 @@ def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
     names = ([r'marginal: $\sigma_{\chi_\mathrm{eff}}(m_1)$ (top), $\sigma_{\chi_\mathrm{eff}}(q)$ (right)',
               r'mode of $q \mid m_1$, 90\%']
              + [n + ' (top)' for n in Q_NAMES]
-             + [rf'${a:g} < m_1 / \textrm{{M}}_\odot < {b:g}$ (right)' for (a, b), _ in (SD_M1_WINDOWS if m1_slices else ())]
+             + [rf'${a:g} < m_1 / M_\odot < {b:g}$ (right)' for (a, b), _ in (SD_M1_WINDOWS if m1_slices else ())]
              + [rf'GWTC-5 {k} $\chi_\mathrm{{eff}} \mid q$ (right)' for k in (lvk or {})])
     fig.legend(handles, names, loc='upper center', ncol=4 if lvk and m1_slices else 3, bbox_to_anchor=(0.5, 1.0), **LEG)
     return fig
@@ -1404,7 +1413,7 @@ def chi_q_bands_figure(R, core, spin='chi_eff', bands=M1_BANDS):
                     bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
     handles = [Line2D([], [], color='k', lw=0.7)] + [(Patch(color=c, alpha=0.25, lw=0), Line2D([], [], color=c, lw=1.0))
                                                     for c in M1_BAND_COLS]
-    names = [r'all $m_1$ (90\%)'] + [rf'${a:g} < m_1 < {b:g}\,\textrm{{M}}_\odot$' for a, b in bands]
+    names = [r'all $m_1$ (90\%)'] + [rf'${a:g} < m_1 < {b:g}\,M_\odot$' for a, b in bands]
     fig.legend(handles, names, loc='upper center', ncol=len(names), bbox_to_anchor=(0.5, 1.0), **LEG)
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.17 / fig.get_figheight())); fig.subplots_adjust(hspace=0.06)
     return fig
@@ -1479,7 +1488,7 @@ def corr_map_figure(R, core):
         ax.text(0.03, 0.06, name, transform=ax.transAxes, va='bottom', ha='left', bbox=LABEL_BOX)
     axes[0, 0].set_ylabel('$q$')
     cb = fig.colorbar(pc, cax=axes[0, -1].inset_axes([1.03, 0, 0.03, 1]))
-    cb.set_label(corr_label(core, 'm_1, q')); cb.ax.tick_params(direction='out')
+    cb.set_label(corr_label(core, 'm_1, q')); cb.ax.tick_params(which='both', direction='out')
     dark = lambda ls, lw: Line2D([], [], color='k', lw=lw, ls=ls)
     axes[0, 0].legend([dark('-', 0.9), dark('--', 0.6)], [r'$p(m_1, q)$: 50\%', r'90\%'], loc='upper right',
                       **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
@@ -1525,7 +1534,7 @@ def m1_cdf_figure(R):
     ax.set_xscale('log'); ax.set_xlim(M_MIN, 200.)
     ax.set_xticks([5, 10, 20, 50, 100, 200], ['$5$', '$10$', '$20$', '$50$', '$100$', '$200$'])
     ax.grid(True, which='major', **{k: v for k, v in GRID.items() if k != 'zorder'})
-    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_xlabel(r'$m_1\,[M_\odot]$')
     ax.set_ylabel(r'$P(< m_1 \mid q)$')
     ax.legend(handles, names, loc='lower right', **LEG)
     fig.tight_layout()
@@ -1567,7 +1576,7 @@ def m1_percentile_figure(R, levels=(0.99, 0.999, 0.9999)):
         t = [20, 30, 50, 100, 200]
         ax.set_xticks(np.log(t), [f'${v:g}$' for v in t]); ax.set_xlim(bins[0], bins[-1])
         ax.set_yticks([])
-        ax.set_xlabel(rf'$m_{{1,\,{100 * lev:g}\%}}\,[\textrm{{M}}_\odot]$')
+        ax.set_xlabel(rf'$m_{{1,\,{100 * lev:g}\%}}\,[M_\odot]$')
     h = ([Patch(color='0.85', lw=0), Line2D([], [], color='k', lw=1.0)]
          + [Patch(color=c, alpha=0.45, lw=0) for c in COLS] + [Line2D([], [], color='0.4', lw=0.8, ls='--')])
     n = (['prior (all $q$)', r'all $q$'] + Q_NAMES + [f'{RUNS[runs[1]]}' if len(runs) > 1 else ''])
@@ -1647,7 +1656,7 @@ def m1_cdf_combined_figure(R, levels=(0.99, 0.999, 0.9999)):
         if a is not axes[-1]:
             a.tick_params(labelbottom=False)
     ax.grid(True, axis='y', **{k: v for k, v in GRID.items() if k != 'zorder'})
-    axes[-1].set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    axes[-1].set_xlabel(r'$m_1\,[M_\odot]$')
     return fig
 
 

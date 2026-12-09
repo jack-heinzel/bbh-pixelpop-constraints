@@ -218,7 +218,7 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
             ax.axvspan(*wp, color='0.96', zorder=-1); ar.axvspan(*wp, color='0.96', zorder=-1)
         lim = 0.6                                       # fixed residual range (user, 2026-12-02)
         ar.set_ylim(-lim, lim)
-        ar.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+        ar.set_xlabel(r'$m_1\,[M_\odot]$')
         ax.set_xlim(A.m_c[sel][0], A.m_c[sel][-1])
         ticks = [t for t in (3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50, 60, 80, 100, 150, 200)
                  if A.m_c[sel][0] <= t <= A.m_c[sel][-1]]
@@ -232,7 +232,7 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
                 transform=ax.transAxes, va='bottom', fontsize=11, linespacing=1.95,
                 bbox=dict(boxstyle='round,pad=0.45', facecolor='white', edgecolor='k', linewidth=0.6, alpha=0.9))
     for ax, ar in left:
-        ax.set_ylabel(r'$p(m_1 \mid q\ \textrm{band})\,[\textrm{M}_\odot^{-1}]$')
+        ax.set_ylabel(r'$p(m_1 \mid q\ \textrm{band})\,[M_\odot^{-1}]$')
         ar.set_ylabel(r'$\ln (p_\mathrm{PP} / p_\mathrm{fit})$', fontsize=14)
     fig.align_ylabels([a for pair in left for a in pair])
     handles = [(Patch(color='C0', alpha=0.3, lw=0), Line2D([], [], color='C0')),

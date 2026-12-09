@@ -310,7 +310,7 @@ def figure(R, stat, z0=False, runs=RUNS):
         axes[0, 2].set_xlim(ze[0], ze[-1]); axes[1, 2].set_xticks((0.5, 1., 1.5))
     else:
         axes[1, 1].set_xticks((0.2, 0.4, 0.6, 0.8, 1.))
-    for c, lab in enumerate((r'$m_1\,[\textrm{M}_\odot]$', '$q$', '$z$')[:nc]):
+    for c, lab in enumerate((r'$m_1\,[M_\odot]$', '$q$', '$z$')[:nc]):
         axes[1, c].set_xlabel(lab)
     handles = [(Patch(color=runs[r][1], alpha=0.2, lw=0), Line2D([], [], color=runs[r][1], lw=1.1)) for r in R]
     fig.legend(handles, [runs[r][0] for r in R], loc='upper center', ncol=len(R), bbox_to_anchor=(0.5, 1.0), **F.LEG)

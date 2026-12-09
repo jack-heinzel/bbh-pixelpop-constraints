@@ -74,12 +74,12 @@ def maps_figure(R):
             ax.text(0.04, 0.95, lab, transform=ax.transAxes, ha='left', va='top', color='w')
         row[0].set_ylabel(rf'{RUNS[run]}' '\n' r'$q$')
     for ax in axes[-1]:
-        ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+        ax.set_xlabel(r'$m_1\,[M_\odot]$')
     fig.subplots_adjust(left=0.08, right=0.99, bottom=0.09, top=0.87, wspace=0.06, hspace=0.08)
     x0, x1 = axes[0, 0].get_position().x0, axes[0, -1].get_position().x1      # colour bar above, full width
     cax = fig.add_axes([x0 + 0.25 * (x1 - x0), 0.905, 0.5 * (x1 - x0), 0.018])
     cb = fig.colorbar(pc, cax=cax, orientation='horizontal')
-    cax.xaxis.set_ticks_position('top'); cax.xaxis.set_label_position('top'); cax.tick_params(direction='out')
+    cax.xaxis.set_ticks_position('top'); cax.xaxis.set_label_position('top'); cax.tick_params(which='both', direction='out')
     cb.set_label(r'$\sigma_{\rm syst} / \sigma_{\rm stat}$', labelpad=4)
     return fig
 
@@ -118,7 +118,7 @@ def curves_figure(R):
         ax.set_ylim(0, VMAX); ax.yaxis.set_major_locator(MultipleLocator(0.1))
         ax.grid(True, axis='y', color='0.85', lw=0.4)
     for ax in axes[-1, :3]:
-        ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+        ax.set_xlabel(r'$m_1\,[M_\odot]$')
     axes[-1, 3].set_xlabel(r'$q$')
     for ax in axes[:-1].flat:
         ax.tick_params(labelbottom=False)

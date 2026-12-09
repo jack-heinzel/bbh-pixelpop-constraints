@@ -211,7 +211,7 @@ def figure(S):
         ax.axvspan(1., bins[-1], color='0.92', zorder=0, lw=0)          # > 1: more mass than the progenitor binary
         ax.set_xlim(bins[0], bins[-1]); ax.set_yticks([])
         ax.set_xlabel(rf'$\mu_{{{hi}}} / [\mu_{{{lo}}}(1 + q_{{{lo}}})]$')
-        ax.text(0.03, 0.95, rf'$\sim {lo} \to \sim {hi}\,\textrm{{M}}_\odot$', transform=ax.transAxes, va='top')
+        ax.text(0.03, 0.95, rf'$\sim {lo} \to \sim {hi}\,M_\odot$', transform=ax.transAxes, va='top')
     axes[0].set_ylabel('density')
     handles = ([Line2D([], [], color=c, lw=1.5) for _, c in RUN_LABELS.values()] +
                [Line2D([], [], color='0.3', lw=1.5), Line2D([], [], color='0.3', lw=1, ls='--'),
@@ -237,7 +237,7 @@ def q_figures(S):
     fx = feature_masses()
     handles = [Line2D([], [], color=c, marker='o', ls='', ms=3) for _, c in RUN_LABELS.values()]
     labels = [l for l, _ in RUN_LABELS.values()]
-    pair_lab = lambda lo, hi: rf'${fx[lo]} \to {fx[hi]}\,\textrm{{M}}_\odot$'
+    pair_lab = lambda lo, hi: rf'${fx[lo]} \to {fx[hi]}\,M_\odot$'
     # scatter
     fig, axes = plt.subplots(1, len(PAIRS), figsize=(0.75 * TWO_COL, 0.36 * TWO_COL + 0.15))
     for ax, (lo, hi) in zip(axes, PAIRS):
@@ -329,6 +329,16 @@ def hpd_contour(ax, x, y, ex, ey, levels=(0.5, 0.9), smooth=1.5, filled=False, a
     ax.contour(xc, yc, H.T, levels=lv, **{k: v for k, v in kw.items() if k != 'filled'})
 
 
+def hpd_extent(x, y, ex, ey, level=0.9, smooth=9.):
+    """Bounding box ((x0, x1), (y0, y1)) of the smoothed-histogram HPD region at ``level`` (as hpd_contour)."""
+    from scipy.ndimage import gaussian_filter
+    H = gaussian_filter(np.histogram2d(x, y, [ex, ey])[0], smooth)
+    h = np.sort(H.ravel())[::-1]
+    lv = h[min(np.searchsorted(np.cumsum(h) / h.sum(), level), len(h) - 1)]
+    ix, iy = np.nonzero(H >= lv)
+    return (ex[ix.min()], ex[ix.max() + 1]), (ey[iy.min()], ey[iy.max() + 1])
+
+
 def hierarchy_figures():
     """2 x 2 per spin model (user, 2026-11-30): the peaks' means, not their spreads. Rows the pairs (10 -> 21,
     33 -> 59 Msun); left, the lower peak's (<m1>, <q>) (or <m2>); right, the 2G+1G prediction from it (dashed, lower
@@ -356,24 +366,39 @@ def hierarchy_figures():
                 cl, ch = FEATURE_COLOURS[lo], FEATURE_COLOURS[hi]
                 for ax, sets in ((row[0], (('lo', cl, '-'),)), (row[1], (('pred', cl, '--'), ('hi', ch, '-')))):
                     pts = np.concatenate([M[k] for k, _, _ in sets])
-                    pad = lambda v: (lambda l, h: (l - 0.15 * (h - l), h + 0.15 * (h - l)))(*np.percentile(v, [1., 99.]))
-                    xl, yl = pad(pts[:, 0]), pad(pts[:, j])
+                    # contours on a wide grid (0.1-99.9 percentiles), the view fitted to the union of the 90% regions
+                    # with 20% padding (MM, 2026-12-09: limits set by the 1-99 percentiles left the 33 Msun panel
+                    # mostly empty and clipped the 10 Msun one)
+                    wide = lambda v: (lambda l, h: (l - 0.3 * (h - l), h + 0.3 * (h - l)))(*np.percentile(v, [0.1, 99.9]))
+                    ex, ey = np.linspace(*wide(pts[:, 0]), 241), np.linspace(*wide(pts[:, j]), 241)
+                    if space == 'q':
+                        ey = np.linspace(ey[0], min(ey[-1], 1.), 241)
+                    # the smoothing kept at its earlier scale in data units: 3 bins of 80 over the 1-99 percentiles
+                    # padded by 15% (per axis)
+                    old_bw = lambda v: 1.3 * np.subtract(*np.percentile(v, [99., 1.])) / 80
+                    sm = (3. * old_bw(pts[:, 0]) / (ex[1] - ex[0]), 3. * old_bw(pts[:, j]) / (ey[1] - ey[0]))
+                    xs, ys = [], []
+                    for key, _, _ in sets:
+                        bx, by = hpd_extent(M[key][:, 0], M[key][:, j], ex, ey, smooth=sm)
+                        xs.append(bx); ys.append(by)
+                    padl = lambda a, b: (a - 0.2 * (b - a), b + 0.2 * (b - a))
+                    xl = padl(min(x[0] for x in xs), max(x[1] for x in xs))
+                    yl = padl(min(y[0] for y in ys), max(y[1] for y in ys))
                     if space == 'q':
                         yl = (yl[0], min(yl[1], 1.))
-                    ex, ey = np.linspace(*xl, 81), np.linspace(*yl, 81)
                     for key, c, ls in sets:
-                        hpd_contour(ax, M[key][:, 0], M[key][:, j], ex, ey, smooth=3., filled=True, colors=[c], linestyles=ls,
+                        hpd_contour(ax, M[key][:, 0], M[key][:, j], ex, ey, smooth=sm, filled=True, colors=[c], linestyles=ls,
                                     linewidths=(0.7, 1.1))
                         ax.plot(np.median(M[key][:, 0]), np.median(M[key][:, j]), 'o', color=c, ms=2.5)
                     ax.set_xlim(xl); ax.set_ylim(yl)
                     ax.xaxis.set_major_locator(MaxNLocator(4)); ax.yaxis.set_major_locator(MaxNLocator(4))
                     if space == 'm2':                         # m2 > m1: unphysical, grey as Fig. 1's m2 < 3 Msun
                         ax.fill_between(xl, xl, max(yl[1], xl[1]), color=EXCLUDED_GREY, lw=0, zorder=0)
-                    ax.set_xlabel(r'$\langle m_1 \rangle\,[\textrm{M}_\odot]$')
-                    ax.set_ylabel(r'$\langle q \rangle$' if space == 'q' else r'$\langle m_2 \rangle\,[\textrm{M}_\odot]$')
-                row[0].text(0.04, 0.95, rf'${fx[lo]}\,\textrm{{M}}_\odot$ peak', transform=row[0].transAxes,
+                    ax.set_xlabel(r'$\langle m_1 \rangle\,[M_\odot]$')
+                    ax.set_ylabel(r'$\langle q \rangle$' if space == 'q' else r'$\langle m_2 \rangle\,[M_\odot]$')
+                row[0].text(0.04, 0.95, rf'${fx[lo]}\,M_\odot$ peak', transform=row[0].transAxes,
                             va='top', color=cl, bbox=box)
-                row[1].text(0.04, 0.95, rf'${fx[lo]} \to {fx[hi]}\,\textrm{{M}}_\odot$',
+                row[1].text(0.04, 0.95, rf'${fx[lo]} \to {fx[hi]}\,M_\odot$',
                             transform=row[1].transAxes, va='top', bbox=box)
             fig.legend([Line2D([], [], color='0.3'), Line2D([], [], color='0.3', ls='--')],
                        ['fitted feature', '2G+1G prediction']

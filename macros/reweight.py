@@ -269,7 +269,7 @@ def shift_figure(d, Pbar, label):
     ticks = [5., 10., 20., 30., 50., 100.]
     axes[0].set_xscale('log'); axes[0].set_xlim(5., 150.); axes[0].set_ylim(0., 1.)
     axes[0].set_xticks(ticks, [f'${t:g}$' for t in ticks]); axes[0].minorticks_off()
-    axes[0].set_xlabel(r'median $m_1\,[\textrm{M}_\odot]$'); axes[0].set_ylabel(r'median $q$')
+    axes[0].set_xlabel(r'median $m_1\,[M_\odot]$'); axes[0].set_ylabel(r'median $q$')
     axes[1].set_xlim(-0.4, 0.6); axes[1].set_ylim(0., 1.)
     axes[1].set_xlabel(r'median $\chi_\mathrm{eff}$'); axes[1].set_ylabel(r'median $\chi_\mathrm{p}$')
     axes[1].text(0.97, 0.95, label, transform=axes[1].transAxes, va='top', ha='right',
@@ -277,13 +277,13 @@ def shift_figure(d, Pbar, label):
     h = [Line2D([], [], marker='o', ls='', mfc='none', mec='k', ms=3, mew=0.5),
          Line2D([], [], marker='o', ls='', color='k', ms=3)]
     h += [Line2D([], [], marker='o', ls='', color=FEATURE_COLOURS[f], ms=3) for f in FEATURES]
-    lab = ['PE', 'population-reweighted'] + [rf'${fx[f]}\,\textrm{{M}}_\odot$ feature' for f in FEATURES]
+    lab = ['PE', 'population-reweighted'] + [rf'${fx[f]}\,M_\odot$ feature' for f in FEATURES]
     fig.legend(h, lab, loc='upper center', ncol=6, bbox_to_anchor=(0.5, 1.0), **LEG)
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.2 / fig.get_figheight()))
     return fig
 
 
-HIST = {'mass_1': (np.geomspace(3., 200., 81), r'$m_1\,[\textrm{M}_\odot]$', True),
+HIST = {'mass_1': (np.geomspace(3., 200., 81), r'$m_1\,[M_\odot]$', True),
         'mass_ratio': (np.linspace(0., 1., 41), r'$q$', False),
         'chi_eff': (np.linspace(-1., 1., 81), r'$\chi_\mathrm{eff}$', False),
         'chi_p': (np.linspace(0., 1., 41), r'$\chi_\mathrm{p}$', False)}
@@ -356,7 +356,7 @@ def features_figure(d, Pbar, label):
             row[0].axvline(v, color=col, lw=0.6, ls='--')
         for v in (c, e):
             row[1].axvline(v, color=col, lw=0.6, ls='--')
-        row[0].set_ylabel(rf'{fx[name]}$\,\textrm{{M}}_\odot$' + '\n' + rf'$\sum P = {sel.sum():.1f}$', fontsize=7)
+        row[0].set_ylabel(rf'{fx[name]}$\,M_\odot$' + '\n' + rf'$\sum P = {sel.sum():.1f}$', fontsize=7)
     fig.legend([Line2D([], [], color='0.55'), Line2D([], [], color='k')],
                ['PE', f'population-reweighted ({label}); each event weighted by its probability of being in the '
                 'feature'],
@@ -463,7 +463,7 @@ def membership_figure(d, Pbar, label, contours=False, kernel=None, fits=None):
         t = [v for v in ((5, 10, 20, 40, 80) if name == ODD else (5, 8, 10, 12, 15, 20, 30, 40, 50, 60, 80, 100))
              if m0 <= v <= m1_]
         ax.set_xticks(t, [f'${v:g}$' for v in t]); ax.minorticks_off()
-        ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$', labelpad=1)
+        ax.set_xlabel(r'$m_1\,[M_\odot]$', labelpad=1)
         # P_ik per event
         ax = col[1]
         r = np.arange(len(mem))
@@ -479,7 +479,7 @@ def membership_figure(d, Pbar, label, contours=False, kernel=None, fits=None):
         has = Nk > 0                                          # draws with the peak (the global fit can lose one)
         neff = np.median(Nk[has] ** 2 / (Pd[has][:, :, k] ** 2).sum(1))
         frac = '' if has.all() else '\n' + rf'(peak in {has.mean():.0%} of draws)'.replace('%', r'\%')
-        col[0].set_title((r'outside every feature' if name == ODD else rf'${fx[name]}\,\textrm{{M}}_\odot$ feature') + '\n'
+        col[0].set_title((r'outside every feature' if name == ODD else rf'${fx[name]}\,M_\odot$ feature') + '\n'
                          + rf'$\sum_i P_{{ik}} = {np.median(Nk[has]):.1f}$, $N_{{\rm eff}} = {neff:.0f}${frac}',
                          fontsize=7, pad=3)
         ax.set_xlim(-0.5, max(len(mem), 10)); ax.set_ylim(0, 1.45); ax.set_yticks([0, 0.5, 1])
@@ -568,7 +568,7 @@ def arc_figure(d, Pbar, label):
                               alpha=0.35 + 0.6 * P[i], zorder=2 + P[i])
         ax.set_xlim(-0.8, 1.0); ax.set_ylim(0, 1); ax.set_aspect('equal')
         ax.set_xlabel(r'$(1 + q)\,\chi_\mathrm{eff}$', labelpad=1)
-        ax.set_title(rf'${fx[name]}\,\textrm{{M}}_\odot$ feature', fontsize=7, pad=3)
+        ax.set_title(rf'${fx[name]}\,M_\odot$ feature', fontsize=7, pad=3)
         ax = col[1]
         mem = np.where(P > ARC_MIN_P)[0]
         mem = mem[np.argsort(pe[mem, 2] - pe[mem, 0])][:ARC_MAX_SHOWN]                 # the most informative
@@ -707,7 +707,7 @@ def chip_figure(d, Pbar, label, lib=None):
         x2 = CHI_F ** 2 - ((1 + qq) * ce) ** 2
         if x2 > 0:
             ax.axvline(np.sqrt(x2), color='k', ls=':', lw=0.8)
-        where = 'outside every feature' if f == ODD else rf'${fx[f]}\,\textrm{{M}}_\odot$, $P = {Pbar[i, list(FEATURES).index(f)]:.2f}$'
+        where = 'outside every feature' if f == ODD else rf'${fx[f]}\,M_\odot$, $P = {Pbar[i, list(FEATURES).index(f)]:.2f}$'
         ax.text(0.97, 0.95, short_name(d['names'][i]) + '\n' + where + '\n'
                 + rf'$\chi_\mathrm{{p}}$: {kle - klp:.2f} bits ({kle:.2f} $-$ {klp:.2f})' + '\n'
                 + rf'$\chi_\mathrm{{eff}} = {ce:.2f}$, $q = {qq:.2f}$', transform=ax.transAxes, ha='right', va='top',
@@ -772,12 +772,12 @@ def contour_figure(d, Pbar, label):
     axes[1, 0].set_xlim(-0.6, 0.8); axes[1, 0].set_ylim(0., 1.)
     axes[1, 0].set_xticks([-0.4, -0.2, 0., 0.2, 0.4, 0.6])
     for ax in axes[0]:
-        ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+        ax.set_xlabel(r'$m_1\,[M_\odot]$')
     for ax in axes[1]:
         ax.set_xlabel(r'$\chi_\mathrm{eff}$')
     axes[0, 0].set_ylabel(r'$q$'); axes[1, 0].set_ylabel(r'$\chi_\mathrm{p}$')
     h = [Line2D([], [], color=FEATURE_COLOURS[f], lw=0.8) for f in FEATURES] + [Line2D([], [], color='0.6', lw=0.6)]
-    lab = [rf'${fx[f]}\,\textrm{{M}}_\odot$ feature' for f in FEATURES] + ['other events']
+    lab = [rf'${fx[f]}\,M_\odot$ feature' for f in FEATURES] + ['other events']
     fig.legend(h, lab, loc='upper center', ncol=5, bbox_to_anchor=(0.5, 1.0), **LEG)
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.38 / fig.get_figheight())); fig.subplots_adjust(hspace=0.22, wspace=0.05)
     for ax, head in zip(axes[0], ('PE', f'population-reweighted ({label})')):
@@ -949,7 +949,7 @@ def chip_features_figure(d, Pbar, label, n=3, lib=None, d_gauss=None):
                 ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, 1.25 * top_y)
                 ax.set_xticks([0.25, 0.5, 0.75])
                 if j == 0:
-                    ax.set_ylabel(rf'${fx[f]}\,\textrm{{M}}_\odot$')
+                    ax.set_ylabel(rf'${fx[f]}\,M_\odot$')
         for ax in axes[-1]:
             ax.set_xlabel(r'$\chi_\mathrm{p}$')
         h = [Patch(color='0.8'), Line2D([], [], color=CF, lw=1.2), Line2D([], [], color=CG, lw=1.0),
@@ -974,7 +974,7 @@ def chip_features_figure(d, Pbar, label, n=3, lib=None, d_gauss=None):
                 ax.axvline(np.sqrt(x2), color='k', ls=':', lw=0.8)
             kl = next((f', {v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '') if SHOW_BITS else ''
             ax.text(0.97, 0.95, short_name(d['names'][i]) + '\n'
-                    + rf'${fx[f]}\,\textrm{{M}}_\odot$, $P = {Pbar[i, k]:.2f}$' + kl + '\n'
+                    + rf'${fx[f]}\,M_\odot$, $P = {Pbar[i, k]:.2f}$' + kl + '\n'
                     + rf'$\chi_\mathrm{{eff}} = {ce:.2f}$, $q = {qq:.2f}$', transform=ax.transAxes, ha='right',
                     va='top', fontsize=5.3, bbox=dict(fc='w', ec='none', alpha=0.8, pad=1), zorder=10)
             ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, ax.get_ylim()[1] * 1.5)

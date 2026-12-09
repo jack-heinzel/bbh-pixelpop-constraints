@@ -140,7 +140,7 @@ def figure(run=FIG_RUN, traces=0):
     ax.legend(handles, ['population', 'detectable binaries'], loc='upper left', **F.LEG)
     ax = axes[1]
     show(ax, zc, np.exp(d['mix'][:, 0]), 'C0', 0.2)
-    ax.set_ylabel(r'$\langle m_1 \rangle_\mathrm{det}\,[\textrm{M}_\odot]$', color='C0')
+    ax.set_ylabel(r'$\langle m_1 \rangle_\mathrm{det}\,[M_\odot]$', color='C0')
     ax2 = ax.twinx()
     show(ax2, zc, d['mix'][:, 1], 'C1', 0.2)
     ax2.set_ylabel(rf'det. fraction $q < {Q_LO:g}$', color='C1')

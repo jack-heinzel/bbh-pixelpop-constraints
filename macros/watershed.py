@@ -209,7 +209,7 @@ def panel(ax, res, label):
                linewidths=0.3, alpha=0.6)
     t = [5, 10, 20, 50, 100, 200]
     ax.set_xticks(np.log(t), [f'${v:g}$' for v in t])
-    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_xlabel(r'$m_1\,[M_\odot]$')
     ax.set_ylabel('$q$')
     ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
 
@@ -234,7 +234,7 @@ def draws_panel(ax, res, label, alpha=0.05, lw=0.3):
     t = [5, 10, 20, 50, 100, 200]
     ax.set_xlim(A.lnm_edges[0], A.lnm_edges[-1]); ax.set_ylim(0, 1)
     ax.set_xticks(np.log(t), [f'${v:g}$' for v in t])
-    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_xlabel(r'$m_1\,[M_\odot]$')
     ax.set_ylabel('$q$')
     ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
 
@@ -269,7 +269,7 @@ def edges_panel(ax, res, label, alpha=0.05, lw=0.3):
     t = [5, 10, 20, 50, 100, 200]
     ax.set_xlim(xe[0], xe[-1]); ax.set_ylim(0, 1)
     ax.set_xticks(np.log(t), [f'${v:g}$' for v in t])
-    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_xlabel(r'$m_1\,[M_\odot]$')
     ax.set_ylabel('$q$')
     ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
 
@@ -349,7 +349,7 @@ def smooth_panel(ax, res, label, alpha=0.05, lw=0.3, n_smooth=2, sigma=None):
     t = [5, 10, 20, 50, 100, 200]
     ax.set_xlim(xe[0], xe[-1]); ax.set_ylim(0, 1)
     ax.set_xticks(np.log(t), [f'${v:g}$' for v in t])
-    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_xlabel(r'$m_1\,[M_\odot]$')
     ax.set_ylabel('$q$')
     ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
 
@@ -387,7 +387,7 @@ def boundary_heatmap_panel(ax, res, label, vmax=None):
     t = [5, 10, 20, 50, 100, 200]
     ax.set_xlim(xe[0], xe[-1]); ax.set_ylim(0, 1)
     ax.set_xticks(np.log(t), [f'${v:g}$' for v in t])
-    ax.set_xlabel(r'$m_1\,[\textrm{M}_\odot]$')
+    ax.set_xlabel(r'$m_1\,[M_\odot]$')
     ax.set_ylabel('$q$')
     ax.text(0.03, 0.04, label, transform=ax.transAxes, fontsize=7)
     return im

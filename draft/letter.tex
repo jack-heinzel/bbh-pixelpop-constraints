@@ -38,7 +38,6 @@ The astrophysical processes leading to binary black-hole mergers imprint feature
 
 \jh{Need to do: cite Guttman+, Callister+, Alvarez-Lopez+, Sadiq+ more comprehensively} \mm{Ray 2026} \mm{cite other new papers: Callister+, Alvarez-Lopez+, Dent+}
 
-\mm{Should units should be $M_\odot$, not $\mathrm{M}_\odot$? I changed the command, but figures also need to be changed.}
 
 \section{Introduction}
 
@@ -157,7 +156,6 @@ $p(\chieff, \chip | m_1, q)$ as a bivariate Gaussian truncated to the physical d
 \centering
 \includegraphics[width=\linewidth]{draft/plots/mass_ratio_m1_joint_mode.pdf}
 \caption{Top: primary-mass distribution $p(m_1)$ for the \flexiblespins model. Black lines enclose the 90\% credible region uncertainty, integrated over all mass ratios; colored shading and lines show 90\% uncertainties and medians, restricted to $0.3 < q < 0.65$ (blue) or $0.8 < q < 1$ (orange). Bottom: median joint distribution $p(m_1, q)$ (colored) and the 90\% credible region of the $q$ mode as a function of $m_1$ (white). The gray region is excluded by our minimum BH mass of $3\,\Msun$.
-\\\mm{Add out ticks back to bottom of top panel and top of bottom panel.}
 }
 \label{fig: mass peaks}
 \end{figure}
@@ -230,8 +228,6 @@ This joint $(m_1,q)$ structure explains differing interpretations of the $\sim\f
 \caption{The joint spin distribution $p(\chieff, \chip \mid m_1, q)$ in each mass feature, arranged with primary mass increasing from left to right and mass ratio increasing from bottom to top: the near-equal-mass features at $\sim\featTen\,\Msun$ and $\sim\featThirtyFive\,\Msun$ ($m_1 \in [8, 12]$ and $[30, 40]\,\Msun$, $q \in [0.8, 1]$; top row) and the unequal-mass features at $\sim\featTwenty$ and $\sim\featSixty\,\Msun$ ($m_1 \in [15, 30]$ and $[45, 75]\,\Msun$, $q \in [0.3, 0.65]$; bottom row). The central panel of each shows the median inferred joint $p(\chieff, \chip)$ averaged over the mass region, and the side panels show the marginal $p(\chieff)$ (top) and $p(\chip)$ (right). The heatmap and blue curves (median and 90\%) correspond to the \flexiblespins model, and the red contours and curves (90\%) to the \gaussianspins model.
 % The near-equal-mass features both have narrow $\chieff$ distributions, while the unequal-mass features have broad ones. The $\featTen\,\Msun$ peak has preferentially positive $\chieff$, the only region over the mass plane where the $\chieff$ mean is confidently positive.
 The gray regions are forbidden by physical BH spin limits.
-\\\mm{Different colour for the Gaussian model; like the previous black curves, the contrast against the colour map isn't very good.}
-\\\mm{Minor ticks on colour bar should go outward.}
 }
 \label{fig: spin peaks}
 \end{figure}
@@ -344,7 +340,6 @@ We find that the secondary masses for binaries with $m_1\sim\featTwenty\,\Msun$ 
 \centering
 \includegraphics[width=\linewidth]{draft/plots/compare_gwtc5_field_vs_gauss_k100_peak_pairs_hierarchy_m2.pdf}
 \caption{Posteriors for the mean primary and secondary masses, $\langle m_1 \rangle$ and $\langle m_2 \rangle$, extracted from the Gaussian fits to each of the four features identified in $p(m_1, q)$ from the \flexiblespins model (solid lines): $\sim\featTen\,\Msun$ (top left, blue), $\sim\featThirtyFive\,\Msun$ (bottom left, red), $\sim\featTwenty\,\Msun$ (top right, green), and $\sim\featSixty\,\Msun$ (bottom right, orange). Predictions for 2G+1G mergers (dashed lines) are made by pairing a 2G remnant and a 1G BH from $\sim\featTen\,\Msun$ (top right, blue) and $\sim\featThirtyFive\,\Msun$ (bottom right, red) \acp{BBH}. Enclosed are 50\% and 90\% credible regions. In the top-left panel, predicted 2G+1G primary masses are smaller than inferred masses at $\pairTenTwentyHiAboveRemnantFlex\%$ credibility.
-\\\mm{Fix axis limits, e.g., bottom-left panel}
 % Mean primary and secondary masses $(\langle m_1 \rangle, \langle m_2 \rangle)$ of each feature, extracted from the Gaussian component of the Gaussian plus power-law fits to $p(m_1, q)$ (SM) for each posterior draw of the \flexiblespins model; 50\% and 90\% contours. \textit{Left:} the near-equal-mass peaks at $\sim\featTen$ (top) and $\sim\featThirtyFive\,\Msun$ (bottom). \textit{Right:} the unequal-mass features at $\sim\featTwenty$ (top) and $\sim\featSixty\,\Msun$ (bottom), solid, against the \twoGoneG prediction from the lower peak (dashed contours), where the primary is given by the remnant mass (using the nonspinning formula of Ref.~\cite{Jimenez-Forteza:2016oae}) of a binary drawn from the lower peak's fit (non-spinning numerical-relativity fit, $\approx 5\%$ of the mass radiated), and a secondary drawn from the component masses of the lower peak, $[p(m_1) + p(m_2)]/2$. The secondary masses of both unequal-mass features match the prediction; the primaries of the $\featSixty\,\Msun$ feature also match, while those of the $\featTwenty\,\Msun$ feature are heavier than the predicted remnants at $\pairTenTwentyHiAboveRemnantFlex\%$ credibility.
 }
 \label{fig: bookkeeping}
@@ -483,7 +478,6 @@ This structure appears in the width of the $\chieff$ distribution after \textit{
     \centering
     \includegraphics[width=\linewidth]{draft/plots/chi_eff_sd_map_corner_core.pdf}
     \caption{The width of the effective-spin distribution across the mass plane, for the \flexiblespins (left) and \gaussianspins (right) models. Central panels: the median inferred $\sigma_{\chieff}(m_1, q)$, the standard deviation of $p(\chieff \mid m_1, q)$, with the 90\% interval of the mode of $q$ at each $m_1$ (white curves, as in Fig.~\ref{fig: mass peaks}); the gray region is excluded by $m_2 > 3\,\Msun$. Top panels: the marginal width $\sigma_{\chieff}(m_1)$, averaged over $p(q \mid m_1)$ (black and gray: median and 90\%), and conditional on $q \in [0.3, 0.65]$ and $[0.8, 1]$ (blue, orange; 90\%, as in Fig.~\ref{fig: mass peaks}). Right panels: the marginal width $\sigma_{\chieff}(q)$, averaged over $p(m_1 \mid q)$, and conditional on $12 < m_1/\Msun < 25$ and $25 < m_1/\Msun < 60$ (green, purple; 90\%). All widths are computed for $|\chieff| < 0.8$, to excise unphysical regions of the spin plane, where the uncertainty in the population density can unphysically inflate the measured population widths. At fixed $m_1$, the width is narrow near $q = 1$ and broad at low $q$; since the typical mass ratio oscillates with $m_1$, the marginal $\sigma_{\chieff}(m_1)$ alternates narrow--broad--narrow--broad, small at the $\featTen$ and $\featThirtyFive\,\Msun$ peaks and large at $\sim 18$--$20$ and $\gtrsim 45\,\Msun$.
-    \\\mm{Why are some curves plt.plot and some are plt.step?}
     }
     \label{fig: chi_eff width}
 \end{figure*}

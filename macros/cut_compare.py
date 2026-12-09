@@ -41,7 +41,7 @@ CUTS = (('Base', '', r'baseline ($N_{\mathrm{eff}, i} \geq 100$, no variance cut
 EXTRA = (('NeffFifty', '_neff50'), ('NeffThirty', '_neff30'))   # per-event N_eff thresholds: numbers only
 Q_LO = (0.3, 0.65)
 Q_HI = (0.8, 1.0)
-QX = np.repeat(A.q_edges, 2)[1:-1]
+QX = np.concatenate([[A.q_edges[0]], A.q_c, [A.q_edges[-1]]])   # q-bin centres extended to the edges: lines, not steps (MM, 2026-12-09)
 
 
 def chains(run, key):
@@ -70,7 +70,7 @@ def figure(S):
     fig = plt.figure(figsize=(TWO_COL, 6.6))
     outer = fig.add_gridspec(len(MODELS), 1, hspace=0.22, left=0.09, right=0.98, top=0.95, bottom=0.07)
     panels = (('pm_hi', 0, 0), ('pm', 1, 0), ('sdm', 0, 1), ('sdq', 1, 1))
-    st = lambda y: np.repeat(y, 2)
+    st = lambda y: np.concatenate([[y[0]], y, [y[-1]]])
     for i, (sfx, (run, name)) in enumerate(MODELS.items()):
         cols = outer[i].subgridspec(1, 2, wspace=0.22)
         left = cols[0].subgridspec(2, 1, hspace=0.08)          # the mass pair shares its m1 axis
