@@ -363,7 +363,7 @@ def draw_panel(ax, entries, labels, colours=RUN_STYLE, fit=None, window=None):
     ax.axhline(0, color='0.5', ls=':', lw=0.7)
     for k, (s, col) in enumerate(texts):
         ax.text(0.04, 0.93 - 0.13 * k, s, transform=ax.transAxes, va='top', ha='left', color=col, fontsize=6.5,
-                zorder=5, bbox=dict(boxstyle='round,pad=0.2', facecolor='w', alpha=0.9, edgecolor='none'))
+                zorder=5, bbox=dict(boxstyle='round,pad=0.2', facecolor='w', alpha=0.9, edgecolor='k', linewidth=0.5))
     e0 = next((e for e in entries if e is not None), None)
     if e0 is not None:
         from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
@@ -425,7 +425,7 @@ def figures(res):
     for ax, (name, (qr, win, _)) in zip(axes, PEAKS.items()):
         draw_panel(ax, [res[r][(name, own_slice(name))] for r in runs], labels, window=win)
         ax.text(0.97, 0.93, f'{PEAK_LABELS[name]}, {Q_LABELS[own_slice(name)]}', transform=ax.transAxes, va='top',
-                ha='right', bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                ha='right', bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
         ax.set_ylabel(ylab)
     axes[-1].set_xlabel(r'$m_1\,[M_\odot]$')
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.35 / fig.get_figheight())); fig.subplots_adjust(hspace=0.4)
@@ -475,7 +475,7 @@ def fit_figures(res):
                         ax.set_xlabel(r'$m_1\,[M_\odot]$')
                 else:
                     ax.text(0.97, 0.93, f'{PEAK_LABELS[name]}, {Q_LABELS[qs]}', transform=ax.transAxes, va='top',
-                            ha='right', bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                            ha='right', bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
                     ax.set_ylabel(ylab)
             if not grid:
                 axes[-1].set_xlabel(r'$m_1\,[M_\odot]$')

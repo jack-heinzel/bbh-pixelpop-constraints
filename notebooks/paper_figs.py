@@ -121,7 +121,7 @@ def mass_figure(r, mode=False, hpd=None, joint=False, only90=False, swap=False):
     right."""
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(ONE_COL, 3.75 if swap else 3.9), sharex=True)
     pc = mass_panels(fig, a1, a2, r, mode, hpd, joint, only90)
-    box = dict(LEG, frameon=True, framealpha=0.85, edgecolor='none')
+    box = dict(LEG, frameon=True, framealpha=0.85, edgecolor='k', linewidth=0.5)
     if swap:
         a1.legend(*band_legend(), loc='lower left', **box)
         a2.get_legend().set_loc('lower left')
@@ -169,11 +169,11 @@ def mass_figure_alt(r, kind='qmean'):
             a2.plot(mx, ext(f), color='k', lw=0.6, ls=':')
         for (a, b), col in zip(A.SUMMARY_Q_RANGES, COLS):          # the top panel's q ranges, shaded across the panel
             a2.axhspan(a, b, color=col, alpha=0.12, lw=0, zorder=0)
-        a2.set_ylim(0.2, 1); a2.set_ylabel(r'$\langle q \rangle$')
+        a2.set_ylim(0.2, 1); a2.set_ylabel(r'$\bar{q}$')
         handles = [(Patch(color='0.45', alpha=0.35, lw=0), Line2D([], [], color='k', lw=1.0)),
                    Line2D([], [], color='k', lw=0.6, ls=':')]
         a2.legend(handles, [r'median, 90\%', r'99\%'], loc='lower left',
-                  **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
+                  **dict(LEG, frameon=True, framealpha=0.85, edgecolor='k', linewidth=0.5))
     else:
         fr = [pq[:, :, (A.q_c >= a) & (A.q_c <= b)].sum(2) for a, b in A.SUMMARY_Q_RANGES]
         for y, col in zip(fr, COLS):
@@ -251,11 +251,11 @@ def mass_panels(fig, a1, a2, r, mode=False, hpd=None, joint=False, only90=False)
     if hpd:
         h = rf'{100 * hpd:g}\% HPD of $p(q \mid m_1)$'
         a2.legend([dark('-'), dark(':')], [h + r', in $\geq 50\%$ of draws', h + r', in $\geq 5\%$'], loc='lower right',
-                  **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
+                  **dict(LEG, frameon=True, framealpha=0.85, edgecolor='k', linewidth=0.5))
     else:
-        stat = r'mode of $q$' if mode else r'$\langle q \rangle$'
+        stat = r'mode of $q$' if mode else r'$\bar{q}$'
         a2.legend([dark(ls) for ls in styles], [stat + r', 90\%', stat + r', 99\%'][:len(styles)], loc='lower right',
-                  **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
+                  **dict(LEG, frameon=True, framealpha=0.85, edgecolor='k', linewidth=0.5))
     for ax in (a1, a2):
         m1_axis(ax, ax is a2)
     a1.tick_params(labelbottom=False)
@@ -312,7 +312,7 @@ def m2_figure(R):
         for a in row:
             m1_axis(a, False)
             a.text(0.03, 0.07, RUNS[run], transform=a.transAxes, va='bottom', ha='left',
-                   bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                   bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
         ax.set_ylabel(r'$p(m)\,[M_\odot^{-1}]$')
     axes[-1, 0].set_xlabel(r'$m_2\,[M_\odot]$'); axes[-1, 1].set_xlabel(r'$m_1\,[M_\odot]$')
     axes[0, 0].set_yscale('log'); axes[0, 0].set_ylim(hi * 1e-5, hi * 3)
@@ -345,7 +345,7 @@ def m2_given_m1_figure(R):
         m1_axis(ax, ax is axes[-1])
         ax.set_ylabel(r'$p(m_2 \mid m_1)\,[M_\odot^{-1}]$')
         ax.text(0.97, 0.93, RUNS[run], transform=ax.transAxes, va='top', ha='right',
-                bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     axes[-1].set_xlabel(r'$m_2\,[M_\odot]$')
     axes[0].set_yscale('log'); axes[0].set_ylim(hi * 1e-4, hi * 3)
     handles = [(Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) for c in M1_WINDOW_COLOURS.values()]
@@ -451,7 +451,7 @@ def m1_hi_vs_m2_lo_figure(r, label, q_slice=None):
     ax.set_yscale('log'); ax.set_ylim(hi * 1e-4, hi * 3)
     ax.set_xlabel(r'$m\,[M_\odot]$'); ax.set_ylabel(r'$p(m)\,[M_\odot^{-1}]$')
     ax.text(0.97, 0.93, label, transform=ax.transAxes, va='top', ha='right',
-            bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+            bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     h = [(Patch(color=c, alpha=0.3, lw=0), Line2D([], [], color=c, lw=1.0)) for c in (COLS[1], COLS[0])]
     lab = [rf'$p(m_1 \mid {Q_HI[0]:g} < q < {Q_HI[1]:g})$',
            rf'$p(m_2 \mid q = {q_slice:g})$' if q_slice else rf'$p(m_2 \mid {q_lo[0]:g} < q < {q_lo[1]:g})$']
@@ -512,7 +512,7 @@ def m1q_m2q_figure(r, label):
         ax.set_xlabel(rf'${which}\,[M_\odot]$')
     axes[0].set_ylabel(r'$q$')
     axes[1].text(0.97, 0.05, label, transform=axes[1].transAxes, va='bottom', ha='right',
-                 bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                 bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     h = [Line2D([], [], color='k', lw=0.8), Line2D([], [], color='k', lw=0.8, ls='--')]
     lab = [rf'$m_1 = {m1f[0]:g}, {m1f[1]:g}\,M_\odot$', rf'$m_2 = {m2f[0]:g}, {m2f[1]:g}\,M_\odot$']
     fig.legend(h, lab, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.0), **LEG)
@@ -571,7 +571,7 @@ def hpd_levels_2d(img, fracs):
     return sorted(d[np.searchsorted(c, f)] for f in fracs)
 
 
-LABEL_BOX = dict(boxstyle='round,pad=0.25', facecolor='w', alpha=0.85, edgecolor='none')
+LABEL_BOX = dict(boxstyle='round,pad=0.25', facecolor='w', alpha=0.85, edgecolor='k', linewidth=0.5)
 SLICE_COLOURS = ('C0', 'C3')                     # as analysis.spin_region_figure (blue, red)
 
 
@@ -820,7 +820,7 @@ def talk_figures(r):
             above = qr[1] < 0.95                                 # number above the box, or below it at q = 1
             a2.text(np.sqrt(mr[0] * mr[1]), qr[1] + 0.015 if above else qr[0] - 0.015, f'{k + 1}', color='k',
                     ha='center', va='bottom' if above else 'top', fontsize=11, zorder=4, alpha=1. if on else 0.45,
-                    bbox=dict(boxstyle='round,pad=0.12', fc='w', ec='none', alpha=0.85 if on else 0.4))
+                    bbox=dict(boxstyle='round,pad=0.12', fc='w', ec='k', lw=0.5, alpha=0.85 if on else 0.4))
         fig.legend([(Patch(color=FLEX_COLOUR, alpha=0.3, lw=0), Line2D([], [], color=FLEX_COLOUR, lw=0.8)),
                     Line2D([], [], color=GAUSS_COLOUR, lw=0.8)], [FLEX_NAME + ', median and 90\\%', GAUSS_NAME + ', 90\\%'],
                    loc='upper center', ncol=2, bbox_to_anchor=(0.75, 1.0), **LEG)
@@ -1069,7 +1069,7 @@ def chi_figure(D, stats, core, asinh, spin='chi_eff', prior=None):
                 ax.set_ylim(0, 1.05 * hi)
             ax.set_ylabel(labels[st])
             ax.text(0.03, 0.93, name, transform=ax.transAxes, va='top', ha='left',
-                    bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                    bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     handles, names = band_legend()
     if prior is not None:
         handles = handles + [Line2D([], [], color='0.45', lw=0.8, ls='--')]
@@ -1117,7 +1117,7 @@ def q_ratio_figure(R, core=True, prior=True):
         m1_axis(ax, ax is axes[-1, 0])
         ax.set_ylabel(r'$\sigma_{\chi_\mathrm{eff}}(q_\mathrm{lo}) / \sigma_{\chi_\mathrm{eff}}(q_\mathrm{hi})$')
         ax.text(0.03, 0.93, RUNS[run], transform=ax.transAxes, va='top', ha='left',
-                bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     (a, b), (c, d) = A.SUMMARY_Q_RANGES
     handles = [(Patch(color='C2', alpha=0.3, lw=0), Line2D([], [], color='C2', lw=1.0))]
     names = [rf'${a:g} < q_\mathrm{{lo}} < {b:g}$ vs ${c:g} < q_\mathrm{{hi}} < {d:g}$ (90\%)']
@@ -1151,7 +1151,7 @@ def sd_map_figure(R, core=True):
         ax.tick_params(which='both', direction='out')
         m1_axis(ax, ax is axes[-1, 0])
         ax.text(0.03, 0.93, RUNS[run], transform=ax.transAxes, va='top', ha='left',
-                bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     for ax in axes[:-1, 0]:
         ax.tick_params(labelbottom=False)
     cut = rf', $|\chi_\mathrm{{eff}}| < {A.CHI_CORE:g}$' if core else ''
@@ -1160,7 +1160,7 @@ def sd_map_figure(R, core=True):
     ticks = (0.03, 0.05, 0.1, 0.2, 0.5)
     cb.set_ticks(ticks, labels=[f'${t:g}$' for t in ticks]); cb.ax.minorticks_off(); cb.ax.tick_params(which='both', direction='out')
     dark = lambda ls, c='k': Line2D([], [], color=c, lw=0.8, ls=ls)
-    fig.legend([dark('-')], [r'$\langle q \rangle \mid m_1$, 90\%'], loc='upper center', ncol=1,
+    fig.legend([dark('-')], [r'$\bar{q} \mid m_1$, 90\%'], loc='upper center', ncol=1,
                bbox_to_anchor=(0.45, 1.0), **LEG)
     fig.subplots_adjust(left=0.15, right=0.83, top=1 - 0.3 / fig.get_figheight(), bottom=0.12, hspace=0.06)
     return fig
@@ -1237,7 +1237,7 @@ def sd_corner_figure(R, core=True, lvk=None, m1_slices=True):
         ax_t.set_ylabel(r'$\sigma_{\chi_\mathrm{eff}}$')
         ax_r.set_xlabel(r'$\sigma_{\chi_\mathrm{eff}}$')
         ax_t.text(0.03, 0.93, RUNS[run], transform=ax_t.transAxes, va='top', ha='left',
-                  bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                  bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
         # colour bar over the excluded m2 < MIN_M corner (lower left), ticks and label above it
         # on a rounded, 80% opaque box as Fig. 1 (user, 2026-12-02); bar shifted in so the 0.03 label clears the box edge
         from matplotlib.patches import FancyBboxPatch
@@ -1355,7 +1355,7 @@ def chi_q_figure(D, stats, core, spin='chi_eff', prior=None, lvk=None):
                 ax.set_xlabel('$q$')
             ax.set_ylabel(labels[st])
             ax.text(0.03, 0.93, name, transform=ax.transAxes, va='top', ha='left',
-                    bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                    bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     handles = [(Patch(color='C0', alpha=0.3, lw=0), Line2D([], [], color='C0'))]
     names = [r'posterior (median, 90\%)']
     if prior is not None:
@@ -1410,7 +1410,7 @@ def chi_q_bands_figure(R, core, spin='chi_eff', bands=M1_BANDS):
                 ax.set_xlabel('$q$')
             ax.set_ylabel(labels[st])
             ax.text(0.03, 0.93, name, transform=ax.transAxes, va='top', ha='left',
-                    bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                    bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     handles = [Line2D([], [], color='k', lw=0.7)] + [(Patch(color=c, alpha=0.25, lw=0), Line2D([], [], color=c, lw=1.0))
                                                     for c in M1_BAND_COLS]
     names = [r'all $m_1$ (90\%)'] + [rf'${a:g} < m_1 < {b:g}\,M_\odot$' for a, b in bands]
@@ -1456,7 +1456,7 @@ def corr_curves_figure(R, core):
             ax.axhline(0, color='0.5', lw=0.6, ls=':')
             ax.set_ylim(lo - pad, hi + pad); ax.set_ylabel(corr_label(core, of))
             ax.text(0.03, 0.93, name, transform=ax.transAxes, va='top', ha='left',
-                    bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                    bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
         if i < len(D) - 1:
             a.tick_params(labelbottom=False); b.tick_params(labelbottom=False)
     handles, names = band_legend()
@@ -1491,7 +1491,7 @@ def corr_map_figure(R, core):
     cb.set_label(corr_label(core, 'm_1, q')); cb.ax.tick_params(which='both', direction='out')
     dark = lambda ls, lw: Line2D([], [], color='k', lw=lw, ls=ls)
     axes[0, 0].legend([dark('-', 0.9), dark('--', 0.6)], [r'$p(m_1, q)$: 50\%', r'90\%'], loc='upper right',
-                      **dict(LEG, frameon=True, framealpha=0.85, edgecolor='none'))
+                      **dict(LEG, frameon=True, framealpha=0.85, edgecolor='k', linewidth=0.5))
     fig.tight_layout(); fig.subplots_adjust(wspace=0.06, right=0.9)
     return fig
 

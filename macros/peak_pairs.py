@@ -247,7 +247,7 @@ def q_figures(S):
             ax.plot(np.median(s['q_hi']), np.median(s['q_pred']), 'P', color=col, mec='k', mew=0.5, ms=7, zorder=5)
         ax.plot([0, 1], [0, 1], 'k--', lw=0.8)
         ax.set_xlim(0.25, 0.85); ax.set_ylim(0.25, 0.85); ax.set_aspect('equal')
-        ax.set_xlabel(rf'measured $\langle q \rangle_{{{fx[hi]}}}$')
+        ax.set_xlabel(rf'measured $\bar{q}_{{{fx[hi]}}}$')
         ax.set_ylabel(rf'$\langle m_{{{fx[lo]}}} / m_{{{fx[hi]}}} \rangle$, fitted peaks')
         ax.text(0.04, 0.95, pair_lab(lo, hi), transform=ax.transAxes, va='top')
     fig.legend(handles + [Line2D([], [], color='k', ls='--', lw=0.8)], labels + ['$y = x$'], loc='upper center',
@@ -262,9 +262,9 @@ def q_figures(S):
             ax.hist(S[run][(lo, hi)]['q_ratio'], bins=bins, density=True, histtype='step', color=col, lw=1.3)
         ax.axvline(1., color='k', ls='--', lw=0.8)
         ax.set_xlim(bins[0], bins[-1]); ax.set_yticks([])
-        ax.set_xlabel(r'measured $\langle q \rangle$ / $\langle m_{\rm lo} / m_{\rm hi} \rangle$')
+        ax.set_xlabel(r'measured $\bar{q}$ / $\langle m_{\rm lo} / m_{\rm hi} \rangle$')
         ax.text(0.04, 0.95, pair_lab(lo, hi), transform=ax.transAxes, va='top',
-                bbox=dict(fc='w', ec='none', alpha=0.85, pad=1))
+                bbox=dict(fc='w', ec='k', lw=0.5, alpha=0.85, pad=1))
     axes[0].set_ylabel('density')
     fig.legend([Line2D([], [], color=c) for _, c in RUN_LABELS.values()], labels, loc='upper center', ncol=2, **LEG)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
@@ -360,7 +360,7 @@ def hierarchy_figures():
         for space in ('q', 'm2'):
             j = 2 if space == 'q' else 1
             fig, axes = plt.subplots(2, 2, figsize=(ONE_COL, 3.2))       # one column (Fig. 3): paper-size text
-            box = dict(facecolor='w', alpha=0.85, edgecolor='none', pad=1.5)   # labels over the grey m2 > m1
+            box = dict(facecolor='w', alpha=0.85, edgecolor='k', linewidth=0.5, pad=1.5)   # labels over the grey m2 > m1
             for row, (lo, hi) in zip(axes, PAIRS):
                 M, _ = S[(lo, hi)]
                 cl, ch = FEATURE_COLOURS[lo], FEATURE_COLOURS[hi]
@@ -395,7 +395,7 @@ def hierarchy_figures():
                     if space == 'm2':                         # m2 > m1: unphysical, grey as Fig. 1's m2 < 3 Msun
                         ax.fill_between(xl, xl, max(yl[1], xl[1]), color=EXCLUDED_GREY, lw=0, zorder=0)
                     ax.set_xlabel(r'$\langle m_1 \rangle\,[M_\odot]$')
-                    ax.set_ylabel(r'$\langle q \rangle$' if space == 'q' else r'$\langle m_2 \rangle\,[M_\odot]$')
+                    ax.set_ylabel(r'$\bar{q}$' if space == 'q' else r'$\langle m_2 \rangle\,[M_\odot]$')
                 row[0].text(0.04, 0.95, rf'${fx[lo]}\,M_\odot$ peak', transform=row[0].transAxes,
                             va='top', color=cl, bbox=box)
                 row[1].text(0.04, 0.95, rf'${fx[lo]} \to {fx[hi]}\,M_\odot$',

@@ -102,7 +102,7 @@ def figure(S):
         axes['pm_hi'].tick_params(labelbottom=False)
         axes['sdq'].set_xlim(0.1, 1); axes['sdq'].set_xlabel('$q$')
         axes['pm_hi'].text(0.97, 0.92, name, transform=axes['pm_hi'].transAxes, va='top', ha='right',
-                           bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                           bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     handles = [(Patch(color=CUTS[0][3], alpha=0.3, lw=0), Line2D([], [], color=CUTS[0][3], lw=1.0))] + \
               [Line2D([], [], color=c[3], lw=0.8) for c in CUTS[1:]]
     fig.legend(handles, [CUTS[0][2] + r', median and 90\%'] + [c[2] + r', 90\%' for c in CUTS[1:]],

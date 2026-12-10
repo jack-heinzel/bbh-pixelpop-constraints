@@ -230,7 +230,7 @@ def diagnostic(run, p_m1_by_q, fits, path, peaks=PEAKS, wide=None):
         ax.text(0.04, 0.05, rf'$\mu = {fmt(fits[name][:, 1])}$' '\n' rf'$\sigma = {fmt(fits[name][:, 2])}$' '\n'
                 rf'$\alpha = {fmt(fits[name][:, 4])}$' '\n' rf'$f_G = {fmt(fits[name][:, 5])}$',
                 transform=ax.transAxes, va='bottom', fontsize=11, linespacing=1.95,
-                bbox=dict(boxstyle='round,pad=0.45', facecolor='white', edgecolor='k', linewidth=0.6, alpha=0.9))
+                bbox=dict(boxstyle='round,pad=0.45', facecolor='white', edgecolor='k', linewidth=0.5, alpha=0.9))
     for ax, ar in left:
         ax.set_ylabel(r'$p(m_1 \mid q\ \textrm{band})\,[M_\odot^{-1}]$')
         ar.set_ylabel(r'$\ln (p_\mathrm{PP} / p_\mathrm{fit})$', fontsize=14)

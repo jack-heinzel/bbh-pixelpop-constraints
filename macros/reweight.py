@@ -273,7 +273,7 @@ def shift_figure(d, Pbar, label):
     axes[1].set_xlim(-0.4, 0.6); axes[1].set_ylim(0., 1.)
     axes[1].set_xlabel(r'median $\chi_\mathrm{eff}$'); axes[1].set_ylabel(r'median $\chi_\mathrm{p}$')
     axes[1].text(0.97, 0.95, label, transform=axes[1].transAxes, va='top', ha='right',
-                 bbox=dict(facecolor='w', alpha=0.8, edgecolor='none', pad=1.5))
+                 bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
     h = [Line2D([], [], marker='o', ls='', mfc='none', mec='k', ms=3, mew=0.5),
          Line2D([], [], marker='o', ls='', color='k', ms=3)]
     h += [Line2D([], [], marker='o', ls='', color=FEATURE_COLOURS[f], ms=3) for f in FEATURES]
@@ -711,7 +711,7 @@ def chip_figure(d, Pbar, label, lib=None):
         ax.text(0.97, 0.95, short_name(d['names'][i]) + '\n' + where + '\n'
                 + rf'$\chi_\mathrm{{p}}$: {kle - klp:.2f} bits ({kle:.2f} $-$ {klp:.2f})' + '\n'
                 + rf'$\chi_\mathrm{{eff}} = {ce:.2f}$, $q = {qq:.2f}$', transform=ax.transAxes, ha='right', va='top',
-                fontsize=5.3, bbox=dict(fc='w', ec='none', alpha=0.8, pad=1), zorder=10)
+                fontsize=5.3, bbox=dict(fc='w', ec='k', lw=0.5, alpha=0.8, pad=1), zorder=10)
         ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, ax.get_ylim()[1] * 1.45)
     for ax in axes[len(picks):]:
         ax.axis('off')
@@ -898,7 +898,7 @@ def chip_members_figure(d, Pbar, label, feature='20', n=10, lib=None, d_gauss=No
         kl = next((f'\n{v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '') if SHOW_BITS else ''
         ax.text(0.97, 0.95, name.split('_')[0] + '\n' + rf'$P = {Pbar[i, k]:.2f}$' + rank_note(Pbar, k, i, n) + '\n'
                 + rf'$\chi_\mathrm{{eff}} = {ce:.2f}$' + '\n' + rf'$q = {qq:.2f}$' + kl, transform=ax.transAxes,
-                ha='right', va='top', fontsize=5.3, bbox=dict(fc='w', ec='none', alpha=0.8, pad=1), zorder=10)
+                ha='right', va='top', fontsize=5.3, bbox=dict(fc='w', ec='k', lw=0.5, alpha=0.8, pad=1), zorder=10)
         ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, ax.get_ylim()[1] * 1.5)
         ax.set_xticks([0.25, 0.5, 0.75])
     for j in range(max(0, len(top) - ncol), len(top)):
@@ -976,7 +976,7 @@ def chip_features_figure(d, Pbar, label, n=3, lib=None, d_gauss=None):
             ax.text(0.97, 0.95, short_name(d['names'][i]) + '\n'
                     + rf'${fx[f]}\,M_\odot$, $P = {Pbar[i, k]:.2f}$' + kl + '\n'
                     + rf'$\chi_\mathrm{{eff}} = {ce:.2f}$, $q = {qq:.2f}$', transform=ax.transAxes, ha='right',
-                    va='top', fontsize=5.3, bbox=dict(fc='w', ec='none', alpha=0.8, pad=1), zorder=10)
+                    va='top', fontsize=5.3, bbox=dict(fc='w', ec='k', lw=0.5, alpha=0.8, pad=1), zorder=10)
             ax.set_yticks([]); ax.set_xlim(0, 1); ax.set_ylim(0, ax.get_ylim()[1] * 1.5)
             ax.set_xticks([0.25, 0.5, 0.75])
     for ax in axes[-1]:
@@ -1016,7 +1016,7 @@ def chip_members_2d_figure(d, Pbar, label, feature='20', n=10):
         kl = next((f'\n{v[1] - v[0]:.2f} bits' for e, v in SPINFORMATION.items() if e in str(d['names'][i])), '') if SHOW_BITS else ''
         ax.text(0.03, 0.95, name.split('_')[0] + '\n' + rf'$P = {Pbar[i, k]:.2f}$' + rank_note(Pbar, k, i, n) + '\n'
                 + rf'$q = {qq:.2f}$' + kl, transform=ax.transAxes, ha='left', va='top', fontsize=5.3,
-                bbox=dict(fc='w', ec='none', alpha=0.8, pad=1), zorder=10)
+                bbox=dict(fc='w', ec='k', lw=0.5, alpha=0.8, pad=1), zorder=10)
         ax.set_xlim(-0.6, 0.6); ax.set_ylim(0, 1)
         ax.set_xticks([-0.4, 0., 0.4]); ax.set_yticks([0.25, 0.5, 0.75])
     for j in range(max(0, len(top) - ncol), len(top)):

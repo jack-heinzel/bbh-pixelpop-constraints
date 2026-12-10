@@ -666,7 +666,7 @@ def summary_figure(runs, labels=None, q_ranges=SUMMARY_Q_RANGES, m_min=MIN_M, sh
         A_['pm'][j].legend(handles, names, loc='upper right', **plot_style.LEG_KW)
         A_['sd'][j].legend(handles, names, loc='upper left', **plot_style.LEG_KW)
         # standard light legend (user, 2026-10-22); the samples are black because white would not show on it
-        A_['pq'][j].legend([dark('-'), dark('--')], [r'$\langle q \rangle$, 90\%', r'$\langle q \rangle$, 99\%'],
+        A_['pq'][j].legend([dark('-'), dark('--')], [r'$\bar{q}$, 90\%', r'$\bar{q}$, 99\%'],
                            loc='lower left', **plot_style.LEG_KW)
     cb = fig.colorbar(pc_q, cax=A_['pq'][-1].inset_axes([1.015, 0, 0.025, 1])); cb.set_label(r'$p(q \mid m_1)$')
     fig.tight_layout()
