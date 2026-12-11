@@ -9,7 +9,7 @@ Both sides are intrinsic merger populations, so they are compared directly, on t
   moments over everything;
 - regions: the four feature regions of Fig. 2 / Table II (paper_figs.SPIN_PEAK_REGIONS).
 
-Outputs (plots/): mcfacts_mass.pdf (p(m1, q in range) and p(q), inferred 90% bands against McFacts histograms),
+Outputs (simulation-comparison/agn/plots/): mcfacts_mass.pdf (p(m1, q in range) and p(q), inferred 90% bands against McFacts histograms),
 mcfacts_m1q.pdf (inferred median p(m1, q) with the McFacts mergers on top, by generation), mcfacts_spins.pdf
 (p(chi_eff), p(chi_p), and the q-averaged chi_eff mean and width and chi_p mean against m1), and
 simulation-comparison/mcfacts_regions.csv (per region: population fraction, <q>, spin moments; inferred median and
@@ -257,7 +257,7 @@ def main():
     plot_style.apply(); plt.rcParams.update(SMALL_RC)       # here: loading the runs imports pixelpop, which resets usetex
     for name, f in (('mcfacts_mass', mass_figure), ('mcfacts_m1q', m1q_figure), ('mcfacts_spins', spins_figure)):
         fig = f(R, sim)
-        out = os.path.join(REPO, 'plots', f'{name}.pdf')
+        out = os.path.join(HERE, 'agn', 'plots', f'{name}.pdf')
         fig.savefig(out, bbox_inches='tight'); plt.close(fig)
         print('saved', out)
 
