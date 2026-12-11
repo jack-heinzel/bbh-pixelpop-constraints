@@ -106,10 +106,10 @@ where $\mathcal{TN}$ is a Gaussian mass ratio model, truncated on $[3\,\Msun/m_1
     \begin{tabular}{lcccc}
         Peak & $\mu$ [\Msun] & $\sigma$ [\Msun] & $\langle q \rangle$ & $q_{\rm mode}$ \\
         \hline
-        $\featTen$ & $\red{\jointTenMuGauss}$ & $\red{\jointTenSigmaGauss}$ & $\qWindowTenGauss$ & $\qModeWindowTenGauss$ \\
-        $\featTwenty$ & $\red{\jointTwentyMuGauss}$ & $\red{\jointTwentySigmaGauss}$ & $\qWindowTwentyGauss$ & $\qModeWindowTwentyGauss$ \\
-        $\featThirtyFive$ & $\red{\jointThirtyFiveMuGauss}$ & $\red{\jointThirtyFiveSigmaGauss}$ & $\qWindowThirtyFiveGauss$ & $\qModeWindowThirtyFiveGauss$ \\
-        $\featSixty$ & $\red{\jointSixtyMuGauss}$ & $\red{\jointSixtySigmaGauss}$ & $\qWindowSixtyGauss$ & $\qModeWindowSixtyGauss$ \\
+        $\featTen$ & $\jointTenMuGauss$ & $\jointTenSigmaGauss$ & $\qWindowTenGauss$ & $\qModeWindowTenGauss$ \\
+        $\featTwenty$ & $\jointTwentyMuGauss$ & $\jointTwentySigmaGauss$ & $\qWindowTwentyGauss$ & $\qModeWindowTwentyGauss$ \\
+        $\featThirtyFive$ & $\jointThirtyFiveMuGauss$ & $\jointThirtyFiveSigmaGauss$ & $\qWindowThirtyFiveGauss$ & $\qModeWindowThirtyFiveGauss$ \\
+        $\featSixty$ & $\jointSixtyMuGauss$ & $\jointSixtySigmaGauss$ & $\qWindowSixtyGauss$ & $\qModeWindowSixtyGauss$ \\
     \end{tabular}
     \end{ruledtabular}
 \end{table}
@@ -178,7 +178,7 @@ The prior is stationary in $(\ln m_1, q)$, but the $q > (3\,\Msun)/m_1$ constrai
     \label{tab: feature odds}
     \begin{ruledtabular}
     \begin{tabular}{lccccc}
-        \red{Feature} & \red{Central [\Msun]} & \red{Sides [\Msun]} & $P_{\rm peak}$ & $P_{\rm peak}^{\rm prior}$ & $\mathcal{O}_{\rm peak}$ \\
+        Feature & Central [\Msun] & Sides [\Msun] & $P_{\rm peak}$ & $P_{\rm peak}^{\rm prior}$ & $\mathcal{O}_{\rm peak}$ \\
         \hline
         $\featTen$ & $9$--$11$ & $5$--$7$, $13$--$15$ & $\peakOddsFeatTenPFlex\%$ & $\peakOddsFeatTenPPriorFlex\%$ & $\peakOddsFeatTenBFFlex$ ($\peakOddsFeatTenBFGauss$) \\
         $\featTwenty$ & $19$--$22$ & $13$--$16$, $25$--$28$ & $\peakOddsFeatTwentyPFlex\%$ & $\peakOddsFeatTwentyPPriorFlex\%$ & $\peakOddsFeatTwentyBFFlex$ ($\peakOddsFeatTwentyBFGauss$) \\
@@ -196,7 +196,7 @@ The LVK results in Refs.~\cite{LIGOScientific:2025pvj, LIGOScientific:2026ctl} (
 
 While we observe this same ambiguity in the \textit{marginal} primary mass distribution, we emphasize that the mass spectrum for $q \in [0.8, 1]$ actually appears to prefer a \textit{peaked} $\featThirtyFive\,\Msun$ feature rather than the steepening of an already decreasing power law continuum: see Table~\ref{tab: peak odds}. We compare the merger rate in $m_1 \in [30, 35]\,\Msun$ with the rates in $[20, 25]$ and $[40, 45]\,\Msun$, asking if the merger rate rises into $m_1 \in [30, 35]\,\Msun$ then falls after, or if the merger rate is falling over all three windows. \red{Table~\ref{tab: feature odds} applies the same test to all four features.} For $q \in [0.8, 1]$, the distribution $p(m_1 \mid q>0.8)$ \textit{rises} into the $30$--$35\,\Msun$ window and falls after the window, with posterior-to-prior odds $\mathcal{O}_{\rm peak} = \peakOddsGapHiBFFlex$. Marginalized over all mass ratios, the odds for a localized peak are ambiguous, and mildly disfavoring a local peak, with $\mathcal{O}_{\rm peak} = \peakOddsGapAllBFFlex$ (Table~\ref{tab: peak odds}). The difference comes from the low-mass side of the feature: the $\featTwenty\,\Msun$ feature populates the region between $\featTen$ and $\featThirtyFive\,\Msun$ at unequal mass ratios, filling in the rise toward $\featThirtyFive\,\Msun$ in the marginal distribution. 
 
-Either way, the $\featThirtyFive\,\Msun$ feature is a local \textit{excess} over the continuum. The chord test \red{of Sec.~\ref{sm: significance}} (which compares $\ln p$ with the power law joining the edges of the $[25, 40]\,\Msun$ window) triggers on both a peak or a steepening continuum. We find the excess is positive with posterior probability $\peakThirtyFiveExcessPLocFlex\%$ for $q \in [0.8, 1]$ ($\mathcal{O}_{\rm loc} = \peakThirtyFiveExcessOddsFlex$) and $\peakThirtyFiveExcessPLocAllQFlex\%$ over all mass ratios ($\mathcal{O}_{\rm loc} = \peakThirtyFiveExcessAllQOddsFlex$). % We argue this clarifies the degeneracy identified by \citet{LIGOScientific:2025pvj}: the steepening seen in the marginal distribution is what a near-equal-mass peak looks like once the unequal-mass binaries from the \featTwenty $\Msun$ feature are averaged in.
+Either way, the $\featThirtyFive\,\Msun$ feature is a local \textit{excess} over the continuum. The chord test of Sec.~\ref{sm: significance} (which compares $\ln p$ with the power law joining the edges of the $[25, 40]\,\Msun$ window) triggers on both a peak or a steepening continuum. We find the excess is positive with posterior probability $\peakThirtyFiveExcessPLocFlex\%$ for $q \in [0.8, 1]$ ($\mathcal{O}_{\rm loc} = \peakThirtyFiveExcessOddsFlex$) and $\peakThirtyFiveExcessPLocAllQFlex\%$ over all mass ratios ($\mathcal{O}_{\rm loc} = \peakThirtyFiveExcessAllQOddsFlex$). % We argue this clarifies the degeneracy identified by \citet{LIGOScientific:2025pvj}: the steepening seen in the marginal distribution is what a near-equal-mass peak looks like once the unequal-mass binaries from the \featTwenty $\Msun$ feature are averaged in.
 
 \begin{table}
     \renewcommand{\arraystretch}{1.3}
@@ -309,7 +309,7 @@ The effective spin distribution has been found to correlate with several binary 
 
 \subsubsection{Mass ratio}
 
-Averaged over primary mass, the width of the $\chieff$ distribution is $\sigma_{\chieff} = \chiQBroadSdQLoCoreFlex$ ($\chiQBroadSdQLoCoreGauss$) at $q = 0.35$, against $\chiQBroadSdQHiCoreFlex$ ($\chiQBroadSdQHiCoreGauss$) at $q = 0.85$, narrower near equal masses with probability $\chiQBroadProbCoreFlex\%$ ($\chiQBroadProbCoreGauss\%$), against $\chiQBroadProbPriorCoreFlex\%$ under the prior. This agrees with the linear and spline $\chieff \mid q$ models of \citet{LIGOScientific:2026ctl} \red{(Sec.~\ref{sm: lvk})}, and our models find it without assuming a functional form in $q$. In our population, the broadening comes from the two families of features: the narrow spin distributions of the $\featTen$ and $\featThirtyFive\,\Msun$ peaks at $q \sim 1$ and the broad ones of the $\featTwenty$ and $\featSixty\,\Msun$ features at $q \sim 0.5$; Ref.~\cite{Vijaykumar:2026zjy} argues explicitly that this kind of separation along hierarchical lines can explain the observed broadening (cf. also Refs.~\cite{Callister:2021fpo, KAGRA:2021duu, Adamcewicz:2022hce, Heinzel:2023hlb, LIGOScientific:2025pvj, LIGOScientific:2026ctl}).
+Averaged over primary mass, the width of the $\chieff$ distribution is $\sigma_{\chieff} = \chiQBroadSdQLoCoreFlex$ ($\chiQBroadSdQLoCoreGauss$) at $q = 0.35$, against $\chiQBroadSdQHiCoreFlex$ ($\chiQBroadSdQHiCoreGauss$) at $q = 0.85$, narrower near equal masses with probability $\chiQBroadProbCoreFlex\%$ ($\chiQBroadProbCoreGauss\%$), against $\chiQBroadProbPriorCoreFlex\%$ under the prior. This agrees with the linear and spline $\chieff \mid q$ models of \citet{LIGOScientific:2026ctl} (Sec.~\ref{sm: lvk}), and our models find it without assuming a functional form in $q$. In our population, the broadening comes from the two families of features: the narrow spin distributions of the $\featTen$ and $\featThirtyFive\,\Msun$ peaks at $q \sim 1$ and the broad ones of the $\featTwenty$ and $\featSixty\,\Msun$ features at $q \sim 0.5$; Ref.~\cite{Vijaykumar:2026zjy} argues explicitly that this kind of separation along hierarchical lines can explain the observed broadening (cf. also Refs.~\cite{Callister:2021fpo, KAGRA:2021duu, Adamcewicz:2022hce, Heinzel:2023hlb, LIGOScientific:2025pvj, LIGOScientific:2026ctl}).
 
 \subsubsection{Primary mass}
 
