@@ -2,6 +2,8 @@
 
     python macros/joint_fits.py [<run> ...]     (default: ppc_gwtc5_k10 ppc_gwtc5_k100_gauss)
         -> macros/joint_fits.tex, plots/<run>_joint_fits.pdf
+    python macros/joint_fits.py --tex-only      (rewrite the macros from the saved fits)
+    python macros/joint_fits.py --figure [<run> ...]   (the SM check figure, plots/<run>_joint_fits_check.pdf)
 
 Unlike macros/peak_fits.py, no mass-ratio range is imposed (user, 2026-10-24): each peak's m1 window (peak_fits.PEAKS)
 is fitted over every q cell allowed by m2 > 3 Msun, using the windowed p(m1, q) as a density per Msun per unit q, with
@@ -160,6 +162,121 @@ def diagnostic(run, dens, fits, path, n_model=200):
     print('saved', path)
 
 
+def check_figure(run, path, fits=None):
+    """The joint fits against PixelPop, for the SM (user, 2026-12-10: replaces the 1D fits' figure). 2 x 2 blocks, one
+    per peak (near-equal-mass peaks on top); in each, left: p(m1 | q band) (peak_fits.PEAKS' bands) with the fitted
+    f(m1, q) summed over the same q bins; right: p(q | m1 in the window) with the fit integrated over the window's m1
+    ; below each, the residual ln(p_PP / p_fit) per draw against its own fit.
+    The fit is divided by each draw's own normalization of p_PP (over all m1 for the left, over the window for the
+    right), so the residuals include any mismatch in amplitude. All posterior draws; the fit's draws are those with a
+    peak in the window."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    from matplotlib.ticker import FixedLocator, NullFormatter
+    import plot_style
+    fits = np.load(npz_path(run)) if fits is None else fits
+    r = A.load_light(run)
+    dens = r.p_mass / A.m_c[None, :, None]                              # per Msun per unit q, windowed
+    del r
+    plot_style.apply()                                                  # after loading (analysis resets rcParams)
+    fig = plt.figure(figsize=(13., 11.))
+    outer = fig.add_gridspec(2, 2, hspace=0.2, wspace=0.16)
+    rows = {}
+    for k, (name, (qr, win, _)) in enumerate(PEAKS.items()):
+        sub = outer[k // 2, k % 2].subgridspec(2, 2, height_ratios=(2.2, 1.5), hspace=0.05, wspace=0.08,
+                                               width_ratios=(1.25, 1))
+        axm = fig.add_subplot(sub[0, 0]); arm = fig.add_subplot(sub[1, 0], sharex=axm)
+        axq = fig.add_subplot(sub[0, 1]); arq = fig.add_subplot(sub[1, 1], sharex=axq)
+        rows.setdefault(k % 2, []).append((axm, arm))
+        F = fits[name]; ok = np.all(np.isfinite(F[:, :10]), 1); X = F[ok]
+        P = lambda i: X[:, i][:, None, None]
+        m_ref = 0.5 * (win[0] + win[1])
+        msel = (A.m_c >= win[0]) & (A.m_c <= win[1])
+        M, Qg = np.meshgrid(A.m_c[msel], A.q_c, indexing='ij')
+        support = (Qg * M >= A.MIN_M)[None]
+        qmin = A.MIN_M / M[None]
+        lp = P(0) - 0.5 * ((M[None] - P(1)) / P(2)) ** 2 + log_tn(Qg[None], qmin, P(3), P(4))
+        lb = P(5) - P(6) * np.log(M[None] / m_ref) + log_tn(Qg[None], qmin, P(7), P(8))
+        ftot = np.where(support, np.exp(lp) + np.exp(lb), 0.)
+        # left: p(m1 | q band), as analysis.p_m1_given_q_range
+        qsel = (A.q_c >= qr[0]) & (A.q_c <= qr[1])
+        joint = (dens * A.m_c[None, :, None])[:, :, qsel].sum(2) * A.dq          # p(ln m1, q in band)
+        norm = joint.sum(1) * A.dlnm                                              # per draw
+        pp = np.where(joint > 0, joint / norm[:, None] / A.m_c[None], np.nan)
+        model = ftot[:, :, qsel].sum(2) * A.dq / norm[ok][:, None]                # same normalization
+        sel = (A.m_c >= win[0] / 1.4) & (A.m_c <= win[1] * 1.4)
+        lo, md, hi = np.nanpercentile(pp[:, sel], [5, 50, 95], axis=0)
+        axm.fill_between(A.m_c[sel], lo, hi, color='C0', alpha=0.3, lw=0); axm.plot(A.m_c[sel], md, color='C0')
+        mm = A.m_c[msel]
+        axm.fill_between(mm, *np.percentile(model, [5, 95], 0), color='C3', alpha=0.25, lw=0)
+        axm.plot(mm, np.median(model, 0), color='C3')
+        with np.errstate(divide='ignore', invalid='ignore'):
+            res = np.log(pp[ok][:, msel] / model)
+        rq = np.nanpercentile(np.where(np.isfinite(res), res, np.nan), [5, 50, 95], axis=0)
+        arm.fill_between(mm, rq[0], rq[2], color='0.4', alpha=0.3, lw=0); arm.plot(mm, rq[1], color='k', lw=1.2)
+        # right: p(q | m1 in the window)
+        wm = (A.m_c[msel] * A.dlnm)[None, :, None]                                 # dm1 of each bin
+        gq = (dens[:, msel] * wm).sum(1)                                           # (draws, Bq)
+        gn = gq.sum(1) * A.dq
+        pq = np.where(gq > 0, gq / gn[:, None], np.nan)
+        mq_tot = (ftot * wm).sum(1) / gn[ok][:, None]
+        qs = A.q_c >= A.MIN_M / win[1]                                            # q bins any m1 in the window reaches
+        qlo, qmd, qhi = np.nanpercentile(pq[:, qs], [5, 50, 95], axis=0)
+        axq.fill_between(A.q_c[qs], qlo, qhi, color='C0', alpha=0.3, lw=0); axq.plot(A.q_c[qs], qmd, color='C0')
+        axq.fill_between(A.q_c[qs], *np.percentile(mq_tot[:, qs], [5, 95], 0), color='C3', alpha=0.25, lw=0)
+        axq.plot(A.q_c[qs], np.median(mq_tot[:, qs], 0), color='C3')
+        with np.errstate(divide='ignore', invalid='ignore'):
+            resq = np.log(pq[ok][:, qs] / mq_tot[:, qs])
+        rqq = np.nanpercentile(np.where(np.isfinite(resq), resq, np.nan), [5, 50, 95], axis=0)
+        arq.fill_between(A.q_c[qs], rqq[0], rqq[2], color='0.4', alpha=0.3, lw=0)
+        arq.plot(A.q_c[qs], rqq[1], color='k', lw=1.2)
+        # axes
+        for a in (axm, arm):
+            a.axvspan(*win, color='0.92', zorder=0); a.set_xscale('log')
+        for a in (axq, arq):
+            a.axvspan(*qr, color='0.92', zorder=0)
+        for a in (arm, arq):
+            a.axhline(0, color='C3', lw=0.8); a.set_ylim(-1.5, 1.5)        # wider than the 1D fits' 0.6
+        axm.set_yscale('log'); axm.set_ylim(np.nanmin(lo[lo > 0]) / 2, hi.max() * 2)
+        axm.set_xlim(A.m_c[sel][0], A.m_c[sel][-1]); axq.set_xlim(A.q_c[qs][0] - A.dq / 2, 1)
+        axq.set_ylim(0, 1.15 * max(np.nanmax(qhi), np.percentile(mq_tot, 95, 0).max()))
+        ticks = [t for t in (3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50, 60, 80, 100, 150, 200)
+                 if A.m_c[sel][0] <= t <= A.m_c[sel][-1]]
+        for a in (axm, arm):
+            a.xaxis.set_major_locator(FixedLocator(ticks)); a.xaxis.set_minor_formatter(NullFormatter())
+        arm.set_xticklabels([f'{t:g}' for t in ticks])
+        axm.tick_params(labelbottom=False); axq.tick_params(labelbottom=False)
+        arm.set_xlabel(r'$m_1\,[M_\odot]$'); arq.set_xlabel(r'$q$')
+        axq.tick_params(labelleft=False, labelright=True); arq.tick_params(labelleft=False)
+        if k % 2:
+            axq.set_ylabel(r'$p(q \mid m_1\ \textrm{window})$'); axq.yaxis.set_label_position('right')
+        axm.text(0.04, 0.96, rf'${qr[0]:g} < q < {qr[1]:g}$', transform=axm.transAxes, va='top', fontsize=11)
+        axq.text(0.04, 0.96, rf'${win[0]:g} < m_1 / M_\odot < {win[1]:g}$', transform=axq.transAxes, va='top',
+                 fontsize=11)
+        qmean = q_moments(X)[0]
+        axm.text(0.04, 0.05, rf'$\mu = {fmt(X[:, 1], MASS_DEC, strict=True)}$' '\n'
+                 rf'$\sigma = {fmt(X[:, 2], MASS_DEC, strict=True)}$' '\n' rf'$\bar q = {fmt(qmean, Q_DEC)}$' '\n'
+                 rf'$f_G = {fmt(X[:, 9])}$', transform=axm.transAxes, va='bottom', fontsize=11, linespacing=1.95,
+                 bbox=dict(boxstyle='round,pad=0.45', facecolor='white', edgecolor='k', linewidth=0.5, alpha=0.9))
+        print(f'{run} peak {name}: {ok.sum()} draws with a peak; residual 90% max |m1| {np.nanmax(np.abs(rq[[0, 2]])):.2f},'
+              f' |q| {np.nanmax(np.abs(rqq[[0, 2]])):.2f}', flush=True)
+    for axm, arm in rows[0]:
+        axm.set_ylabel(r'$p(m_1 \mid q\ \textrm{band})\,[M_\odot^{-1}]$')
+        arm.set_ylabel(r'$\ln (p_\mathrm{PP} / p_\mathrm{fit})$', fontsize=14)
+    fig.align_ylabels([a for pair in rows[0] for a in pair])
+    handles = [(Patch(color='C0', alpha=0.3, lw=0), Line2D([], [], color='C0')),
+               (Patch(color='C3', alpha=0.25, lw=0), Line2D([], [], color='C3')),
+               (Patch(color='0.4', alpha=0.3, lw=0), Line2D([], [], color='k', lw=1.2))]
+    labels = ['PixelPop', r'joint $(m_1, q)$ fit', 'residual per draw']
+    fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(0.5, 0.9), ncol=len(labels) if len(labels) <= 4 else 3,
+               **dict(plot_style.LEG_KW, fontsize=11))
+    fig.savefig(path, bbox_inches='tight')
+    print('saved', path)
+
+
 def npz_path(run):
     return os.path.join(REPO, 'results', 'post_processing', f'{run}_joint_fits.npz')
 
@@ -190,7 +307,7 @@ def write_tex():
             for par, col in (('Mu', 1), ('Sigma', 2), ('QMu', 3), ('QSigma', 4), ('FracGauss', 9), ('Alpha', 6),
                              ('BkgQMu', 7), ('BkgQSigma', 8)):
                 dec = MASS_DEC if par in ('Mu', 'Sigma') else Q_DEC if 'Q' in par else None
-                lines.append(rf'\newcommand{{\joint{tex}{par}{suffix}}}{{{fmt(F[:, col], dec)}}}')
+                lines.append(rf'\newcommand{{\joint{tex}{par}{suffix}}}{{{fmt(F[:, col], dec, strict=par in ("Mu", "Sigma"))}}}')
             for par, x in zip(('QMean', 'QSpread'), q_moments(F)):
                 lines.append(rf'\newcommand{{\joint{tex}{par}{suffix}}}{{{fmt(x, Q_DEC)}}}')
             lines.append(rf'\newcommand{{\joint{tex}PeakFrac{suffix}}}{{{pct(1 - bad / len(F))}}}')
@@ -225,5 +342,8 @@ if __name__ == '__main__':
     args = sys.argv[1:]
     if '--tex-only' in args:
         write_tex()
+    elif '--figure' in args:                # the SM check figure from the saved fits: plots/<run>_joint_fits_check.pdf
+        for run in [a for a in args if a != '--figure'] or list(RUN_NAMES):
+            check_figure(run, os.path.join(REPO, 'plots', f'{run}_joint_fits_check.pdf'))
     else:
         main(args or list(RUN_NAMES))

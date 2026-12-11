@@ -48,6 +48,9 @@ if [ "$what" = excess ] || [ "$what" = all ]; then      # macros/peak_excess.py:
     cp plots/peak_excess.pdf plots/peak_excess_own_q.pdf draft/plots/
     cp plots/ppc_gwtc5_k10_peak_fits.pdf draft/plots/peak_fits_flexible.pdf
     cp plots/ppc_gwtc5_k100_gauss_peak_fits.pdf draft/plots/peak_fits_gaussian.pdf
+    $PY macros/joint_fits.py --figure || exit 1                       # SM check of the joint fits (Table 1)
+    cp plots/ppc_gwtc5_k10_joint_fits_check.pdf draft/plots/joint_fits_flexible.pdf
+    cp plots/ppc_gwtc5_k100_gauss_joint_fits_check.pdf draft/plots/joint_fits_gaussian.pdf
     cp macros/peak_excess.tex draft/macros/
 fi
 echo "draft figures done"

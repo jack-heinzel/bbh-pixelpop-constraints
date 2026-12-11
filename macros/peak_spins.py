@@ -12,7 +12,7 @@ draw's posterior mass field and kernels, fresh white noise). 'Core' restricts ch
     python macros/peak_spins.py   -> macros/peak_spins.tex
 
 Macros \\peakSpin<Peak><Stat><Run>, Peak in (Ten, ThirtyFive, Twenty, Sixty), Run in (Flex, Gauss), Stat: EffMean,
-EffSd, EffMeanCore, EffSdCore, PMean, PSd (median and 90%), PEffPos (P(core mean chi_eff > 0)), and each with suffix Prior.
+EffSd, EffMeanCore, EffSdCore, PMean, PSd (median and 90%, exactly two decimals), PEffPos (P(core mean chi_eff > 0), whole percent in [1, 99]), and each with suffix Prior.
 Runs on a login node, pinned (< 3 GB per run).
 """
 import glob
@@ -28,10 +28,14 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO); sys.path.insert(0, os.path.join(REPO, 'notebooks')); sys.path.insert(0, HERE)
 import analysis as A
 from paper_figs import SPIN_PEAK_REGIONS
-from peak_fits import RUN_NAMES, fmt, pct
+from peak_fits import RUN_NAMES, fmt
 
 PEAK_NAMES = ('Ten', 'ThirtyFive', 'Twenty', 'Sixty')         # SPIN_PEAK_REGIONS order
-pfmt = pct
+
+
+def pfmt(p):
+    """A probability as a whole percent clamped to [1, 99] (MM, Table II: 0.998 -> 99), the number only."""
+    return f'{min(max(round(100 * p), 1), 99):d}'
 
 
 def region_moments(p_mass, MOM, MOM_CORE, region):
@@ -71,9 +75,8 @@ def main():
             lines.append(f'% {name}: m1 in {region[0]} Msun, q in {region[1]}')
             for tag, res in (('', post), ('Prior', prior)):
                 for k, x in res.items():
-                    # sds (EffSd, EffSdCore, PSd) to exactly two decimals (user, 2026-11-09)
-                    v = fmt(x, 2, strict=True) if k.endswith('Sd') or 'SdCore' in k else fmt(x)
-                    lines.append(rf'\newcommand{{\peakSpin{name}{k}{tag}{suffix}}}{{{v}}}')
+                    # every moment to exactly two decimals (sds: user, 2026-11-09; means: MM, Table II)
+                    lines.append(rf'\newcommand{{\peakSpin{name}{k}{tag}{suffix}}}{{{fmt(x, 2, strict=True)}}}')
                 lines.append(rf'\newcommand{{\peakSpin{name}PEffPos{tag}{suffix}}}{{{pfmt(np.mean(res["EffMeanCore"] > 0))}}}')
             print(f'{run} {name} {region}: ' + ', '.join(f'{k} {fmt(x)} (prior {fmt(prior[k])})' for k, x in post.items())
                   + f"; P(core mean chi_eff > 0) {pfmt(np.mean(post['EffMeanCore'] > 0))}", flush=True)

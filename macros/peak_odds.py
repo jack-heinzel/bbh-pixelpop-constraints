@@ -20,6 +20,9 @@ Macros \\peakOdds<Q><Stat><Run>, Q in (All, Hi), Run in (Flex, Gauss), Stat:
 [35, 45] (AVG_WINDOWS; user, 2026-11-09).
 \\peakOddsGap<Q><Stat><Run>: [30, 35] against [20, 25] and [40, 45] (GAP_WINDOWS; equal widths, so integrated and
 average rates give the same odds).
+\\peakOddsFeat<Name><Stat><Run>, Name in (Ten, Twenty, ThirtyFive, Sixty) (user, 2026-12-10, so the letter quotes one
+peak test for all four features): each feature in its own q range (FEATURES), a central window of width w around a
+hand-chosen centre against equal windows offset by 2w either side, as GAP_WINDOWS (ThirtyFive repeats GapHi).
 """
 import os
 import sys
@@ -42,6 +45,13 @@ AVG_WINDOWS = {'lo': (20., 30.), 'mid': (30., 35.), 'hi': (35., 45.)}
 GAP_WINDOWS = {'lo': (20., 25.), 'mid': (30., 35.), 'hi': (40., 45.)}
 VARIANTS = {'': {}, 'Avg': dict(windows=AVG_WINDOWS, average=True), 'Gap': dict(windows=GAP_WINDOWS)}
 Q_RANGES = {'All': (0., 1.), 'Hi': (0.8, 1.)}
+# (centre, width) in Msun and q range per feature (user, 2026-12-10)
+FEATURES = {'Ten': (10., 2., (0.8, 1.)), 'Twenty': (20.5, 3., (0.3, 0.65)),
+            'ThirtyFive': (32.5, 5., (0.8, 1.)), 'Sixty': (60., 10., (0.3, 0.65))}
+
+
+def feature_windows(c, w):
+    return {k: (c + o - w / 2, c + o + w / 2) for k, o in (('lo', -2 * w), ('mid', 0.), ('hi', 2 * w))}
 
 
 def m1_weights(window):
@@ -73,7 +83,10 @@ def pstr(p):
 def main():
     lines = ['% Integrated rate in m1 [30, 35] against [25, 30] and [35, 40] (macros/peak_odds.py), q marginalized (All) '
              'and q in [0.8, 1] (Hi); posterior and empirical-Bayes prior. Avg: the mean rate per Msun in [30, 35] '
-             'against the means over [20, 30] and [35, 45]. Gap: [30, 35] against [20, 25] and [40, 45]']
+             'against the means over [20, 30] and [35, 45]. Gap: [30, 35] against [20, 25] and [40, 45]. Feat<Name>: each '
+             'feature in its own q range, central window against equal windows offset by twice its width: Ten [9, 11] '
+             'vs [5, 7], [13, 15] (q 0.8-1); Twenty [19, 22] vs [13, 16], [25, 28] (q 0.3-0.65); ThirtyFive = GapHi; '
+             'Sixty [55, 65] vs [35, 45], [75, 85] (q 0.3-0.65)']
     for run, suffix in RUN_NAMES.items():
         post = A.load_light(run).p_mass
         prior = prior_p_mass(load_hyper(run))
@@ -90,6 +103,17 @@ def main():
                   + f'; prior ratios {fmt(Rr[:, 1] / Rr[:, 0])}, {fmt(Rr[:, 1] / Rr[:, 2])}', flush=True)
             for k, v in vals.items():
                 lines.append(rf'\newcommand{{\peakOdds{variant}{qname}{k}{suffix}}}{{{v}}}')
+        for name, (c, w, qr) in FEATURES.items():
+            win = feature_windows(c, w)
+            Rp, Rr = rates(post, qr, windows=win), rates(prior, qr, windows=win)
+            gt = lambda R, j: R[:, 1] > R[:, j]
+            peak_p, peak_r = gt(Rp, 0) & gt(Rp, 2), gt(Rr, 0) & gt(Rr, 2)
+            vals = {'P': pstr(peak_p.mean()), 'PPrior': pstr(peak_r.mean()), 'BF': bf(peak_p, peak_r),
+                    'PLo': pstr(gt(Rp, 0).mean()), 'PHi': pstr(gt(Rp, 2).mean()),
+                    'RatioLo': fmt(Rp[:, 1] / Rp[:, 0]), 'RatioHi': fmt(Rp[:, 1] / Rp[:, 2])}
+            print(f'{run} {name} {win} q {qr}: ' + ', '.join(f'{k} {v}' for k, v in vals.items()), flush=True)
+            for k, v in vals.items():
+                lines.append(rf'\newcommand{{\peakOddsFeat{name}{k}{suffix}}}{{{v}}}')
         del post, prior
     path = os.path.join(HERE, 'peak_odds.tex')
     with open(path, 'w') as f:
