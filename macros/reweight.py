@@ -64,11 +64,11 @@ PARAMS = ('mass_1', 'mass_ratio', 'chi_eff', 'chi_p', 'redshift')
 # (user, 2026-12-01) membership over all mass ratios: the m1 windows only (were q in [0.8, 1] for 10 and 35 Msun and
 # [0.3, 0.65] for 20 and 60 Msun, as Fig. 2's spin regions). load() recomputes the membership from the saved weights.
 # 20 Msun: 15-25 (user, 2026-12-01; 15-30 over all q takes in the low-mass side of the 33 Msun peak)
-FEATURES = {'10': ((8., 12.), (0.0, 1.0), 'Ten'), '35': ((30., 40.), (0.0, 1.0), 'ThirtyFive'),
+FEATURES = {'10': ((8., 12.), (0.0, 1.0), 'Ten'), '35': ((28., 40.), (0.0, 1.0), 'ThirtyFive'),  # unified feature regions (user, 2026-12-11): 8-12, 15-25, 28-40, 45-75 Msun
             '20': ((15., 25.), (0.0, 1.0), 'Twenty'), '60': ((45., 75.), (0.0, 1.0), 'Sixty')}
 # the chi_p figures (SM Figs. chip members / chip events) keep the features' (m1, q) boxes of Fig. 2 (user, 2026-12-01)
-CHIP_BOXES = {'10': ((8., 12.), (0.8, 1.0)), '35': ((30., 40.), (0.8, 1.0)),
-              '20': ((15., 30.), (0.3, 0.65)), '60': ((45., 75.), (0.3, 0.65))}
+CHIP_BOXES = {'10': ((8., 12.), (0.8, 1.0)), '35': ((28., 40.), (0.8, 1.0)),
+              '20': ((15., 25.), (0.3, 0.65)), '60': ((45., 75.), (0.3, 0.65))}
 
 
 def box_membership(d, boxes=CHIP_BOXES):

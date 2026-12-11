@@ -73,9 +73,14 @@ from prior_fits import load_hyper, prior_p_mass
 # q slices of the figure: all q, then the two fit q ranges (PEAKS)
 Q_SLICES = {'all': (0., 1.), 'low': (0.3, 0.65), 'high': (0.8, 1.0)}
 Q_LABELS = {'all': r'all $q$', 'low': r'$0.3 < q < 0.65$', 'high': r'$0.8 < q < 1$'}
-PEAK_LABELS = {'10': r'$10\,M_\odot$', '35': r'$35\,M_\odot$', '20': r'$20\,M_\odot$', '60': r'$60\,M_\odot$'}
 RUN_STYLE = ('C0', 'C3')                     # first run: filled bands; second: lines (as the notebook's var 1 / var 4)
 CSV = os.path.join(REPO, 'results', 'post_processing', 'peak_excess.csv')
+
+
+def peak_label(name):
+    """The feature's label as in the draft (\\featTen etc. in draft/preamble.tex, paper_figs.feature_masses)."""
+    import paper_figs as P
+    return rf'${P.feature_masses()[name]}\,M_\odot$'
 
 
 def load_mass(run):
@@ -193,7 +198,7 @@ def excess_at(p, idx):
 
 
 # events counted in each peak's m1 window (the text's windows, user 2026-10-30), q in the peak's own range
-EVENT_WINDOWS = {'10': (8., 12.), '35': (30., 40.), '20': (15., 25.), '60': (50., 70.)}
+EVENT_WINDOWS = {'10': (8., 12.), '35': (28., 40.), '20': (15., 25.), '60': (45., 75.)}  # unified feature regions (user, 2026-12-11): 8-12, 15-25, 28-40, 45-75 Msun
 
 
 def event_counts():
@@ -412,7 +417,7 @@ def figures(res):
             if i == 0:
                 ax.text(0.5, 1.04, Q_LABELS[qs], transform=ax.transAxes, ha='center', va='bottom')
             if j == 0:
-                ax.set_ylabel(f'{PEAK_LABELS[name]}, ${win[0]:g}$--${win[1]:g}$\n{ylab}')
+                ax.set_ylabel(f'{peak_label(name)}, ${win[0]:g}$--${win[1]:g}$\n{ylab}')
             if i == len(PEAKS) - 1:
                 ax.set_xlabel(r'$m_1\,[M_\odot]$')
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.35 / fig.get_figheight())); fig.subplots_adjust(hspace=0.35, wspace=0.08)
@@ -424,7 +429,7 @@ def figures(res):
     fig, axes = plt.subplots(len(PEAKS), 1, figsize=(P.ONE_COL, 1.25 * len(PEAKS) + 0.5))
     for ax, (name, (qr, win, _)) in zip(axes, PEAKS.items()):
         draw_panel(ax, [res[r][(name, own_slice(name))] for r in runs], labels, window=win)
-        ax.text(0.97, 0.93, f'{PEAK_LABELS[name]}, {Q_LABELS[own_slice(name)]}', transform=ax.transAxes, va='top',
+        ax.text(0.97, 0.93, f'{peak_label(name)}, {Q_LABELS[own_slice(name)]}', transform=ax.transAxes, va='top',
                 ha='right', bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
         ax.set_ylabel(ylab)
     axes[-1].set_xlabel(r'$m_1\,[M_\odot]$')
@@ -470,11 +475,11 @@ def fit_figures(res):
                     if i == 0:
                         ax.text(0.5, 1.04, Q_LABELS[qs], transform=ax.transAxes, ha='center', va='bottom')
                     if j == 0:
-                        ax.set_ylabel(f'{PEAK_LABELS[name]}, ${win[0]:g}$--${win[1]:g}$\n{ylab}')
+                        ax.set_ylabel(f'{peak_label(name)}, ${win[0]:g}$--${win[1]:g}$\n{ylab}')
                     if i == len(PEAKS) - 1:
                         ax.set_xlabel(r'$m_1\,[M_\odot]$')
                 else:
-                    ax.text(0.97, 0.93, f'{PEAK_LABELS[name]}, {Q_LABELS[qs]}', transform=ax.transAxes, va='top',
+                    ax.text(0.97, 0.93, f'{peak_label(name)}, {Q_LABELS[qs]}', transform=ax.transAxes, va='top',
                             ha='right', bbox=dict(facecolor='w', alpha=0.8, edgecolor='k', linewidth=0.5, pad=1.5))
                     ax.set_ylabel(ylab)
             if not grid:

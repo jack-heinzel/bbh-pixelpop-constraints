@@ -35,7 +35,7 @@ from peak_fits import Q_DEC, RUN_NAMES, fmt, pct
 from prior_fits import load_hyper, prior_p_mass
 
 Q0 = 0.   # every q the m2 > 3 Msun window allows (user, 2026-10-30; was 0.4)
-WINDOWS = {'Ten': (8., 12.), 'Twenty': (15., 25.), 'ThirtyFive': (28., 40.), 'Sixty': (50., 70.)}
+WINDOWS = {'Ten': (8., 12.), 'Twenty': (15., 25.), 'ThirtyFive': (28., 40.), 'Sixty': (45., 75.)}  # unified feature regions (user, 2026-12-11): 8-12, 15-25, 28-40, 45-75 Msun
 CONTRASTS = (('Ten', 'Twenty'), ('ThirtyFive', 'Twenty'), ('ThirtyFive', 'Sixty'))
 
 

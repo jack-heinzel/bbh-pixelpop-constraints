@@ -27,7 +27,8 @@ all q and analysis.SUMMARY_Q_RANGES; per-cell (m1, q) mean and sd of chi_eff (al
 the q-averaged chi_eff / chi_p mean and sd against m1 (all q and each q range; chi_eff also core), as the paper's
 figures; and the m1-averaged ones against q (paper_figs.m1_averaged_moments). Also the mean and width of each mass
 peak from the one-dimensional windowed fits of Table 1 (peak_fits.fit_peak on p(m1 | q range), peak_<name>_mu and
-_sigma; user, 2026-11-04). A fit fails or ends on a bound in some draws (NaN; the table drops them): every quantity is
+_sigma; user, 2026-11-04), and from the joint (m1, q) fits that Table 1 now reports (joint_fits.py, cached per draw;
+jointpeak<name>_mu and _sigma; user, 2026-12-11). A fit fails or ends on a bound in some draws (NaN; the table drops them): every quantity is
 taken over the draws where it is finite, df_n = f_n - mean over those draws and 0 elsewhere, normalized by their number
 (the shift of the mean over that subset). Quantities finite in fewer than half the draws are left out.
 """
@@ -100,6 +101,13 @@ def quantities(run):
     for name, (qr, win, _) in PEAKS.items():
         fit = fit_peak(by_q[qr], win)
         Q[f'peak{name}_mu'], Q[f'peak{name}_sigma'] = fit[:, 1:2].astype(float), fit[:, 2:3].astype(float)
+    from joint_fits import npz_path                             # Table 1 since 2026-12: the joint (m1, q) fits, cached
+    if os.path.exists(npz_path(run)):                           # per draw in load_light's order (NaN: no peak)
+        d = np.load(npz_path(run))
+        for name in PEAKS:
+            J = d[name]
+            assert len(J) == len(r.p_mass), (run, name, J.shape, r.p_mass.shape)
+            Q[f'jointpeak{name}_mu'], Q[f'jointpeak{name}_sigma'] = J[:, 1:2].astype(float), J[:, 2:3].astype(float)
     return r, Q
 
 
@@ -209,7 +217,7 @@ def main(runs, chunk, check, block=4096):
                 out[f'{key}/{k}'] = x[off:off + n].reshape(shapes[k])
             off += n
         for k in names:
-            if k.startswith('peak'):
+            if k.startswith(('peak', 'jointpeak')):
                 print(f'  {k}: sigma_syst / sigma_stat {out["ratio/" + k].item():.3f}', flush=True)
         np.savez(out_path(run), precision_bits=precision, n_draws=N, **out)
         print('saved', out_path(run), f'{time.time() - t0:.0f} s', flush=True)

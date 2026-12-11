@@ -176,7 +176,7 @@ def convergence_tex():
             mu = d[name][:, 1].reshape(nc, n)
             ok = np.all(np.isfinite(mu), 0)
             rh, es = rhat_ess(mu[:, ok])
-            ratio = float(syst[f'ratio/peak{name}_mu'])
+            ratio = float(syst[f'ratio/jointpeak{name}_mu'])            # sigma_syst of the joint-fit mu (Table 1)
             lines += [rf'\newcommand{{\convPeak{tex}Rhat{sfx}}}{{{rh:.3f}}}', rf'\newcommand{{\convPeak{tex}Ess{sfx}}}{{{es:.0f}}}',
                       rf'\newcommand{{\convPeak{tex}Syst{sfx}}}{{{ratio:.2f}}}']
             print(sfx, 'peak', name, round(rh, 3), round(es), ratio)

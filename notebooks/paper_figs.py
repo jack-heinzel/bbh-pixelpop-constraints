@@ -322,7 +322,7 @@ def m2_figure(R):
 
 
 # m1 windows around each peak for p(m2 | m1 in window) (user, 2026-10-26: e.g. [15, 25] for the ~20 Msun peak)
-M1_WINDOWS = {'10': (8., 12.), '20': (15., 25.), '35': (28., 40.), '60': (50., 70.)}
+M1_WINDOWS = {'10': (8., 12.), '20': (15., 25.), '35': (28., 40.), '60': (45., 75.)}  # unified feature regions (user, 2026-12-11): 8-12, 15-25, 28-40, 45-75 Msun
 M1_WINDOW_COLOURS = {'10': 'C0', '20': 'C2', '35': 'C3', '60': 'C1'}
 
 
@@ -524,7 +524,7 @@ def m1q_m2q_figure(r, label):
 
 # Fig. 2: the four peak regions (m1 range, q range), in the plan's order (draft/main.tex); the ~20 and ~60 Msun ones
 # widened to 15-30 and 45-75 Msun (user, 2026-11-18; were 16-22, 55-65), held in the extra-regions cache
-SPIN_PEAK_REGIONS = (((8., 12.), (0.8, 1.0)), ((30., 40.), (0.8, 1.0)), ((15., 30.), (0.3, 0.65)),
+SPIN_PEAK_REGIONS = (((8., 12.), (0.8, 1.0)), ((28., 40.), (0.8, 1.0)), ((15., 25.), (0.3, 0.65)),
                      ((45., 75.), (0.3, 0.65)))
 EXTRA_REGIONS = tuple(reg for reg in SPIN_PEAK_REGIONS if reg not in A.REGION_LIST)   # analysis.rebuild_regions
 
