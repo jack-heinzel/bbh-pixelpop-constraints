@@ -170,7 +170,7 @@ Semi-parametric models of this kind robustly measure the means and widths of the
 
 \begin{table}
 \renewcommand{\arraystretch}{1.3}
-\caption{Properties of the four mass peaks in the \flexiblespins model (medians and 90\% intervals; \gaussianspins values in the \ac{SM}). The locations $\mu$ and widths $\sigma$ \red{are those of the Gaussian peak in a fit to $p(m_1, q)$ around each feature (a Gaussian in $m_1$ times a truncated Gaussian in $q$, plus a power-law background), as described in the \ac{SM}.}
+\caption{Properties of the four mass peaks in the \flexiblespins model (medians and 90\% intervals; \gaussianspins values in the \ac{SM}). The locations $\mu$ and widths $\sigma$ are obtained from a Gaussian-plus-continuum fit to $p(m_1, q)$ around each feature, as described in the \ac{SM}.}
 % \mm{Are fits necessary?}\jh{IMO it's just one way among many to extract descriptions of the features} \jh{we currently do two separate fits, a fit in just p(m1) in different q ranges, and a fit in p(m1, q) joint space. Probably we should change to the joint fit}
 The means $\langle q \rangle$ and modes $q_{\rm mode}$ of the mass-ratio distribution are computed directly from $p(m_1, q)$ for $m_1$ integrated over $[8, 12]$, $[15, 25]$, $[28, 40]$ and $[50, 70]\,\Msun$.
 % For the $\featTwenty$ and $\featSixty\,\Msun$ features, $q_{\rm mode}$ is noisy because where $p(q \mid m_1)$ is broad, small fluctuations can shift its maximum substantially.
@@ -181,10 +181,10 @@ The means $\langle q \rangle$ and modes $q_{\rm mode}$ of the mass-ratio distrib
 Peak [\Msun] &
 $\mu$ [\Msun] & $\sigma$ [\Msun] & $\langle q \rangle$ & $q_{\rm mode}$ \\
 \hline
-$\sim\featTen$ & $\red{\jointTenMuFlex}$ & $\red{\jointTenSigmaFlex}$ & $\qWindowTenFlex$ & $\qModeWindowTenFlex$ \\
-$\sim\featTwenty$ & $\red{\jointTwentyMuFlex}$ & $\red{\jointTwentySigmaFlex}$ & $\qWindowTwentyFlex$ & $\qModeWindowTwentyFlex$ \\
-$\sim\featThirtyFive$ & $\red{\jointThirtyFiveMuFlex}$ & $\red{\jointThirtyFiveSigmaFlex}$ & $\qWindowThirtyFiveFlex$ & $\qModeWindowThirtyFiveFlex$ \\
-$\sim\featSixty$ & $\red{\jointSixtyMuFlex}$ & $\red{\jointSixtySigmaFlex}$ & $\qWindowSixtyFlex$ & $\qModeWindowSixtyFlex$ \\
+$\sim\featTen$ & $\jointTenMuFlex$ & $\jointTenSigmaFlex$ & $\qWindowTenFlex$ & $\qModeWindowTenFlex$ \\
+$\sim\featTwenty$ & $\jointTwentyMuFlex$ & $\jointTwentySigmaFlex$ & $\qWindowTwentyFlex$ & $\qModeWindowTwentyFlex$ \\
+$\sim\featThirtyFive$ & $\jointThirtyFiveMuFlex$ & $\jointThirtyFiveSigmaFlex$ & $\qWindowThirtyFiveFlex$ & $\qModeWindowThirtyFiveFlex$ \\
+$\sim\featSixty$ & $\jointSixtyMuFlex$ & $\jointSixtySigmaFlex$ & $\qWindowSixtyFlex$ & $\qModeWindowSixtyFlex$ \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -216,7 +216,7 @@ For $q \in [0.8, 1]$, however, we observe stronger evidence for a peak: the merg
 
 % We argue the \featThirtyFive $\Msun$ feature should therefore be located by \textit{both} its mass and its mass ratio. % We argue this clarifies the degeneracy identified by \citet{LIGOScientific:2025pvj}: the steepening seen in the marginal distribution is what a near-equal-mass peak looks like once the unequal-mass binaries from the \featTwenty $\Msun$ feature are averaged in.
 
-For $q \in [0.3, 0.65]$, the mass spectrum instead peaks at $m_1 = \red{\jointTwentyMuFlex}\,\Msun$ and $\red{\jointSixtyMuFlex}\,\Msun$. Their mean mass ratios are $\langle q \rangle = \qWindowTwentyFlex$ and $\qWindowSixtyFlex$, respectively, and thus neither feature appears in the near-equal-mass region $q \in [0.8, 1]$ slice of Fig.~\ref{fig: mass peaks}. \red{With the same test as for the $\featThirtyFive\,\Msun$ peak, each in its own mass-ratio range, the merger rate rises into a window around the feature and falls after it with posterior-to-prior odds $\mathcal{O}_{\rm peak} = \peakOddsFeatTwentyBFFlex$ and $\peakOddsFeatSixtyBFFlex$ for the $\featTwenty$ and $\featSixty\,\Msun$ features, and $\peakOddsFeatTenBFFlex$ for the $\featTen\,\Msun$ peak (see \ac{SM}).}
+For $q \in [0.3, 0.65]$, the mass spectrum instead peaks at $m_1 = \jointTwentyMuFlex\,\Msun$ and $\jointSixtyMuFlex\,\Msun$. Their mean mass ratios are $\langle q \rangle = \qWindowTwentyFlex$ and $\qWindowSixtyFlex$, respectively, and thus neither feature appears in the near-equal-mass region $q \in [0.8, 1]$ slice of Fig.~\ref{fig: mass peaks}. \red{With the same test as for the $\featThirtyFive\,\Msun$ peak, each in its own mass-ratio range, the merger rate rises into a window around the feature and falls after it with posterior-to-prior odds $\mathcal{O}_{\rm peak} = \peakOddsFeatTwentyBFFlex$ and $\peakOddsFeatSixtyBFFlex$ for the $\featTwenty$ and $\featSixty\,\Msun$ features, and $\peakOddsFeatTenBFFlex$ for the $\featTen\,\Msun$ peak (see \ac{SM}).}
 % (c.f.\ $\peakTwentyExcessPLocPriorFlex\%$ and $\peakSixtyExcessPLocPriorFlex\%$ under the prior). Earlier analyses with weakly parameterized models reported hints of additional structure near $20\,\Msun$~\cite{Tiwari:2020otp, Tiwari:2021yvr, Edelman:2022ydv, Toubiana:2023egi, MaganaHernandez:2024uty} and $60\,\Msun$~\cite{MaganaHernandez:2024uty, LIGOScientific:2025pvj}, but \citet{LIGOScientific:2026ctl} found no evidence for either in the \ac{GWTC-5} primary mass distribution. In the marginal distribution, the \featTwenty $\Msun$ feature is weak because it sits between the much larger \featTen and \featThirtyFive $\Msun$ features; it becomes clearer only once the mass ratio is specified. 
 % Our results are consistent with \citet{LIGOScientific:2026ctl}, who found a flatter mass ratio distribution above $m_1 \sim 40\,\Msun$, together with a change towards a high spin, approximately isotropic spin distribution. We find that these high-mass, unequal mass ratio binaries above $\sim 40\,\Msun$ are actually concentrated around $\featSixty\,\Msun$ rather than spread across the high-mass tail, though the $\featSixty\,\Msun$ feature is the least well measured of the four.
 This joint $(m_1,q)$ structure explains differing interpretations of the $\sim\featThirtyFive\,\Msun$ feature. The $\featTwenty\,\Msun$ feature populates the region between $\featTen\,\Msun$ and $\featThirtyFive\,\Msun$ at unequal mass ratios, filling in the rise toward $\featThirtyFive\,\Msun$ in the marginal distribution. Above the $\featThirtyFive\,\Msun$ peak, near-equal-mass mergers nearly vanish: the 99th percentile of $m_1$ is $\mOnePctNinetyNineHiFlex\,\Msun$ for $q \in [0.8, 1]$ but $\mOnePctNinetyNineLoFlex\,\Msun$ for $q \in [0.3, 0.65]$.
