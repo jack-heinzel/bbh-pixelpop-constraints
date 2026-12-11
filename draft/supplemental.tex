@@ -66,13 +66,11 @@ This \ac{SM} gives further detail on the mass features. We discuss the fits to e
 \subsection{Peak fits}
 \label{sm: peak fits}
 
-We fit each posterior sample's density in a window around each feature, $m_1 \in [5, 15]$, $[15, 30]$, $[25, 40]$ and $[40, 100]\,\Msun$ for the $\featTen$, $\featTwenty$, $\featThirtyFive$ and $\featSixty\,\Msun$ features, by minimizing the Kullback--Leibler divergence between the inferred density and the fit (similar to \citet{fabbri_reconstructing_2025}). On $p(m_1 \mid q \in Q)$, with $Q = [0.8, 1]$ for the $\featTen$ and $\featThirtyFive\,\Msun$ peaks and $[0.3, 0.65]$ for the $\featTwenty$ and $\featSixty\,\Msun$ features, we fit a Gaussian plus a power law, $f(m_1) = A e^{-(m_1 - \mu)^2/2\sigma^2} + B(m_1/m_{\rm ref})^{-\alpha}$, as a check of the joint fits below. These fits (not shown) describe $p(m_1 \mid q \in Q)$ to within its posterior uncertainty across each window. 
-
-On the windowed \textit{joint} distribution $p(m_1, q)$ over all mass ratios, we also fit the two-dimensional model
+We fit each posterior sample's density in a window around each feature, $m_1 \in [5, 15]$, $[15, 30]$, $[25, 40]$ and $[40, 100]\,\Msun$ for the $\featTen$, $\featTwenty$, $\featThirtyFive$ and $\featSixty\,\Msun$ features, by minimizing the Kullback--Leibler divergence between the inferred density and the fit (similar to \citet{fabbri_reconstructing_2025}). On the windowed \textit{joint} distribution $p(m_1, q)$ over all mass ratios, we fit the two-dimensional model
 \begin{equation}
     f(m_1, q) = A\, \mathcal{N}(m_1 \mid \mu, \sigma)\, \mathcal{TN}(q \mid \mu_q, \sigma_q) + B \Big(\frac{m_1}{m_{\rm ref}}\Big)^{-\alpha} \mathcal{TN}(q \mid \mu_q', \sigma_q'),
 \end{equation}
-where $\mathcal{TN}$ is a Gaussian mass ratio model, truncated on $[3\,\Msun/m_1, 1]$ and normalized for each $m_1$. The mean mass ratio of a feature, $\langle q \rangle$, is then the mean of $\mathcal{TN}(q \mid \mu_q, \sigma_q)$. We exclude samples whose fit puts $\mu$ or $\sigma$ on a boundary -- these have no peak in the window and are excluded. Fortunately, this happens only rarely: in the \flexiblespins model, the fits find a peak in $\jointTenPeakFracFlex\%$, $\jointThirtyFivePeakFracFlex\%$, $\jointTwentyPeakFracFlex\%$ and $\jointSixtyPeakFracFlex\%$ of samples for the $\featTen$, $\featThirtyFive$, $\featTwenty$ and $\featSixty\,\Msun$ features. Figure~\ref{fig: peak fits} compares them with the inferred distribution along both $m_1$ and $q$: they follow it to within its posterior uncertainty, with the largest per-sample residuals at the edges of the $\featTen\,\Msun$ window, where the fit overestimates the distribution at mass ratios $0.8$--$1$. Table~\ref{tab: fits} compares the two fits for both spin models, and Table~\ref{tab: peaks gauss} reports the analog of Table~I of the main text for the \gaussianspins spins model, which naturally does not affect the mass inference much.
+where $\mathcal{TN}$ is a Gaussian mass ratio model, truncated on $[3\,\Msun/m_1, 1]$ and normalized for each $m_1$. The mean mass ratio of a feature, $\langle q \rangle$, is then the mean of $\mathcal{TN}(q \mid \mu_q, \sigma_q)$. We exclude samples whose fit puts $\mu$ or $\sigma$ on a boundary -- these have no peak in the window and are excluded. Fortunately, this happens only rarely: in the \flexiblespins model, the fits find a peak in $\jointTenPeakFracFlex\%$, $\jointThirtyFivePeakFracFlex\%$, $\jointTwentyPeakFracFlex\%$ and $\jointSixtyPeakFracFlex\%$ of samples for the $\featTen$, $\featThirtyFive$, $\featTwenty$ and $\featSixty\,\Msun$ features. Figure~\ref{fig: peak fits} compares them with the inferred distribution along both $m_1$ and $q$: they follow it to within its posterior uncertainty, with the largest per-sample residuals at the edges of the $\featTen\,\Msun$ window, where the fit overestimates the distribution at mass ratios $0.8$--$1$. Table~\ref{tab: peaks gauss} reports the analog of Table~I of the main text for the \gaussianspins spins model, which naturally does not affect the mass inference much.
 
 \begin{figure*}
     \centering
@@ -80,22 +78,6 @@ where $\mathcal{TN}$ is a Gaussian mass ratio model, truncated on $[3\,\Msun/m_1
     \caption{Joint $(m_1, q)$ fits (Table~I of the main text) against the inferred distribution, for the \flexiblespins model. On the left panels, we show the inferred (blue) primary mass distribution at mass ratios $0.8$--$1$ (top row) or $0.3$--$0.65$ (bottom row), compared to the fit integrated over the same mass ratios (red). In the right panels, we compare the inferred mass ratio distribution (blue) over the feature's fit window in $m_1$, compared to the fit (red). The gray shading shows the fitting window and mass-ratio range. The lower panels show the residual $\ln(p/p_{\rm fit})$ per posterior sample. Each fit is normalized like the inferred distribution of the same sample, so the residuals include any mismatch in amplitude. The \gaussianspins model gives a similar picture.}
     \label{fig: peak fits}
 \end{figure*}
-
-\begin{table}
-    \caption{Peak fits for both spin models (medians and 90\% intervals). Joint: the joint $(m_1, q)$ fits; 1D: fits to $p(m_1 \mid q \in Q)$ in each peak's mass ratio range.}
-    \label{tab: fits}
-    \begin{ruledtabular}
-    \begin{tabular}{lVcccVccc}
-        & & \multicolumn{3}{c}{\flexiblespins} & & \multicolumn{3}{c}{\gaussianspins} \\
-        Peak & & $\mu$ (joint) & $\langle q \rangle$ (joint) & $\mu$ (1D) & & $\mu$ (joint) & $\langle q \rangle$ (joint) & $\mu$ (1D) \\
-        \hline
-        $\featTen$ & & $\jointTenMuFlex$ & $\jointTenQMeanFlex$ & $\peakTenMuFlex$ & & $\jointTenMuGauss$ & $\jointTenQMeanGauss$ & $\peakTenMuGauss$ \\
-        $\featTwenty$ & & $\jointTwentyMuFlex$ & $\jointTwentyQMeanFlex$ & $\peakTwentyMuFlex$ & & $\jointTwentyMuGauss$ & $\jointTwentyQMeanGauss$ & $\peakTwentyMuGauss$ \\
-        $\featThirtyFive$ & & $\jointThirtyFiveMuFlex$ & $\jointThirtyFiveQMeanFlex$ & $\peakThirtyFiveMuFlex$ & & $\jointThirtyFiveMuGauss$ & $\jointThirtyFiveQMeanGauss$ & $\peakThirtyFiveMuGauss$ \\
-        $\featSixty$ & & $\jointSixtyMuFlex$ & $\jointSixtyQMeanFlex$ & $\peakSixtyMuFlex$ & & $\jointSixtyMuGauss$ & $\jointSixtyQMeanGauss$ & $\peakSixtyMuGauss$ \\
-    \end{tabular}
-    \end{ruledtabular}
-\end{table}
 
 \begin{table}
     \caption{As Table~I of the main text, for the \gaussianspins model (medians and 90\% intervals).}
