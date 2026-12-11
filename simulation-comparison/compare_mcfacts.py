@@ -272,7 +272,9 @@ def spin_mass_slices_figure(R, sim):
             if row == 0:
                 ax.text(0.04, 0.95, rf'$m_1 \in [{mr[0]:g}, {mr[1]:g}]\,M_\odot$', transform=ax.transAxes,
                         va='top', fontsize=6.5)
-            ax.text(0.96, 0.95, f'{len(v)}', transform=ax.transAxes, va='top', ha='right', fontsize=6.5)
+            ax.text(*((0.04, 0.80, 'left') if row == 0 else (0.96, 0.95, 'right'))[:2], rf'$N_{{\rm BBH}} = {len(v)}$',
+                    transform=ax.transAxes, va='top', ha='left' if row == 0 else 'right',
+                    fontsize=6.5, bbox=dict(boxstyle='round,pad=0.25', fc='white', ec='k', lw=0.5))
         axes[row, 0].set_ylabel(rf'$p({tex} \mid m_1)$')
     fig.legend(*legend_handles(), loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), frameon=False)
     return fig
