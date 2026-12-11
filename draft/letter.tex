@@ -103,7 +103,7 @@ These four features also explain previously inferred mass--spin~\cite{Mould:2022
 \section{Methods}
 
 We infer the population of \ac{BBH} mergers using the 259 GW events with \acp{FAR} $<1\peryear$ from GWTC-5 \cite{LIGOScientific:2026wfs}. The setup of our population analysis, including sensitivity and parameter estimates, follows Ref.~\cite{LIGOScientific:2026ctl}.
-\red{Full details are given in the \ac{EM}.}
+Full details are given in the \ac{EM}.
 
 
 % \mm{I prefer if we can keep everything short and self contained in End Matter (2 pages) if possible.}
@@ -189,7 +189,7 @@ $\sim\featSixty$ & $\jointSixtyMuFlex$ & $\jointSixtySigmaFlex$ & $\qWindowSixty
 \end{ruledtabular}
 \end{table}
 
-We show the inferred BBH mass distribution in Fig.~\ref{fig: mass peaks}. We find four distinct primary-mass peaks: two for mass ratios $q \in [0.8, 1]$ and two more for $q \in [0.3, 0.65]$. In Table~\ref{tab: peaks}, we report the locations and extents of these features by fitting each \red{in $(m_1, q)$} with a local Gaussian mode plus power-law continuum (full details in the \ac{SM}).
+We show the inferred BBH mass distribution in Fig.~\ref{fig: mass peaks}. We find four distinct primary-mass peaks: two for mass ratios $q \in [0.8, 1]$ and two more for $q \in [0.3, 0.65]$. In Table~\ref{tab: peaks}, we report the locations and extents of these features by fitting each in with a local Gaussian mode plus continuum (full details in the \ac{SM}).
 %
 % We approximate each feature as a local Gaussian plus power law to extract the location and width of the feature, and report the feature location and widths in Table~\ref{tab: peaks}, see details about the fits in SM.
 %
@@ -201,16 +201,16 @@ We show the inferred BBH mass distribution in Fig.~\ref{fig: mass peaks}. We fin
 % To extract parameters for each feature, we fit a Gaussian plus a power-law continuum to the primary mass distribution in a fixed window, restricted to the mass-ratio range in which the feature appears (windows in the SM). We report the mean and width of the Gaussian, $\mu$ and $\sigma$, as the location and width of the feature (Table~\ref{tab: peaks}). \jh{say what we do with fits that land on boundaries} % We repeat the fit for each posterior draw, so the quoted intervals reflect the uncertainty in the inferred distribution; in more than $98\%$ of draws, the fit places the Gaussian inside the window rather than at its edge. This is not intended as an optimal estimator of the shape of each feature, but as a simple summary of the data-driven inference. 
 % To check that each feature is localized in mass ratio as well as in primary mass, we also fit a two-component model in $(m_1, q)$ within the same windows, with no mass-ratio range imposed. Both fits are described in the SM.
 %
-The global peak of the \ac{BH} mass spectrum is at $m_1 = \red{\jointTenMuFlex}\,\Msun$ and has a narrow width $\sigma = \red{\jointTenSigmaFlex}\,\Msun$.
+The global peak of the \ac{BH} mass spectrum is at $m_1 = \jointTenMuFlex\,\Msun$ and has a narrow width $\sigma = \jointTenSigmaFlex\,\Msun$.
 % (cf. Refs.~\cite{LIGOScientific:2020kqk, Talbot:2018cva, Tiwari:2020otp, Edelman:2021zkw, KAGRA:2021duu, Callister:2023tgi, LIGOScientific:2025pvj, LIGOScientific:2026ctl}).
 \ac{BBH} mergers here prefer equal-mass pairing, with mass-ratio mode
 % (the mass ratio with highest conditional density ${\rm argmax}_q\,p(q|m_1)$)
 $q_{\rm mode} = \qModeWindowTenFlex$ and mean $\langle q \rangle = \qWindowTenFlex$.
 % \mm{Could also use something like $\bar{q}$ and $\hat{q}$ for mean and mode, not really important though.}
 % , consistent with~\cite{Farah:2023swu, LIGOScientific:2026ctl, Flanagan:2026ayy}, and in mild tension with some claims of a mass ratio distribution peaking away from unity at $\featTen\,\Msun$~\cite{Godfrey:2023oxb, Sadiq:2023zee, Sridhar:2025kvi, LIGOScientific:2025pvj}.
-A second, broader peak is located at $m_1=\red{\jointThirtyFiveMuFlex}$ with width $\sigma=\red{\jointThirtyFiveSigmaFlex}$.
+A second, broader peak is located at $m_1=\jointThirtyFiveMuFlex$ with width $\sigma=\jointThirtyFiveSigmaFlex$.
 This is consistent with earlier population analyses~\cite{Talbot:2018cva, LIGOScientific:2018jsj, LIGOScientific:2020kqk, KAGRA:2021duu, Farah:2023vsc} finding a peak with near-equal masses~\cite{Roy:2025ktr, Sridhar:2025kvi}, but others suggested consistency with either a peak or a steepening of the distribution \cite{Farah:2023swu, Banagiri:2025dmy, LIGOScientific:2025pvj, LIGOScientific:2026ctl}.
-For $q \in [0.8, 1]$, however, we observe stronger evidence for a peak: the merger rate rises into the $30$--$35\,\Msun$ window as well as falling after it with posterior-to-prior odds $\mathcal{O}_{\rm peak} = \peakOddsGapHiBFFlex$, against $\peakOddsGapAllBFFlex$ integrated over all mass ratios \red{(see \ac{SM})}.
+For $q \in [0.8, 1]$, however, we observe stronger evidence for a peak: the merger rate rises into the $30$--$35\,\Msun$ window as well as falling after it with posterior-to-prior odds $\mathcal{O}_{\rm peak} = \peakOddsGapHiBFFlex$, against $\peakOddsGapAllBFFlex$ integrated over all mass ratios (see \ac{SM}).
 
 % The difference comes from the low-mass side of the feature: the $\featTwenty\,\Msun$ feature populates the region between $\featTen$ and $\featThirtyFive\,\Msun$ at unequal mass ratios, filling in the rise toward $\featThirtyFive\,\Msun$ in the marginal distribution. Above the $\featThirtyFive\,\Msun$ peak, near-equal-mass mergers nearly vanish: the 99th percentile of $m_1$ is $\mOnePctNinetyNineHiFlex\,\Msun$ for $q \in [0.8, 1]$, while the mass distribution for unequal mass ratios extends much higher to  $\mOnePctNinetyNineLoFlex\,\Msun$ for $q \in [0.3, 0.65]$ (see SM).
 
@@ -251,17 +251,17 @@ for the \flexiblespins (top) and \gaussianspins (bottom) models within the four 
 \small
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{c@{\hspace{6pt}}cccccc}
-\multicolumn{2}{c}{\red{\shortstack{Feature\\{[\Msun]}}}} & \red{\shortstack{$\mu_{\chieff}$\\$>0$}} & $\mu_{\chieff}$ & $\sigma_{\chieff}$ & $\mu_{\chip}$ & $\sigma_{\chip}$ \\
+\multicolumn{2}{c}{\shortstack{Feature\\{[\Msun]}}} & \shortstack{$\mu_{\chieff}$\\$>0$} & $\mu_{\chieff}$ & $\sigma_{\chieff}$ & $\mu_{\chip}$ & $\sigma_{\chip}$ \\
 \hline
-\multirow{4}{*}{\rotatebox{90}{\flexiblespins}} & $\red{\featTen}$ & $\peakSpinTenPEffPosFlex\%$ & $\peakSpinTenEffMeanCoreFlex$ & $\peakSpinTenEffSdCoreFlex$ & $\peakSpinTenPMeanFlex$ & $\peakSpinTenPSdFlex$ \\
-& $\red{\featThirtyFive}$ & $\peakSpinThirtyFivePEffPosFlex\%$ & $\peakSpinThirtyFiveEffMeanCoreFlex$ & $\peakSpinThirtyFiveEffSdCoreFlex$ & $\peakSpinThirtyFivePMeanFlex$ & $\peakSpinThirtyFivePSdFlex$ \\
-& $\red{\featTwenty}$ & $\peakSpinTwentyPEffPosFlex\%$ & $\peakSpinTwentyEffMeanCoreFlex$ & $\peakSpinTwentyEffSdCoreFlex$ & $\peakSpinTwentyPMeanFlex$ & $\peakSpinTwentyPSdFlex$ \\
-& $\red{\featSixty}$ & $\peakSpinSixtyPEffPosFlex\%$ & $\peakSpinSixtyEffMeanCoreFlex$ & $\peakSpinSixtyEffSdCoreFlex$ & $\peakSpinSixtyPMeanFlex$ & $\peakSpinSixtyPSdFlex$ \\
+\multirow{4}{*}{\rotatebox{90}{\flexiblespins}} & $\featTen$ & $\peakSpinTenPEffPosFlex\%$ & $\peakSpinTenEffMeanCoreFlex$ & $\peakSpinTenEffSdCoreFlex$ & $\peakSpinTenPMeanFlex$ & $\peakSpinTenPSdFlex$ \\
+& $\featThirtyFive$ & $\peakSpinThirtyFivePEffPosFlex\%$ & $\peakSpinThirtyFiveEffMeanCoreFlex$ & $\peakSpinThirtyFiveEffSdCoreFlex$ & $\peakSpinThirtyFivePMeanFlex$ & $\peakSpinThirtyFivePSdFlex$ \\
+& $\featTwenty$ & $\peakSpinTwentyPEffPosFlex\%$ & $\peakSpinTwentyEffMeanCoreFlex$ & $\peakSpinTwentyEffSdCoreFlex$ & $\peakSpinTwentyPMeanFlex$ & $\peakSpinTwentyPSdFlex$ \\
+& $\featSixty$ & $\peakSpinSixtyPEffPosFlex\%$ & $\peakSpinSixtyEffMeanCoreFlex$ & $\peakSpinSixtyEffSdCoreFlex$ & $\peakSpinSixtyPMeanFlex$ & $\peakSpinSixtyPSdFlex$ \\
 \hline
-\multirow{4}{*}{\rotatebox{90}{\gaussianspins}} & $\red{\featTen}$ & $\peakSpinTenPEffPosGauss\%$ & $\peakSpinTenEffMeanCoreGauss$ & $\peakSpinTenEffSdCoreGauss$ & $\peakSpinTenPMeanGauss$ & $\peakSpinTenPSdGauss$ \\
-& $\red{\featThirtyFive}$ & $\peakSpinThirtyFivePEffPosGauss\%$ & $\peakSpinThirtyFiveEffMeanCoreGauss$ & $\peakSpinThirtyFiveEffSdCoreGauss$ & $\peakSpinThirtyFivePMeanGauss$ & $\peakSpinThirtyFivePSdGauss$ \\
-& $\red{\featTwenty}$ & $\peakSpinTwentyPEffPosGauss\%$ & $\peakSpinTwentyEffMeanCoreGauss$ & $\peakSpinTwentyEffSdCoreGauss$ & $\peakSpinTwentyPMeanGauss$ & $\peakSpinTwentyPSdGauss$ \\
-& $\red{\featSixty}$ & $\peakSpinSixtyPEffPosGauss\%$ & $\peakSpinSixtyEffMeanCoreGauss$ & $\peakSpinSixtyEffSdCoreGauss$ & $\peakSpinSixtyPMeanGauss$ & $\peakSpinSixtyPSdGauss$ \\
+\multirow{4}{*}{\rotatebox{90}{\gaussianspins}} & $\featTen$ & $\peakSpinTenPEffPosGauss\%$ & $\peakSpinTenEffMeanCoreGauss$ & $\peakSpinTenEffSdCoreGauss$ & $\peakSpinTenPMeanGauss$ & $\peakSpinTenPSdGauss$ \\
+& $\featThirtyFive$ & $\peakSpinThirtyFivePEffPosGauss\%$ & $\peakSpinThirtyFiveEffMeanCoreGauss$ & $\peakSpinThirtyFiveEffSdCoreGauss$ & $\peakSpinThirtyFivePMeanGauss$ & $\peakSpinThirtyFivePSdGauss$ \\
+& $\featTwenty$ & $\peakSpinTwentyPEffPosGauss\%$ & $\peakSpinTwentyEffMeanCoreGauss$ & $\peakSpinTwentyEffSdCoreGauss$ & $\peakSpinTwentyPMeanGauss$ & $\peakSpinTwentyPSdGauss$ \\
+& $\featSixty$ & $\peakSpinSixtyPEffPosGauss\%$ & $\peakSpinSixtyEffMeanCoreGauss$ & $\peakSpinSixtyEffSdCoreGauss$ & $\peakSpinSixtyPMeanGauss$ & $\peakSpinSixtyPSdGauss$ \\
 \hline
 \multicolumn{2}{c}{2G$+$1G} & -- & $0$ & $0.27$ & $0.54$ & $0.15$ \\
 \end{tabular}
@@ -300,7 +300,7 @@ In contrast, the unequal-mass features have broad effective-spin distributions c
 % \mm{These values do seem much more constrained then the prior, it just so happens the medians are close to each other.}
 % \jh{for later: the \featTwenty $\Msun$ $\mu_{\chip}$ is below the \twoGoneG expectation but (a) $\chip$ is finicky and I suspect smoothed by the prior mostly, though (b) maybe this goes along with the mass mapping $\featTen \to \featTwenty$ not quite working.}
 
-Together, the narrow spins of the near-equal-mass features and the broad spins of the unequal-mass features explain the broadening of the $\chieff$ distribution toward unequal masses~\cite{Callister:2021fpo, Adamcewicz:2023mov, LIGOScientific:2026ctl} and correlations or transitions in its structure over primary mass~\cite{Antonini:2025ilj, Tong:2025xir, Plunkett:2026pxt, Flanagan:2026ayy}; see also the \red{\ac{SM}}.
+Together, the narrow spins of the near-equal-mass features and the broad spins of the unequal-mass features explain the broadening of the $\chieff$ distribution toward unequal masses~\cite{Callister:2021fpo, Adamcewicz:2023mov, LIGOScientific:2026ctl} and correlations or transitions in its structure over primary mass~\cite{Antonini:2025ilj, Tong:2025xir, Plunkett:2026pxt, Flanagan:2026ayy}; see also the \ac{SM}.
 
 \mm{Need to comment on $\chieff\sim0.4$ feature \cite{Flanagan:2026ayy, Alvarez-Lopez:2026ymo, Rinaldi:2026nyb, Mould:2026hfh}. Here, it's localized to unequal masses and $\chip\sim0.2$--0.6.}
 
@@ -336,7 +336,7 @@ Specifically, we compare the \textit{average} primary mass $\langle m_1\rangle_{
 % \mm{Rewrote and commented out the rest of the paragraphs above, removed repetition, remove the rest of that sentence after.}
 
 To check, we use our Gaussian fits to the four features (Table~\ref{tab: peaks}) and predict the merger-remnant properties using the fitting formula of Ref.~\cite{Jimenez-Forteza:2016oae}. We show the results in Fig.~\ref{fig: bookkeeping}.
-We find that the secondary masses for binaries with $m_1\sim\featTwenty\,\Msun$ and  $m_1\sim\featSixty\,\Msun$ are consistent with \acp{BH} from the $\sim\featTen\,\Msun$ and $\sim\featThirtyFive\,\Msun$ peaks, respectively. The average primary mass in the $\sim\featSixty\,\Msun$ peak ($\red{\jointSixtyMuFlex}\,\Msun$) is consistent with predicted remnant masses from \acp{BBH} in the $\sim\featThirtyFive\,\Msun$ feature ($\pairThirtyFiveSixtyMRemMeanFlex\,\Msun$), the former being greater than the latter with $\pairThirtyFiveSixtyHiAboveRemnantFlex\%$ probability. On the other hand, the average primary mass in the $\sim\featTwenty\,\Msun$ peak ($\red{\jointTwentyMuFlex}\,\Msun$) is larger than that predicted for remnants of mergers from the $\sim\featTen\,\Msun$ feature ($\pairTenTwentyMRemMeanFlex\,\Msun$) with probability $\pairTenTwentyHiAboveRemnantFlex\%$, calling into question the causal link between the equal-mass $\sim\featTen\,\Msun$ and unequal-mass $\sim\featTwenty\,\Msun$ feature via hierarchical mergers.
+We find that the secondary masses for binaries with $m_1\sim\featTwenty\,\Msun$ and  $m_1\sim\featSixty\,\Msun$ are consistent with \acp{BH} from the $\sim\featTen\,\Msun$ and $\sim\featThirtyFive\,\Msun$ peaks, respectively. The average primary mass in the $\sim\featSixty\,\Msun$ peak ($\jointSixtyMuFlex\,\Msun$) is consistent with predicted remnant masses from \acp{BBH} in the $\sim\featThirtyFive\,\Msun$ feature ($\pairThirtyFiveSixtyMRemMeanFlex\,\Msun$), the former being greater than the latter with $\pairThirtyFiveSixtyHiAboveRemnantFlex\%$ probability. On the other hand, the average primary mass in the $\sim\featTwenty\,\Msun$ peak ($\jointTwentyMuFlex\,\Msun$) is larger than that predicted for remnants of mergers from the $\sim\featTen\,\Msun$ feature ($\pairTenTwentyMRemMeanFlex\,\Msun$) with probability $\pairTenTwentyHiAboveRemnantFlex\%$, calling into question the causal link between the equal-mass $\sim\featTen\,\Msun$ and unequal-mass $\sim\featTwenty\,\Msun$ feature via hierarchical mergers.
 % \mm{Make sure to comment on this and suggest explanations later.}
 
 % \cite{Rodriguez:2019huv, Doctor:2019ruh, Kimball:2020opk, Gerosa:2021mno}. 
@@ -432,7 +432,7 @@ Data will be made available upon publication.
 \vspace{0.2cm}
 \twocolumngrid
 
-\red{Here we describe the data, the likelihood and the population models. Further results, including the comparison with previously reported features and correlations, are in the \ac{SM}.}
+Here we describe the data, the likelihood and the population models. Further results, including the comparison with previously reported features and correlations, are in the \ac{SM}.
 
 \section{Data and likelihood}
 \label{em: data}
@@ -447,23 +447,23 @@ With the merger rate $\mathcal{R}$ marginalized over a scale-invariant prior, th
     \hat{\mathcal{L}}_i &= \frac{1}{N_{{\rm PE}, i}} \sum_{j=1}^{N_{{\rm PE}, i}} \frac{p(\theta_{ij} \mid \Lambda)}{\pi(\theta_{ij})}, \\
     \hat{\xi} &= \frac{1}{N_{\rm inj}} \sum_{k\,\in\,\rm found} \frac{p(\theta_k \mid \Lambda)}{p_{\rm draw}(\theta_k)},
 \end{align}
-where $\theta_{ij}$ are the $N_{{\rm PE}, i}$ samples of event $i$ with \ac{PE} prior $\pi$, and $\theta_k$ the found injections out of $N_{\rm inj}$ generated, with draw density $p_{\rm draw}$. The Monte Carlo estimates have variance $\sigma^2_{\ln \mathcal{L}} = \sum_i N_{{\rm eff}, i}^{-1} + N_{\rm obs}^2 N_{\rm eff, sel}^{-1}$, with $N_{{\rm eff}, i}$ and $N_{\rm eff, sel}$ the effective sample sizes of the event and injection weights~\cite{Farr:2019rap, Essick:2022ojx, Talbot:2023pex}. We require $N_{{\rm eff}, i} \geq 100$ for every event and impose no threshold on $\sigma^2_{\ln\mathcal{L}}$ \red{(see \ac{SM})}, and we correct $\ln \mathcal{L}$ for the leading-order bias of $1/\hat{\xi}^{N_{\rm obs}}$ following \citet{Heinzel:2025ogf}.
+where $\theta_{ij}$ are the $N_{{\rm PE}, i}$ samples of event $i$ with \ac{PE} prior $\pi$, and $\theta_k$ the found injections out of $N_{\rm inj}$ generated, with draw density $p_{\rm draw}$. The Monte Carlo estimates have variance $\sigma^2_{\ln \mathcal{L}} = \sum_i N_{{\rm eff}, i}^{-1} + N_{\rm obs}^2 N_{\rm eff, sel}^{-1}$, with $N_{{\rm eff}, i}$ and $N_{\rm eff, sel}$ the effective sample sizes of the event and injection weights~\cite{Farr:2019rap, Essick:2022ojx, Talbot:2023pex}. We require $N_{{\rm eff}, i} \geq 100$ for every event and impose no threshold on $\sigma^2_{\ln\mathcal{L}}$ (see \ac{SM}), and we correct $\ln \mathcal{L}$ for the leading-order bias of $1/\hat{\xi}^{N_{\rm obs}}$ following \citet{Heinzel:2025ogf}.
 
 \section{Population models}
 \label{em: models}
 
-All fields below are Mat\'ern Gaussian random fields on a regular grid, generalizing the conditional autoregressive prior of \PixelPop~\cite{Heinzel:2024jlc}. The Mat\'ern Gaussian random field (as a stationary process) has a diagonal covariance in the eigenbasis of the grid Laplacian (which are just cosine modes, using \red{zero-derivative Neumann} boundary conditions), and the spectrum is determined by a few free parameters: a marginal field amplitude $s$, a smoothness $\nu$ and a correlation range $\ell_d$ along each axis $d$. Unless stated otherwise, the priors are $\ln\nu \sim \mathcal{N}(0, 0.5)$, $\ln s \sim \mathcal{N}(0, 2)$ and $\ln \ell_d \sim \mathcal{U}(0, \ln N_d)$, with $N_d$ the number of bins along axis $d$. The construction is described in more detail in Ref.~\cite{Heinzel:matern_dcc}.
+All fields below are Mat\'ern Gaussian random fields on a regular grid, generalizing the conditional autoregressive prior of \PixelPop~\cite{Heinzel:2024jlc}. The Mat\'ern Gaussian random field (as a stationary process) has a diagonal covariance in the eigenbasis of the grid Laplacian (which are just cosine modes, using zero-derivative Neumann boundary conditions), and the spectrum is determined by a few free parameters: a marginal field amplitude $s$, a smoothness $\nu$ and a correlation range $\ell_d$ along each axis $d$. Unless stated otherwise, the priors are $\ln\nu \sim \mathcal{N}(0, 0.5)$, $\ln s \sim \mathcal{N}(0, 2)$ and $\ln \ell_d \sim \mathcal{U}(0, \ln N_d)$, with $N_d$ the number of bins along axis $d$. The construction is described in more detail in Ref.~\cite{Heinzel:matern_dcc}.
 
 The mass distribution is $p(\ln m_1, q) \propto e^{L(\ln m_1, q)}\, \Theta(q m_1 - 3\,\Msun)$, with $L$ a two-dimensional Mat\'ern field on $100 \times 100$ bins uniform in $\ln m_1 \in [\ln 3, \ln 200]$ and $q \in [0, 1]$, keeping all $10^4$ modes. The redshift distribution is $p(z) \propto \frac{dV_c}{dz} \frac{1}{1+z} (1 + z)^{\lambda}$ on $z < 1.9$, independent of mass and spin, with $\lambda \sim \mathcal{U}(-10, 10)$.
 
-The spin distributions are defined conditionally as $p(\chieff, \chip \mid m_1, q)$. We explored two spin distribution models, the \flexiblespins and the \gaussianspins model. Both give qualitatively similar results; the \flexiblespins model is intended to measure the shape of the bivariate spin distribution and how it varies with mass, while the \gaussianspins model is intended for an unbiased estimation of the spin distribution \textit{moments} (\red{means} and standard deviations, as well as correlation between $\chieff$ and $\chip$) as a function of mass. Each spin distribution is normalized over the physically allowed $(\chieff, \chip)$ domain (\red{Eq.~(12)} of \citet{Iwaya:2024zzq}), where the normalization must be done separately for every $(m_1, q)$ bin. If $F$ denotes the four-dimensional Mat\'ern \PixelPop field, 
+The spin distributions are defined conditionally as $p(\chieff, \chip \mid m_1, q)$. We explored two spin distribution models, the \flexiblespins and the \gaussianspins model. Both give qualitatively similar results; the \flexiblespins model is intended to measure the shape of the bivariate spin distribution and how it varies with mass, while the \gaussianspins model is intended for an unbiased estimation of the spin distribution \textit{moments} (means and standard deviations, as well as correlation between $\chieff$ and $\chip$) as a function of mass. Each spin distribution is normalized over the physically allowed $(\chieff, \chip)$ domain (Eq.~(12) of \citet{Iwaya:2024zzq}), where the normalization must be done separately for every $(m_1, q)$ bin. If $F$ denotes the four-dimensional Mat\'ern \PixelPop field, 
 \begin{equation}
 \begin{split}
-    \ln p(\chieff, \chip \mid m_1, q) = F &- \LSE_{(\chieff, \chip)}\big[F \\
-    &+ \red{\ln f_b(\chieff, \chip; q)} + \ln(d\chieff \,d\chip)\big],
+    \ln p(\chieff, \chip \mid m&_1, q) = F - \LSE_{(\chieff, \chip)}\big[F \\
+    &+ \ln f_b(\chieff, \chip; q) + \ln(d\chieff \,d\chip)\big],
 \end{split}
 \end{equation}
-where $\LSE$ is the log-sum-exp over the $(\chieff, \chip)$ axes and $\red{f_b(\chieff, \chip; q)}$ is the fraction of \red{each} $(\chieff, \chip)$ bin inside the physical domain at mass ratio $q$ (mostly 0 or 1, except for bins \red{that} lie on the boundary). The bin widths are $d\chieff = 0.02$ and $d\chip = 0.01$. We approximate the \gaussianspins normalization with this binned representation over $100\times100$ bins, while the \flexiblespins model normalization is exact, as the model is defined on the binned space.
+where $\LSE$ is the log-sum-exp over the $(\chieff, \chip)$ axes and $f_b(\chieff, \chip; q)$ is the fraction of each $(\chieff, \chip)$ bin inside the physical domain at mass ratio $q$ (mostly 0 or 1, except for bins that lie on the boundary). The bin widths are $d\chieff = 0.02$ and $d\chip = 0.01$. We approximate the \gaussianspins normalization with this binned representation over $100\times100$ bins, while the \flexiblespins model normalization is exact, as the model is defined on the binned space.
 
 \subsection{The \flexiblespins model}
 \label{em: flexible}
@@ -475,19 +475,19 @@ $F$ is a four-dimensional Mat\'ern field, factorized over the mass plane,
     &\times v^{(\chieff)}_{k_3}(\chieff)\,v^{(\chip)}_{k_4}(\chip),
 \end{split}
 \end{equation}
-where $v^{(m)}_{k_1}$ and $v^{(q)}_{k_2}$ are the cosine modes along the two mass axes, and $v^{(\chieff)}_{k_3}(\chieff)$ and $v^{(\chip)}_{k_4}(\chip)$ are the cosine modes along the $(\chieff, \chip)$ axes. We set $\vec{K}_{\rm max} = (10,10,100,100)$, keeping only the $10$ lowest modes for primary mass and mass ratio, reflecting the assumption that the spin distribution should not evolve too rapidly over the masses. This also \red{keeps} the total number of free parameters at $\sim 10^6$; large, but not \red{prohibitive} for the \ac{NUTS} \cite{Hoffman:2014nuts, Betancourt:2017ebh} of \textsc{NumPyro} \cite{Bingham:2019pyro, Phan:2019numpyro}. With the $10$ lowest modes, the spin distribution varies on scales of about $0.4$ in $\ln m_1$ and $0.1$ in $q$. We also exclude all constant $(k_3, k_4)= (0, 0)$ modes, which only affect the overall scale of the spin distribution as a function of mass. This is precisely \textit{fixed} by mass-dependent normalization, and so we exclude these modes from the sampling. Alternatively, they could be allowed to sample from their prior, but it would not affect the normalized distribution, and so they would simply return their prior. %The spin ranges are bounded below by $0.05$, so that the spin distribution cannot vary on scales finer than individual events resolve. 
+where $v^{(m)}_{k_1}$ and $v^{(q)}_{k_2}$ are the cosine modes along the two mass axes, and $v^{(\chieff)}_{k_3}(\chieff)$ and $v^{(\chip)}_{k_4}(\chip)$ are the cosine modes along the $(\chieff, \chip)$ axes. We set $\vec{K}_{\rm max} = (10,10,100,100)$, keeping only the $10$ lowest modes for primary mass and mass ratio, reflecting the assumption that the spin distribution should not evolve too rapidly over the masses. This also keeps the total number of free parameters at $\sim 10^6$; large, but not prohibitive for the \ac{NUTS} \cite{Hoffman:2014nuts, Betancourt:2017ebh} of \textsc{NumPyro} \cite{Bingham:2019pyro, Phan:2019numpyro}. With the $10$ lowest modes, the spin distribution varies on scales of about $0.4$ in $\ln m_1$ and $0.1$ in $q$. We also exclude all constant $(k_3, k_4)= (0, 0)$ modes, which only affect the overall scale of the spin distribution as a function of mass. This is precisely \textit{fixed} by mass-dependent normalization, and so we exclude these modes from the sampling. Alternatively, they could be allowed to sample from their prior, but it would not affect the normalized distribution, and so they would simply return their prior. %The spin ranges are bounded below by $0.05$, so that the spin distribution cannot vary on scales finer than individual events resolve. 
 
 \subsection{The \gaussianspins model}
 \label{em: gaussian}
 
-The \gaussianspins spin distribution is a bivariate Gaussian in $(\chieff, \chip)$, truncated to the physical domain and normalized in every $(m_1, q)$ bin as above, with location parameters $\mu_{\chieff}$, $\mu_{\chip}$, widths $\sigma_{\chieff}$, $\sigma_{\chip}$ and correlation $\rho$. Each of the five parameters $\theta_i \in \{\mu_{\chieff}, \mu_{\chip}, \ln\sigma_{\chieff}, \ln\sigma_{\chip}, \operatorname{tanh}^{-1}\rho\}$ is a two-dimensional Mat\'ern field over the full $100 \times 100$ $(\ln m_1, q)$ grid, $\theta_i = c_i + f_i(\ln m_1, q)$, with the constant mode $c_i$ sampled independently. Each field $f_i$ has its own amplitude $s_i$ and ranges, while the smoothness parameter is shared (it is poorly measured\red{ anyway}). The widths are rescaled $\sigma \to (\sigma^2 + 0.02^2)^{1/2}$, enforcing that the width cannot be smaller than a single spin bin. The priors for the constant modes are $c_{\mu_{\chieff}} \sim \mathcal{U}(-0.5, 0.5)$, $c_{\mu_{\chip}} \sim \mathcal{U}(0, 1)$, $c_{\ln\sigma} \sim \mathcal{U}(\ln 0.03, 0)$ for both widths and $c_{\operatorname{tanh}^{-1}\rho} \sim \mathcal{U}(-2, 2)$, with $\ln s_i \sim \mathcal{N}(\ln 0.1, 1)$ for the two means and $\ln s_i \sim \mathcal{N}(\ln 0.5, 1)$ for the two log-widths and $\operatorname{tanh}^{-1}\rho$: changes of $\sim 0.1$ in the means and of a factor $\sim e^{0.5}$ in the widths across the mass plane.
+The \gaussianspins spin distribution is a bivariate Gaussian in $(\chieff, \chip)$, truncated to the physical domain and normalized in every $(m_1, q)$ bin as above, with location parameters $\mu_{\chieff}$, $\mu_{\chip}$, widths $\sigma_{\chieff}$, $\sigma_{\chip}$ and correlation $\rho$. Each of the five parameters $\theta_i \in \{\mu_{\chieff}, \mu_{\chip}, \ln\sigma_{\chieff}, \ln\sigma_{\chip}, \operatorname{tanh}^{-1}\rho\}$ is a two-dimensional Mat\'ern field over the full $100 \times 100$ $(\ln m_1, q)$ grid, $\theta_i = c_i + f_i(\ln m_1, q)$, with the constant mode $c_i$ sampled independently. Each field $f_i$ has its own amplitude $s_i$ and ranges, while the smoothness parameter is shared (it is poorly measured anyway). The widths are rescaled $\sigma \to (\sigma^2 + 0.02^2)^{1/2}$, enforcing that the width cannot be smaller than a single spin bin. The priors for the constant modes are $c_{\mu_{\chieff}} \sim \mathcal{U}(-0.5, 0.5)$, $c_{\mu_{\chip}} \sim \mathcal{U}(0, 1)$, $c_{\ln\sigma} \sim \mathcal{U}(\ln 0.03, 0)$ for both widths and $c_{\operatorname{tanh}^{-1}\rho} \sim \mathcal{U}(-2, 2)$, with $\ln s_i \sim \mathcal{N}(\ln 0.1, 1)$ for the two means and $\ln s_i \sim \mathcal{N}(\ln 0.5, 1)$ for the two log-widths and $\operatorname{tanh}^{-1}\rho$: changes of $\sim 0.1$ in the means and of a factor $\sim e^{0.5}$ in the widths across the mass plane.
 
 \subsection{Spin moments}
 \label{em: moments}
 
 We summarize the spin distribution by the mean and standard deviation of $\chieff$ and $\chip$ in each $(m_1, q)$ bin. Individual events rarely measure $|\chieff| > 0.8$, so the tails of $p(\chieff \mid m_1, q)$ there are set by the prior. Indeed the prior \textit{inflates} the uncertainty at the boundaries (an effect discussed in Ref.~\cite{lindgren_explicit_2011}), and so we report the moments of $\chieff$ restricted to $|\chieff| < 0.8$. 
 
-To ask whether a moment is informed by the data, we also often compare it with an \textit{empirical-Bayes} prior: for each posterior sample we keep the kernel meta-parameters and the mass field and redraw the spin field's white-noise coefficients (and, for the \gaussianspins model, the constants $c_i$) from their priors. These empirical-Bayes prior samples inform whether the kernel smoothness assumptions drive a particular measurement, or \red{whether the data inform} it. 
+To ask whether a moment is informed by the data, we also often compare it with an \textit{empirical-Bayes} prior: for each posterior sample we keep the kernel meta-parameters and the mass field and redraw the spin field's white-noise coefficients (and, for the \gaussianspins model, the constants $c_i$) from their priors. These empirical-Bayes prior samples inform whether the kernel smoothness assumptions drive a particular measurement, versus how much the data measure away from the prior. 
 
 \ifdefined\combinedpdf\expandafter\endinput\fi
 \end{document}
