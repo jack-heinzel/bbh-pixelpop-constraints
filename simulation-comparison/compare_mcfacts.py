@@ -70,7 +70,8 @@ def load_inferred(run):
     r = A.load_light(run)
     files = sorted(glob.glob(os.path.join(REPO, 'results', run, 'chain_*_samples.h5')))
     r.MOM = np.concatenate([h5py.File(A.post_path(run, f), 'r')['MOM'][:r.n_draws] for f in files])
-    r.P_win = np.concatenate([h5py.File(A.post_path(run, f), 'r')['P_win'][:r.n_draws] for f in files])
+    for k in ('P_win', 'PE_M', 'PP_M'):           # PE_M, PP_M: per-bin p(chi | m1), averaged over the windowed p(q | m1)
+        setattr(r, k, np.concatenate([h5py.File(A.post_path(run, f), 'r')[k][:r.n_draws] for f in files]))
     print(f'{run}: {len(r.p_mass)} draws')
     return r
 
@@ -232,6 +233,84 @@ def spins_figure(R, sim):
     return fig
 
 
+M1_BINS = ((8., 12.), (15., 25.), (28., 40.), (45., 75.))     # the feature windows' m1 ranges, all q
+SPINS = (('chi_eff', 'PE_M', 'e_c', 'de', (-1., 1.), r'\chi_\mathrm{eff}'),
+         ('chi_p', 'PP_M', 'p_c', 'dp', (0., 1.), r'\chi_p'))
+
+
+def p_spin_given_m1_range(r, key, m_range, d):
+    """p(chi | m1 in m_range) per draw (density): p(chi | m1) weighted by the windowed p(ln m1) over the range."""
+    s = (A.m_c >= m_range[0]) & (A.m_c <= m_range[1])
+    w = r.p_lnm[:, s].astype(float)
+    P = (w[..., None] * getattr(r, key)[:, s]).sum(1) / w.sum(1, keepdims=True)
+    return P / d
+
+
+def spin_mass_slices_figure(R, sim):
+    """Rows chi_eff, chi_p; columns the m1 ranges of the four features (all q): inferred p(chi | m1 in range), median
+    and 90%, against the McFacts histograms of the mergers in the same m1 range."""
+    fig, axes = plt.subplots(2, len(M1_BINS), figsize=(plot_style_width(2), 3.6),
+                             gridspec_kw=dict(wspace=0.08, hspace=0.38), sharey='row')
+    for row, (col, key, xc, dx, rng, tex) in enumerate(SPINS):
+        x, d = getattr(A, xc), getattr(A, dx)
+        for j, mr in enumerate(M1_BINS):
+            ax = axes[row, j]
+            for label, r in R.items():
+                c = plot_style.MODEL_COLOURS[label]
+                lo, md, hi = np.percentile(p_spin_given_m1_range(r, key, mr, d), [5, 50, 95], axis=0)
+                ax.fill_between(x, lo, hi, color=c, alpha=0.25, lw=0); ax.plot(x, md, color=c, lw=0.9)
+            v = sim[col][(sim.m1 >= mr[0]) & (sim.m1 <= mr[1])].to_numpy()
+            e = np.linspace(*rng, 21 if col == 'chi_eff' else 16)
+            n, _ = np.histogram(v, e)
+            w = max(len(v), 1) * np.diff(e)
+            ok = n > 0
+            ax.errorbar(0.5 * (e[1:] + e[:-1])[ok], (n / w)[ok], yerr=(1.645 * np.sqrt(n) / w)[ok], fmt='o', ms=2,
+                        color=SIM_COLOUR, lw=0.6)
+            ax.set_yscale('log'); ax.set_ylim(1e-2, 30); ax.set_xlim(*rng)
+            ax.set_xticks((-0.5, 0., 0.5) if col == 'chi_eff' else (0.25, 0.5, 0.75))
+            ax.set_xlabel(f'${tex}$')
+            if row == 0:
+                ax.text(0.04, 0.95, rf'$m_1 \in [{mr[0]:g}, {mr[1]:g}]\,M_\odot$', transform=ax.transAxes,
+                        va='top', fontsize=6.5)
+            ax.text(0.96, 0.95, f'{len(v)}', transform=ax.transAxes, va='top', ha='right', fontsize=6.5)
+        axes[row, 0].set_ylabel(rf'$p({tex} \mid m_1)$')
+    fig.legend(*legend_handles(), loc='upper center', ncol=3, bbox_to_anchor=(0.5, 1.0), frameon=False)
+    return fig
+
+
+def spin_mass_map_figure(R, sim):
+    """Median p(chi | m1) (each m1 column a density in chi; averaged over the windowed p(q | m1)) for both models,
+    with the McFacts mergers on top by generation."""
+    fig, axes = plt.subplots(2, 2, figsize=(plot_style_width(2), 4.0), sharex=True,
+                             gridspec_kw=dict(wspace=0.06, hspace=0.08))
+    for row, (col, key, xc, dx, rng, tex) in enumerate(SPINS):
+        edges = getattr(A, xc[0] + '_edges')
+        for j, (label, r) in enumerate(R.items()):
+            ax = axes[row, j]
+            med = np.median(getattr(r, key), 0) / getattr(A, dx)
+            pcm = ax.pcolormesh(np.exp(A.lnm_edges), edges, med.T, norm=LogNorm(1e-2, 30), cmap='Blues',
+                                rasterized=True)
+            for g, mk, c in ((1, '.', 'k'), (2, 'o', 'C1'), (3, 's', 'C3')):
+                s_ = sim[sim.gen1 == g]
+                ax.scatter(s_.m1, s_[col], s=1.5 if g == 1 else 8, marker=mk, c=c, lw=0, alpha=0.5 if g == 1 else 0.9,
+                           label=f'McFacts, {g}G primary ({len(s_)})')
+            ax.set_xscale('log'); ax.set_xlim(A.MIN_M, A.MAX_M); ax.set_ylim(*rng)
+            ax.tick_params(direction='out', which='both')
+            if j:
+                ax.set_yticklabels([])
+            else:
+                ax.set_ylabel(f'${tex}$')
+            if row == 0:
+                ax.text(0.03, 0.04, plot_style.model_name(label), transform=ax.transAxes)
+            else:
+                ax.set_xlabel(r'$m_1\,[M_\odot]$')
+    cb = fig.colorbar(pcm, ax=axes, pad=0.01, fraction=0.03)
+    cb.set_label(r'median $p(\chi \mid m_1)$')
+    fig.legend(*axes[0, 1].get_legend_handles_labels(), loc='upper center', ncol=3, bbox_to_anchor=(0.45, 0.97),
+               frameon=False, markerscale=2)
+    return fig
+
+
 def legend_handles():
     h = [(Patch(color=plot_style.MODEL_COLOURS[k], alpha=0.25, lw=0), Line2D([], [], color=plot_style.MODEL_COLOURS[k]))
          for k in RUNS]
@@ -255,7 +334,8 @@ def main():
     print('wrote', path)
     from paper_figs import SMALL_RC
     plot_style.apply(); plt.rcParams.update(SMALL_RC)       # here: loading the runs imports pixelpop, which resets usetex
-    for name, f in (('mcfacts_mass', mass_figure), ('mcfacts_m1q', m1q_figure), ('mcfacts_spins', spins_figure)):
+    for name, f in (('mcfacts_mass', mass_figure), ('mcfacts_m1q', m1q_figure), ('mcfacts_spins', spins_figure),
+                    ('mcfacts_spin_m1_slices', spin_mass_slices_figure), ('mcfacts_spin_m1_map', spin_mass_map_figure)):
         fig = f(R, sim)
         out = os.path.join(HERE, 'agn', 'plots', f'{name}.pdf')
         fig.savefig(out, bbox_inches='tight'); plt.close(fig)
