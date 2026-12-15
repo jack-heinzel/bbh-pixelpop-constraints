@@ -583,11 +583,14 @@ SPIN_CMAP_MODELS = 'Blues'     # Fig. 2 (both models): the Flexible median in it
                                # contour reads against it (MM, 2026-12-09: red and black had poor contrast on inferno)
 
 
-def spin_heatmap(ax, med_f, med_g, norm, slices=False, contour=None, cmap='inferno'):
+def spin_heatmap(ax, med_f, med_g, norm, slices=False, contour=None, cmap='inferno', flex_contour=None):
     """The flexible model's median p(chi_eff, chi_p) (heatmap) and the Gaussian model's 50% / 90% regions; with
-    ``slices``, dashed lines at the slice values (analysis.REGION_CHI_P_SLICES, REGION_CHI_EFF_SLICES)."""
+    ``slices``, dashed lines at the slice values (analysis.REGION_CHI_P_SLICES, REGION_CHI_EFF_SLICES); with
+    ``flex_contour`` a colour, also the flexible median's own 90% region in it (MM, 2026-12-15: blue line contours)."""
     pcm = ax.pcolormesh(A.e_edges, A.p_edges, np.where(med_f > 0, med_f, np.nan).T, norm=norm, cmap=cmap,
                         shading='flat', rasterized=True)
+    if flex_contour is not None:
+        ax.contour(A.e_c, A.p_c, med_f.T, levels=hpd_levels_2d(med_f, (0.9,)), colors=flex_contour, linewidths=0.9)
     if contour is None:                                    # the Gaussian's 50% / 90% regions
         ax.contour(A.e_c, A.p_c, med_g.T, levels=hpd_levels_2d(med_g, (0.9, 0.5)), colors='c', linewidths=(0.7, 1.0),
                    linestyles=('--', '-'))
@@ -658,7 +661,8 @@ def marginal_block(fig, spec, Df, Dg, mr, qr, norm, ylabel=True, fontsize=6, xla
     ax_m, ax_t, ax_r = fig.add_subplot(sub[1, 0]), fig.add_subplot(sub[0, 0]), fig.add_subplot(sub[1, 1])
     from matplotlib.ticker import MultipleLocator
     from model import chi_p_max
-    pcm = spin_heatmap(ax_m, np.median(Df, 0), np.median(Dg, 0), norm, contour=GAUSS_COLOUR, cmap=SPIN_CMAP_MODELS)
+    pcm = spin_heatmap(ax_m, np.median(Df, 0), np.median(Dg, 0), norm, contour=GAUSS_COLOUR, cmap=SPIN_CMAP_MODELS,
+                       flex_contour=FLEX_COLOUR)
     q_top = A.q_edges[1:][(A.q_c >= qr[0]) & (A.q_c <= qr[1])].max()   # bins belong to a region by their centres
     e = np.linspace(-1., 1., 2001)
     ax_m.fill_between(e, chi_p_max(e, q_top), 1.01, color=EXCLUDED_GREY, lw=0, zorder=1.5)
