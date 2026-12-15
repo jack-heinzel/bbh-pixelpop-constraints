@@ -312,7 +312,7 @@ We used Claude Opus 5.5 for programming inference scripts and figure scripts, as
 
 Here, we describe the data, the likelihood and the population models. Further results, including the comparison with previously reported features and correlations, are in the \ac{SM}.
 
-\mm{Do we really need to include the likelihood and MC sums? Just cite one of the LVK pop papers?}
+\mm{Do we really need to include the likelihood and MC sums? Just cite one of the LVK pop papers?} \jh{lol no probably not but I think it's still fine to include}
 
 \section{Data and likelihood}
 \label{em: data}
@@ -320,7 +320,7 @@ Here, we describe the data, the likelihood and the population models. Further re
 We use the 259 \acp{BBH} with \ac{FAR} $< 1\peryear$ from GWTC-5, matching the catalog of events and waveform models from the population analysis of \citet{LIGOScientific:2026ctl}.
 % , spanning the first through fourth observing runs (O1--O4b).
 For each event we take the first available of the \textsc{NRSur7dq4}~\cite{Varma:2019csw}, \textsc{Mixed}, or \textsc{IMRPhenomXPHM}~\cite{Pratten:2020ceb} samples,
-\mm{Does this actually match the cited GWTC-5 pop paper?}
+\mm{Does this actually match the cited GWTC-5 pop paper?}\jh{hm}
 and convert the \ac{PE} prior density to $(\ln m_1, q, \chieff, \chip, z)$, including the appropriate Jacobians~\cite{gwtc1_pe, ligo_scientific_collaboration_and_virgo_2022_6513631, ligo_scientific_collaboration_and_virgo_2023_8177023, ligo_scientific_collaboration_and_virgo_2026_17602505, ligo_scientific_collaboration_and_virgo_2026_20348005, ligo_scientific_collaboration_and_virgo_2026_20348006}. We estimate the selection function with the sensitivity injections released with \ac{GWTC-5}~\cite{LIGOScientific:2026ctl, ligo_scientific_collaboration_2026_19500052, Essick:2025zed}, with the same detection threshold as the events~\cite{Essick:2023toz, Essick:2023upv, Essick:2025zed}%
 % \todo{add Reed, Maya, Tom's DCC note (DCC number?)}
 . Samples and injections are restricted to $m_1 \in [3, 200]\,\Msun$ and $z < 1.9$, and $q > 3\,\Msun/m_1$. We keep at most 20,000 \ac{PE} samples per event (but are forced to use fewer for events without 20,000 independent posterior samples). We must also throw out posterior samples which lie in a bin without any observed selection samples, otherwise the likelihood is unstable and can put infinite density in the single bin. These only affect a small number of samples: we drop fewer than $0.1\%$ of samples and at most 2.3\% for one event.
